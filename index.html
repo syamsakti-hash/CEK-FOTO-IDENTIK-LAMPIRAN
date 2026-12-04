@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Audit Foto, Tekstur & Geotagging Order — REP Project</title>
+
+  <!-- SheetJS with Styling Support -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <!-- EXIF Metadata Reader -->
+  <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+  <!-- Tesseract OCR for Coordinate Watermark Extraction -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <style>
+    :root {
+      --bg-frost: #F0F4F8;
+      --bg-white: #FFFFFF;
+      --navy-deep: #102A43;
+      --steel-blue: #334E68;
+      --tech-blue: #2776EA;
+      --cyan-vibrant: #0598CE;
+      --border-soft: #D9E2EC;
+      --text-muted: #627D98;
+      --danger-bg: #FEE2E2;
+      --danger-text: #991B1B;
+      --warn-bg: #FEF3C7;
+      --warn-text: #92400E;
+      --ok-bg: #DCFCE7;
+      --ok-text: #166534;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-frost);
+      color: var(--navy-deep);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--navy-deep) 0%, var(--steel-blue) 100%);
+      color: var(--bg-white);
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(16, 42, 67, 0.15);
+    }
+
+    .brand-title h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-title p {
+      font-size: 0.82rem;
+      color: #BCCCDC;
+      margin-top: 2px;
+    }
+
+    .rep-badge {
+      background: rgba(5, 152, 206, 0.22);
+      border: 1px solid var(--cyan-vibrant);
+      color: #E0F2FE;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    /* Container */
+    main {
+      width: 100%;
+      max-width: 1440px;
+      margin: 24px auto;
+      padding: 0 20px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--bg-white);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(16, 42, 67, 0.05);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card-header h2 {
+      font-size: 1.02rem;
+      color: var(--navy-deep);
+      font-weight: 700;
+    }
+
+    /* Grid Config */
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--steel-blue);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: var(--navy-deep);
+      background: #F8FAFC;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--tech-blue);
+      background: var(--bg-white);
+    }
+
+    .hint-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Upload Dropzone */
+    .dropzone {
+      border: 2px dashed var(--cyan-vibrant);
+      background: #F8FBFF;
+      border-radius: 10px;
+      padding: 26px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 16px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      background: #EBF5FF;
+      border-color: var(--tech-blue);
+    }
+
+    .dropzone p {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--navy-deep);
+    }
+
+    .dropzone span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--tech-blue);
+      color: var(--bg-white);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1D63D0;
+    }
+
+    .btn-cyan {
+      background: var(--cyan-vibrant);
+      color: var(--bg-white);
+    }
+
+    .btn-cyan:hover:not(:disabled) {
+      background: #0482B0;
+    }
+
+    .btn-outline {
+      background: var(--bg-white);
+      color: var(--steel-blue);
+      border: 1px solid var(--border-soft);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--bg-frost);
+    }
+
+    /* Progress Bar */
+    .progress-box {
+      display: none;
+      margin-top: 18px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--steel-blue);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #D9E2EC;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--tech-blue), var(--cyan-vibrant));
+      transition: width 0.25s ease;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--tech-blue);
+      border-radius: 10px;
+      padding: 15px 18px;
+    }
+
+    .kpi-card.danger { border-left-color: #DC2626; }
+    .kpi-card.warn { border-left-color: #D97706; }
+    .kpi-card.cyan { border-left-color: var(--cyan-vibrant); }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--steel-blue);
+      margin-top: 2px;
+    }
+
+    /* Table Preview */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 540px;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--navy-deep);
+      color: var(--bg-white);
+      text-align: left;
+      padding: 10px 12px;
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    tbody tr:hover {
+      background: #F8FBFF;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-info { background: #E0F2FE; color: #075985; }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-soft);
+      background: var(--bg-white);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand-title">
+    <h1>Sistem Audit Foto, Tekstur & Jarak Geotagging</h1>
+    <p>Validasi Jarak &lt; 50m, Kemiripan Tekstur/Objek Pendukung 1–3, dan Orientasi Vertikal/Horizontal</p>
+  </div>
+  <div class="rep-badge">REP Project &bull; Acquisition Quality Control</div>
+</header>
+
+<main>
+  <!-- Panel Konfigurasi & Upload -->
+  <div class="card">
+    <div class="card-header">
+      <h2>1. Konfigurasi Koneksi & Parameter Audit</h2>
+      <button type="button" class="btn btn-outline" id="btnTestGas">Tes Koneksi Apps Script</button>
+    </div>
+
+    <div class="config-grid">
+      <div class="form-group">
+        <label for="gasUrl">URL Web App Google Apps Script (Proxy Gambar)</label>
+        <input type="url" id="gasUrl" class="form-control" placeholder="https://script.google.com/macros/s/...../exec" />
+        <div class="hint-text">Wajib diisi agar gambar dari backend.sehati.co.id bisa dianalisis tanpa blokir CORS.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="distThreshold">Batas Jarak Dekat Geotagging (Meter)</label>
+        <input type="number" id="distThreshold" class="form-control" value="50" min="1" max="5000" />
+        <div class="hint-text">Default: 50 meter (0,05 KM). Order di bawah batas ini akan ditandai peringatan.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="simThreshold">Sensitivitas Kemiripan Foto & Tekstur (%)</label>
+        <input type="number" id="simThreshold" class="form-control" value="82" min="60" max="99" />
+        <div class="hint-text">Mendeteksi duplikat, rotasi, serat kayu, keramik, & latar yang sama.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="orientationRule">Aturan Cek Orientasi Foto (Vertikal / Horizontal)</label>
+        <select id="orientationRule" class="form-control">
+          <option value="INFO_ALL" selected>Tampilkan Status Lengkap (Horizontal &amp; Vertikal)</option>
+          <option value="PREFER_HORIZONTAL">Tandai Peringatan Jika Ada Foto Vertikal</option>
+          <option value="PREFER_VERTICAL">Tandai Peringatan Jika Ada Foto Horizontal</option>
+        </select>
+        <div class="hint-text">Mengecek seluruh 6 kolom foto (Pendukung 1–3, Geotagging, Unit, MF).</div>
+      </div>
+    </div>
+
+    <div class="dropzone" id="dropzone">
+      <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" style="display:none;" />
+      <p id="fileLabel">Klik untuk memilih atau seret file Excel ke sini (.xlsx / .xls)</p>
+      <span>Kolom wajib: No_order, Nama_anggota, TANGGAL_BOOKING, LINK FOTO PENDUKUNG 1–3, GEOTAGGING, FOTO CA DENGAN UNIT, FOTO CA DENGAN MF</span>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="btnStartAudit" disabled>Mulai Analisis Lengkap</button>
+      <button type="button" class="btn btn-cyan" id="btnDownloadExcel" disabled>Download Hasil Audit (.xlsx)</button>
+      <span id="statusText" style="font-size:0.84rem; color:var(--steel-blue); font-weight:600;"></span>
+    </div>
+
+    <div class="progress-box" id="progressBox">
+      <div class="progress-top">
+        <span id="progressStage">Menyiapkan data...</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ringkasan KPI -->
+  <div class="kpi-grid" id="kpiSection" style="display:none;">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Order Diproses</div>
+      <div class="kpi-value" id="kpiTotalOrder">0</div>
+      <div class="kpi-sub" id="kpiTotalLinks">0 link foto terdeteksi</div>
+    </div>
+    <div class="kpi-card danger">
+      <div class="kpi-label">Geotagging &lt; <span id="kpiDistLabel">50</span> Meter</div>
+      <div class="kpi-value" id="kpiCloseGeo">0</div>
+      <div class="kpi-sub" id="kpiGeoDetected">0 koordinat berhasil dibaca</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-label">Indikasi Foto Sama / Tekstur Mirip</div>
+      <div class="kpi-value" id="kpiSimilarPhoto">0</div>
+      <div class="kpi-sub">Pendukung 1, 2, &amp; 3 lintas kontrak</div>
+    </div>
+    <div class="kpi-card cyan">
+      <div class="kpi-label">Orientasi Foto (H / V)</div>
+      <div class="kpi-value" id="kpiOrientation">0 H / 0 V</div>
+      <div class="kpi-sub" id="kpiOrientationSub">Horizontal vs Vertikal seluruh kolom</div>
+    </div>
+  </div>
+
+  <!-- Tabel Pratinjau Hasil -->
+  <div class="card" id="resultCard" style="display:none;">
+    <div class="card-header">
+      <h2>2. Pratinjau Hasil Audit Order</h2>
+      <div class="filter-bar">
+        <select id="filterView" class="form-control" style="width:auto;">
+          <option value="ALL">Tampilkan Semua Order</option>
+          <option value="ANOMALY">Hanya Anomali (Jarak &lt; 50m / Foto Mirip)</option>
+          <option value="GEO_CLOSE">Hanya Geotagging Dekat (&lt; 50m)</option>
+          <option value="PHOTO_SIM">Hanya Foto Sama / Tekstur Identik</option>
+          <option value="HAS_VERTICAL">Order Memiliki Foto Vertikal</option>
+          <option value="HAS_HORIZONTAL">Order Memiliki Foto Horizontal</option>
+        </select>
+        <input type="text" id="searchBox" class="form-control" style="width:240px;" placeholder="Cari No_order / Nama anggota..." />
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>No_order</th>
+            <th>Nama_anggota</th>
+            <th>Tgl Booking</th>
+            <th>Koordinat Geotagging</th>
+            <th>Jarak Terdekat</th>
+            <th>Status Geotagging (&lt;50m)</th>
+            <th>Cek Pendukung 1</th>
+            <th>Cek Pendukung 2</th>
+            <th>Cek Pendukung 3</th>
+            <th>Orientasi Foto (H / V)</th>
+            <th>Status Link</th>
+          </tr>
+        </thead>
+        <tbody id="resultTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer>
+  REP Project &bull; Sistem Pengecekan Geotagging, Kemiripan Tekstur Foto &amp; Orientasi &bull; <strong>powered by Asy-Syam Sakti</strong>
+</footer>
+
+<script>
+  // Proteksi dasar tampilan source
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  document.addEventListener('keydown', function (e) {
+    if (
+      e.key === 'F12' ||
+      (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
+      (e.ctrlKey && e.key.toUpperCase() === 'U')
+    ) {
+      e.preventDefault();
+    }
+  });
+
+  // =========================================================================
+  // KONFIGURASI DEFAULT (Bisa isi URL Web App GAS Anda di sini agar permanen)
+  // =========================================================================
+  const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyWySEiVuyhihfZzvPvprt35LoBgOeCc97csLSiMjiOIzi9QMzmwNs30lHyhUhHZ6I8/exec";
+
+  const PHOTO_COLS = [
+    { key: "PENDUKUNG_1", label: "PENDUKUNG 1", headers: ["LINK FOTO PENDUKUNG 1", "FOTO PENDUKUNG 1"] },
+    { key: "PENDUKUNG_2", label: "PENDUKUNG 2", headers: ["LINK FOTO PENDUKUNG 2", "FOTO PENDUKUNG 2"] },
+    { key: "PENDUKUNG_3", label: "PENDUKUNG 3", headers: ["LINK FOTO PENDUKUNG 3", "FOTO PENDUKUNG 3"] },
+    { key: "GEOTAGGING",  label: "GEOTAGGING",  headers: ["GEOTAGGING", "LINK GEOTAGGING"] },
+    { key: "CA_UNIT",     label: "CA DGN UNIT", headers: ["FOTO CA DENGAN UNIT", "LINK FOTO CA DENGAN UNIT"] },
+    { key: "CA_MF",       label: "CA DGN MF",   headers: ["FOTO CA DENGAN MF", "LINK FOTO CA DENGAN MF"] }
+  ];
+
+  let rawOrders = [];
+  let auditedResults = [];
+  let anomalyPairs = [];
+
+  const gasUrlInput = document.getElementById("gasUrl");
+  const excelInput = document.getElementById("excelFile");
+  const dropzone = document.getElementById("dropzone");
+  const btnStartAudit = document.getElementById("btnStartAudit");
+  const btnDownloadExcel = document.getElementById("btnDownloadExcel");
+  const btnTestGas = document.getElementById("btnTestGas");
+  const statusText = document.getElementById("statusText");
+
+  // Muat URL GAS tersimpan di localStorage jika ada
+  gasUrlInput.value = localStorage.getItem("sehati_gas_proxy_url") || DEFAULT_GAS_URL;
+  gasUrlInput.addEventListener("change", () => {
+    localStorage.setItem("sehati_gas_proxy_url", gasUrlInput.value.trim());
+  });
+
+  // Tes Koneksi Apps Script
+  btnTestGas.addEventListener("click", async () => {
+    const url = gasUrlInput.value.trim();
+    if (!url) {
+      alert("Masukkan URL Web App Google Apps Script terlebih dahulu.");
+      return;
+    }
+    localStorage.setItem("sehati_gas_proxy_url", url);
+    statusText.textContent = "Menguji koneksi ke Apps Script...";
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "ping" })
+      });
+      const json = await res.json();
+      if (json.success) {
+        statusText.textContent = "Koneksi Apps Script berhasil terhubung.";
+      } else {
+        statusText.textContent = "Gagal: " + (json.error || "Respons tidak valid.");
+      }
+    } catch (err) {
+      statusText.textContent = "Error koneksi Apps Script: " + err.message;
+    }
+  });
+
+  // Drag & Drop / File Upload Handling
+  dropzone.addEventListener("click", () => excelInput.click());
+  dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzone.classList.add("dragover");
+  });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleExcelFile(e.dataTransfer.files[0]);
+    }
+  });
+  excelInput.addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) {
+      handleExcelFile(e.target.files[0]);
+    }
+  });
+
+  function normalizeKey(str) {
+    return String(str || "").trim().toUpperCase().replace(/\s+/g, " ");
+  }
+
+  function findColumnValue(rowObj, candidateHeaders) {
+    const keys = Object.keys(rowObj);
+    for (const cand of candidateHeaders) {
+      const target = normalizeKey(cand);
+      for (const k of keys) {
+        if (normalizeKey(k) === target) {
+          return rowObj[k] !== undefined && rowObj[k] !== null ? String(rowObj[k]).trim() : "";
+        }
+      }
+    }
+    return "";
+  }
+
+  function formatExcelDate(val) {
+    if (!val) return "";
+    if (typeof val === "number") {
+      const parsed = XLSX.SSF.parse_date_code(val);
+      if (parsed) {
+        const d = String(parsed.d).padStart(2, "0");
+        const m = String(parsed.m).padStart(2, "0");
+        return `${d}/${m}/${parsed.y}`;
+      }
+    }
+    return String(val).trim();
+  }
+
+  function handleExcelFile(file) {
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+        if (!jsonRows.length) {
+          alert("File Excel kosong atau format sheet pertama tidak terbaca.");
+          return;
+        }
+
+        rawOrders = jsonRows.map((row, idx) => {
+          const noOrder = findColumnValue(row, ["No_order", "NO ORDER", "NO_ORDER"]) || `ROW_${idx + 1}`;
+          const nama = findColumnValue(row, ["Nama_anggota", "NAMA ANGGOTA", "NAMA_ANGGOTA"]);
+          const tglRaw = row["TANGGAL_BOOKING"] !== undefined ? row["TANGGAL_BOOKING"] : findColumnValue(row, ["TANGGAL_BOOKING", "TANGGAL BOOKING"]);
+          const tglBooking = formatExcelDate(tglRaw);
+
+          const links = {};
+          PHOTO_COLS.forEach(col => {
+            links[col.key] = findColumnValue(row, col.headers);
+          });
+
+          return {
+            rowIndex: idx + 1,
+            noOrder,
+            nama,
+            tglBooking,
+            links,
+            rawRow: row
+          };
+        });
+
+        document.getElementById("fileLabel").textContent = `File dimuat: ${file.name} (${rawOrders.length} baris order)`;
+        statusText.textContent = `Siap memproses ${rawOrders.length} order.`;
+        btnStartAudit.disabled = false;
+        btnDownloadExcel.disabled = true;
+      } catch (err) {
+        alert("Gagal membaca file Excel: " + err.message);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // =========================================================================
+  // UTILITAS GEOLOKASI (HAVERSINE & PARSER KOORDINAT)
+  // =========================================================================
+  function haversineMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000; // Radius bumi dalam meter
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  function isValidIndonesiaCoord(lat, lon) {
+    return (
+      !isNaN(lat) && !isNaN(lon) &&
+      lat >= -11.5 && lat <= 6.5 &&
+      lon >= 94.5 && lon <= 141.5 &&
+      !(Math.abs(lat) < 0.0001 && Math.abs(lon) < 0.0001)
+    );
+  }
+
+  function extractCoordinatesFromText(text) {
+    if (!text) return null;
+    const clean = text.replace(/\n/g, " ").replace(/\s+/g, " ");
+
+    // Pola 1: Decimal Latitude, Longitude (termasuk koma desimal hasil OCR)
+    const regexDecimal = /(?:lat(?:itude)?|lintang)?\s*[:=]?\s*(-?\d{1,2}[.,]\d{4,10})\s*[,;/\s]+(?:lon(?:g|gitude)?|bujur)?\s*[:=]?\s*(1\d{2}[.,]\d{4,10}|9\d[.,]\d{4,10})/i;
+    const m1 = clean.match(regexDecimal);
+    if (m1) {
+      const lat = parseFloat(m1[1].replace(",", "."));
+      const lon = parseFloat(m1[2].replace(",", "."));
+      if (isValidIndonesiaCoord(lat, lon)) {
+        return { lat, lon };
+      }
+    }
+
+    // Pola 2: DMS (Degrees Minutes Seconds), misal 6°17'04.2"S 106°54'44.4"E
+    const regexDMS = /(\d{1,2})[°º]\s*(\d{1,2})['’]\s*(\d{1,2}(?:[.,]\d+)?)["”]?\s*([NS])\s*[,;/\s]+(\d{2,3})[°º]\s*(\d{1,2})['’]\s*(\d{1,2}(?:[.,]\d+)?)["”]?\s*([EW])/i;
+    const m2 = clean.match(regexDMS);
+    if (m2) {
+      let lat = parseInt(m2[1], 10) + parseInt(m2[2], 10) / 60 + parseFloat(m2[3].replace(",", ".")) / 3600;
+      if (m2[4].toUpperCase() === "S") lat = -lat;
+      let lon = parseInt(m2[5], 10) + parseInt(m2[6], 10) / 60 + parseFloat(m2[7].replace(",", ".")) / 3600;
+      if (m2[8].toUpperCase() === "W") lon = -lon;
+      if (isValidIndonesiaCoord(lat, lon)) {
+        return { lat, lon };
+      }
+    }
+
+    return null;
+  }
+
+  // =========================================================================
+  // COMPUTER VISION: ORIENTASI, HASH ROTASI, & DESKRIPTOR TEKSTUR (KAYU/KERAMIK)
+  // =========================================================================
+  function base64ToBlob(base64, mimeType) {
+    const byteChars = atob(base64);
+    const byteNums = new Array(byteChars.length);
+    for (let i = 0; i < byteChars.length; i++) {
+      byteNums[i] = byteChars.charCodeAt(i);
+    }
+    return new Blob([new Uint8Array(byteNums)], { type: mimeType || "image/jpeg" });
+  }
+
+  function loadImageFromBlob(blob) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = (err) => {
+        URL.revokeObjectURL(url);
+        reject(err);
+      };
+      img.src = url;
+    });
+  }
+
+  function getRotatedGrayMatrix(img, angleDeg, targetW, targetH) {
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+    ctx.save();
+    ctx.translate(targetW / 2, targetH / 2);
+    ctx.rotate((angleDeg * Math.PI) / 180);
+    ctx.drawImage(img, -targetW / 2, -targetH / 2, targetW, targetH);
+    ctx.restore();
+
+    const data = ctx.getImageData(0, 0, targetW, targetH).data;
+    const gray = new Float32Array(targetW * targetH);
+    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+      gray[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    }
+    return gray;
+  }
+
+  function computeDHashFromGray(gray, w, h) {
+    // w = 9, h = 8 -> 64 bits
+    const bits = new Uint8Array(64);
+    let idx = 0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w - 1; x++) {
+        bits[idx++] = gray[y * w + x] > gray[y * w + x + 1] ? 1 : 0;
+      }
+    }
+    return bits;
+  }
+
+  function hammingSimilarity(bitsA, bitsB) {
+    let diff = 0;
+    for (let i = 0; i < bitsA.length; i++) {
+      if (bitsA[i] !== bitsB[i]) diff++;
+    }
+    return 1 - diff / bitsA.length;
+  }
+
+  function l2Normalize(vec) {
+    let sumSq = 0;
+    for (let i = 0; i < vec.length; i++) sumSq += vec[i] * vec[i];
+    const norm = Math.sqrt(sumSq) || 1;
+    for (let i = 0; i < vec.length; i++) vec[i] /= norm;
+    return vec;
+  }
+
+  function cosineSimilarity(vecA, vecB) {
+    let dot = 0;
+    for (let i = 0; i < vecA.length; i++) dot += vecA[i] * vecB[i];
+    return Math.max(0, Math.min(1, dot));
+  }
+
+  function computeVisualFeatures(img) {
+    // 1. Orientasi Foto (Vertikal vs Horizontal)
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    let orientation = "Persegi";
+    if (w > h) orientation = "Horizontal";
+    else if (h > w) orientation = "Vertikal";
+
+    // 2. Multi-Rotation dHash (0, 90, 180, 270 derajat)
+    const rotatedHashes = [0, 90, 180, 270].map((deg) => {
+      const g = getRotatedGrayMatrix(img, deg, 9, 8);
+      return computeDHashFromGray(g, 9, 8);
+    });
+
+    // 3. Ekstraksi Tekstur Permukaan (Sobel Gradient Orientation + LBP Micro-Texture) & Warna Spasial (64x64)
+    const size = 64;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, size, size);
+    const rgba = ctx.getImageData(0, 0, size, size).data;
+
+    const gray = new Float32Array(size * size);
+    for (let i = 0, p = 0; i < rgba.length; i += 4, p++) {
+      gray[p] = 0.299 * rgba[i] + 0.587 * rgba[i + 1] + 0.114 * rgba[i + 2];
+    }
+
+    // Sobel 4x4 grid x 8 orientation bins = 128 dims (menangkap arah serat kayu, nat keramik, retak tembok)
+    const sobelVec = new Float32Array(4 * 4 * 8);
+    // LBP 2x2 grid x 16 bins = 64 dims (menangkap pola tekstur halus permukaan)
+    const lbpVec = new Float32Array(2 * 2 * 16);
+
+    for (let y = 1; y < size - 1; y++) {
+      for (let x = 1; x < size - 1; x++) {
+        const idx = y * size + x;
+        const gx =
+          -gray[(y - 1) * size + (x - 1)] + gray[(y - 1) * size + (x + 1)] +
+          -2 * gray[y * size + (x - 1)] + 2 * gray[y * size + (x + 1)] +
+          -gray[(y + 1) * size + (x - 1)] + gray[(y + 1) * size + (x + 1)];
+        const gy =
+          -gray[(y - 1) * size + (x - 1)] - 2 * gray[(y - 1) * size + x] - gray[(y - 1) * size + (x + 1)] +
+          gray[(y + 1) * size + (x - 1)] + 2 * gray[(y + 1) * size + x] + gray[(y + 1) * size + (x + 1)];
+
+        const mag = Math.sqrt(gx * gx + gy * gy);
+        let angle = Math.atan2(gy, gx) + Math.PI; // 0 .. 2*PI
+        const bin = Math.min(7, Math.floor((angle / (2 * Math.PI)) * 8));
+        const cellX = Math.floor(x / 16);
+        const cellY = Math.floor(y / 16);
+        sobelVec[(cellY * 4 + cellX) * 8 + bin] += mag;
+
+        // 8-bit Local Binary Pattern -> 4-bit compressed micro-texture code
+        const c = gray[idx];
+        let lbpCode = 0;
+        if (gray[(y - 1) * size + x] >= c) lbpCode |= 1;
+        if (gray[y * size + (x + 1)] >= c) lbpCode |= 2;
+        if (gray[(y + 1) * size + x] >= c) lbpCode |= 4;
+        if (gray[y * size + (x - 1)] >= c) lbpCode |= 8;
+        const lCellX = Math.floor(x / 32);
+        const lCellY = Math.floor(y / 32);
+        lbpVec[(lCellY * 2 + lCellX) * 16 + lbpCode] += 1;
+      }
+    }
+
+    // Spatial Chrominance Histogram (3x3 grid x 16 bins = 144 dims)
+    const colorVec = new Float32Array(3 * 3 * 16);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const p = (y * size + x) * 4;
+        const r = rgba[p] / 255;
+        const g = rgba[p + 1] / 255;
+        const b = rgba[p + 2] / 255;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const d = max - min;
+        let hVal = 0;
+        if (d > 0) {
+          if (max === r) hVal = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+          else if (max === g) hVal = ((b - r) / d + 2) / 6;
+          else hVal = ((r - g) / d + 4) / 6;
+        }
+        const sVal = max === 0 ? 0 : d / max;
+        const cBin = sVal < 0.15
+          ? Math.min(3, Math.floor(max * 4)) // netral/abu/putih/hitam (tembok/keramik)
+          : 4 + Math.min(11, Math.floor(hVal * 12)); // spektrum warna (kayu/benda)
+        const gxCell = Math.min(2, Math.floor(x / (size / 3)));
+        const gyCell = Math.min(2, Math.floor(y / (size / 3)));
+        colorVec[(gyCell * 3 + gxCell) * 16 + cBin] += 1;
+      }
+    }
+
+    return {
+      width: w,
+      height: h,
+      orientation,
+      rotatedHashes,
+      sobelVec: l2Normalize(sobelVec),
+      lbpVec: l2Normalize(lbpVec),
+      colorVec: l2Normalize(colorVec)
+    };
+  }
+
+  function compareVisualFeatures(featA, featB) {
+    // Cek kemiripan hash terbaik lintas rotasi 0/90/180/270
+    let bestHashSim = 0;
+    for (const hA of featA.rotatedHashes) {
+      for (const hB of featB.rotatedHashes) {
+        const s = hammingSimilarity(hA, hB);
+        if (s > bestHashSim) bestHashSim = s;
+      }
+    }
+
+    const sobelSim = cosineSimilarity(featA.sobelVec, featB.sobelVec);
+    const lbpSim = cosineSimilarity(featA.lbpVec, featB.lbpVec);
+    const textureSim = 0.55 * sobelSim + 0.45 * lbpSim;
+    const colorSim = cosineSimilarity(featA.colorVec, featB.colorVec);
+
+    const composite = 0.45 * textureSim + 0.35 * colorSim + 0.20 * bestHashSim;
+    const finalScore = Math.max(composite, bestHashSim);
+
+    let category = "BERBEDA";
+    if (bestHashSim >= 0.91) {
+      category = "IDENTIK / DUPLIKAT";
+    } else if (textureSim >= 0.87 && colorSim >= 0.82) {
+      category = "TEKSTUR & LATAR IDENTIK";
+    } else {
+      category = "TERINDIKASI MIRIP";
+    }
+
+    return {
+      scorePct: Math.round(finalScore * 100),
+      hashPct: Math.round(bestHashSim * 100),
+      texturePct: Math.round(textureSim * 100),
+      colorPct: Math.round(colorSim * 100),
+      category
+    };
+  }
+
+  // OCR Helper untuk membaca watermark koordinat pada gambar Geotagging
+  async function extractCoordViaOCR(ocrWorker, img) {
+    // Pass 1: Full image (skala optimal max 1000px)
+    const scale = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * scale);
+    const h = Math.round(img.naturalHeight * scale);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, w, h);
+
+    const res1 = await ocrWorker.recognize(canvas);
+    let coord = extractCoordinatesFromText(res1.data.text);
+    if (coord) return coord;
+
+    // Pass 2: Crop 42% bagian bawah (posisi standar GPS Map Camera / Timestamp Camera)
+    const cropH = Math.round(h * 0.42);
+    const cropY = h - cropH;
+    const cropCanvas = document.createElement("canvas");
+    cropCanvas.width = w * 1.5;
+    cropCanvas.height = cropH * 1.5;
+    const cropCtx = cropCanvas.getContext("2d");
+    cropCtx.filter = "contrast(145%) grayscale(100%)";
+    cropCtx.drawImage(canvas, 0, cropY, w, cropH, 0, 0, cropCanvas.width, cropCanvas.height);
+
+    const res2 = await ocrWorker.recognize(cropCanvas);
+    return extractCoordinatesFromText(res2.data.text);
+  }
+
+  // =========================================================================
+  // PIPELINE EKSEKUSI AUDIT UTAMA
+  // =========================================================================
+  function updateProgress(stage, pct) {
+    const box = document.getElementById("progressBox");
+    box.style.display = "block";
+    document.getElementById("progressStage").textContent = stage;
+    document.getElementById("progressPercent").textContent = `${Math.round(pct)}%`;
+    document.getElementById("progressFill").style.width = `${Math.min(100, Math.round(pct))}%`;
+  }
+
+  btnStartAudit.addEventListener("click", async () => {
+    const gasUrl = gasUrlInput.value.trim();
+    if (!gasUrl) {
+      alert("Harap isi URL Web App Google Apps Script terlebih dahulu.");
+      return;
+    }
+    if (!rawOrders.length) {
+      alert("Harap upload file Excel terlebih dahulu.");
+      return;
+    }
+
+    localStorage.setItem("sehati_gas_proxy_url", gasUrl);
+    btnStartAudit.disabled = true;
+    btnDownloadExcel.disabled = true;
+    statusText.textContent = "Sedang memproses...";
+
+    const distLimitMeters = parseFloat(document.getElementById("distThreshold").value) || 50;
+    const simLimitPct = parseFloat(document.getElementById("simThreshold").value) || 82;
+    const orientRule = document.getElementById("orientationRule").value;
+
+    try {
+      // 1. Kumpulkan seluruh URL unik dari 6 kolom foto
+      const urlSet = new Set();
+      rawOrders.forEach(ord => {
+        PHOTO_COLS.forEach(c => {
+          const u = ord.links[c.key];
+          if (u && u.startsWith("http")) urlSet.add(u);
+        });
+      });
+
+      const uniqueUrls = Array.from(urlSet);
+      const imageCache = new Map(); // url -> { ok, status, error, exifGps, features, blob }
+
+      // 2. Fetch gambar dalam batch via Google Apps Script Proxy
+      const BATCH_SIZE = 12;
+      const batches = [];
+      for (let i = 0; i < uniqueUrls.length; i += BATCH_SIZE) {
+        batches.push(uniqueUrls.slice(i, i + BATCH_SIZE));
+      }
+
+      let fetchedCount = 0;
+      for (let b = 0; b < batches.length; b++) {
+        updateProgress(
+          `Mengunduh & mengekstrak fitur gambar (${fetchedCount}/${uniqueUrls.length} link)...`,
+          (fetchedCount / Math.max(1, uniqueUrls.length)) * 60
+        );
+
+        const response = await fetch(gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "fetchImages", urls: batches[b] })
+        });
+        const data = await response.json();
+
+        if (!data.success) {
+          throw new Error(data.error || "Gagal mengambil batch gambar dari Apps Script.");
+        }
+
+        for (const item of data.results) {
+          if (!item.ok || !item.base64) {
+            imageCache.set(item.url, { ok: false, status: item.status, error: item.error || "Gagal dimuat" });
+            continue;
+          }
+
+          try {
+            const blob = base64ToBlob(item.base64, item.mimeType);
+            const arrayBuf = await blob.arrayBuffer();
+
+            // Baca EXIF GPS jika ada
+            let exifGps = null;
+            try {
+              const gps = await exifr.gps(arrayBuf);
+              if (gps && isValidIndonesiaCoord(gps.latitude, gps.longitude)) {
+                exifGps = { lat: gps.latitude, lon: gps.longitude };
+              }
+            } catch (_) {}
+
+            // Decode gambar & hitung orientasi + fitur tekstur/hash
+            const img = await loadImageFromBlob(blob);
+            const features = computeVisualFeatures(img);
+
+            imageCache.set(item.url, {
+              ok: true,
+              status: item.status,
+              exifGps,
+              features,
+              blob
+            });
+          } catch (decodeErr) {
+            imageCache.set(item.url, { ok: false, status: item.status, error: "File gambar rusak / gagal dekode" });
+          }
+        }
+
+        fetchedCount += batches[b].length;
+      }
+
+      // 3. Ekstraksi Koordinat Geotagging (EXIF dulu, jika kosong jalankan OCR pada gambar Geotagging)
+      updateProgress("Membaca koordinat Geotagging (EXIF & OCR Watermark)...", 65);
+      let ocrWorker = null;
+
+      for (let i = 0; i < rawOrders.length; i++) {
+        const ord = rawOrders[i];
+        let foundCoord = null;
+        let coordSource = "Tidak Terdeteksi";
+
+        // Cek apakah isi kolom GEOTAGGING langsung berupa teks koordinat
+        const geoVal = ord.links.GEOTAGGING;
+        const directTextCoord = extractCoordinatesFromText(geoVal);
+        if (directTextCoord) {
+          foundCoord = directTextCoord;
+          coordSource = "Teks Kolom Geotagging";
+        } else if (geoVal && imageCache.has(geoVal) && imageCache.get(geoVal).ok) {
+          const geoImgData = imageCache.get(geoVal);
+          if (geoImgData.exifGps) {
+            foundCoord = geoImgData.exifGps;
+            coordSource = "EXIF GPS Gambar Geotagging";
+          } else {
+            // Jalankan OCR pada gambar Geotagging
+            if (!ocrWorker) {
+              ocrWorker = await Tesseract.createWorker("eng");
+            }
+            updateProgress(
+              `OCR koordinat gambar Geotagging order ${i + 1}/${rawOrders.length} (${ord.noOrder})...`,
+              65 + (i / rawOrders.length) * 25
+            );
+            const img = await loadImageFromBlob(geoImgData.blob);
+            const ocrCoord = await extractCoordViaOCR(ocrWorker, img);
+            if (ocrCoord) {
+              foundCoord = ocrCoord;
+              coordSource = "OCR Gambar Geotagging";
+            }
+          }
+        }
+
+        // Cadangan: cek EXIF GPS dari 5 foto lainnya jika Geotagging belum ketemu
+        if (!foundCoord) {
+          for (const col of PHOTO_COLS) {
+            if (col.key === "GEOTAGGING") continue;
+            const u = ord.links[col.key];
+            if (u && imageCache.has(u) && imageCache.get(u).ok && imageCache.get(u).exifGps) {
+              foundCoord = imageCache.get(u).exifGps;
+              coordSource = `EXIF GPS Foto ${col.label}`;
+              break;
+            }
+          }
+        }
+
+        ord.coord = foundCoord;
+        ord.coordSource = coordSource;
+      }
+
+      if (ocrWorker) {
+        await ocrWorker.terminate();
+      }
+
+      // 4. Analisis Pasangan Jarak Geotagging (< 50 Meter) & Kemiripan Foto Pendukung 1, 2, 3
+      updateProgress("Menghitung matriks jarak KM/Meter & kemiripan tekstur lintas kontrak...", 93);
+      anomalyPairs = [];
+
+      const orderComparisons = rawOrders.map(() => ({
+        nearestKm: null,
+        nearestOrderInfo: "",
+        closeGeoList: [],
+        simMatches: { PENDUKUNG_1: [], PENDUKUNG_2: [], PENDUKUNG_3: [] }
+      }));
+
+      for (let i = 0; i < rawOrders.length; i++) {
+        const ordA = rawOrders[i];
+        for (let j = i + 1; j < rawOrders.length; j++) {
+          const ordB = rawOrders[j];
+
+          // A. Cek Jarak Geotagging Antar Order
+          if (ordA.coord && ordB.coord) {
+            const distM = haversineMeters(ordA.coord.lat, ordA.coord.lon, ordB.coord.lat, ordB.coord.lon);
+            const distKm = distM / 1000;
+
+            if (orderComparisons[i].nearestKm === null || distKm < orderComparisons[i].nearestKm) {
+              orderComparisons[i].nearestKm = distKm;
+              orderComparisons[i].nearestOrderInfo = `${ordB.noOrder} (${ordB.nama})`;
+            }
+            if (orderComparisons[j].nearestKm === null || distKm < orderComparisons[j].nearestKm) {
+              orderComparisons[j].nearestKm = distKm;
+              orderComparisons[j].nearestOrderInfo = `${ordA.noOrder} (${ordA.nama})`;
+            }
+
+            if (distM < distLimitMeters) {
+              const distMStr = distM.toFixed(1);
+              const distKmStr = distKm.toFixed(4);
+              orderComparisons[i].closeGeoList.push(
+                `${ordB.noOrder} - ${ordB.nama} (${distMStr} meter / ${distKmStr} KM)`
+              );
+              orderComparisons[j].closeGeoList.push(
+                `${ordA.noOrder} - ${ordA.nama} (${distMStr} meter / ${distKmStr} KM)`
+              );
+
+              anomalyPairs.push({
+                jenis: `GEOTAGGING SANGAT DEKAT (< ${distLimitMeters}m)`,
+                order1: ordA.noOrder,
+                nama1: ordA.nama,
+                order2: ordB.noOrder,
+                nama2: ordB.nama,
+                detail: `Jarak ${distMStr} meter (${distKmStr} KM)`
+              });
+            }
+          }
+
+          // B. Cek Kecocokan Foto PENDUKUNG 1, PENDUKUNG 2, PENDUKUNG 3 (sesama kolomnya)
+          ["PENDUKUNG_1", "PENDUKUNG_2", "PENDUKUNG_3"].forEach((colKey) => {
+            const urlA = ordA.links[colKey];
+            const urlB = ordB.links[colKey];
+            if (!urlA || !urlB) return;
+
+            const cacheA = imageCache.get(urlA);
+            const cacheB = imageCache.get(urlB);
+
+            let matchReason = null;
+
+            if (urlA === urlB) {
+              matchReason = "URL Link Sama Persis (100%)";
+            } else if (cacheA && cacheA.ok && cacheB && cacheB.ok) {
+              const vis = compareVisualFeatures(cacheA.features, cacheB.features);
+              let exifNote = "";
+
+              if (cacheA.exifGps && cacheB.exifGps) {
+                const exifDistM = haversineMeters(
+                  cacheA.exifGps.lat, cacheA.exifGps.lon,
+                  cacheB.exifGps.lat, cacheB.exifGps.lon
+                );
+                if (exifDistM < distLimitMeters) {
+                  exifNote = ` + Lokasi EXIF Berdekatan (${exifDistM.toFixed(1)} m)`;
+                }
+              }
+
+              if (vis.scorePct >= simLimitPct || exifNote !== "") {
+                matchReason = `${vis.category} (Skor ${vis.scorePct}% | Tekstur ${vis.texturePct}% | Hash ${vis.hashPct}%${exifNote})`;
+              }
+            }
+
+            if (matchReason) {
+              orderComparisons[i].simMatches[colKey].push(
+                `${ordB.noOrder} - ${ordB.nama} [${matchReason}]`
+              );
+              orderComparisons[j].simMatches[colKey].push(
+                `${ordA.noOrder} - ${ordA.nama} [${matchReason}]`
+              );
+
+              anomalyPairs.push({
+                jenis: `FOTO ${colKey.replace("_", " ")} SAMA / BERDEKATAN`,
+                order1: ordA.noOrder,
+                nama1: ordA.nama,
+                order2: ordB.noOrder,
+                nama2: ordB.nama,
+                detail: matchReason
+              });
+            }
+          });
+        }
+      }
+
+      // 5. Susun Hasil Audit per Baris Order (termasuk Orientasi Vertikal/Horizontal)
+      let totalLinksValid = 0;
+      let totalHorizontal = 0;
+      let totalVertikal = 0;
+
+      auditedResults = rawOrders.map((ord, idx) => {
+        const comp = orderComparisons[idx];
+        const linkIssues = [];
+        const orientDetails = [];
+        const orientPerCol = {};
+        let hCount = 0;
+        let vCount = 0;
+        let sqCount = 0;
+        const verticalCols = [];
+        const horizontalCols = [];
+
+        PHOTO_COLS.forEach((col) => {
+          const url = ord.links[col.key];
+          if (!url) {
+            linkIssues.push(`${col.label}: Kosong`);
+            orientPerCol[col.key] = "Kosong";
+            orientDetails.push(`${col.label}: Kosong`);
+            return;
+          }
+          const item = imageCache.get(url);
+          if (!item || !item.ok) {
+            linkIssues.push(`${col.label}: Error (${item ? item.error : "Tidak valid"})`);
+            orientPerCol[col.key] = "Error Link";
+            orientDetails.push(`${col.label}: Error`);
+            return;
+          }
+
+          totalLinksValid++;
+          const f = item.features;
+          const dimStr = `${f.orientation} (${f.width}x${f.height})`;
+          orientPerCol[col.key] = dimStr;
+          orientDetails.push(`${col.label}: ${dimStr}`);
+
+          if (f.orientation === "Horizontal") {
+            hCount++;
+            totalHorizontal++;
+            horizontalCols.push(col.label);
+          } else if (f.orientation === "Vertikal") {
+            vCount++;
+            totalVertikal++;
+            verticalCols.push(col.label);
+          } else {
+            sqCount++;
+          }
+        });
+
+        let orientSummary = `Horizontal: ${hCount} | Vertikal: ${vCount}`;
+        if (sqCount > 0) orientSummary += ` | Persegi: ${sqCount}`;
+        if (verticalCols.length > 0) orientSummary += ` [Vertikal: ${verticalCols.join(", ")}]`;
+
+        let orientFlag = "NORMAL";
+        if (orientRule === "PREFER_HORIZONTAL" && vCount > 0) {
+          orientFlag = `PERINGATAN: Ada ${vCount} Foto Vertikal (${verticalCols.join(", ")})`;
+        } else if (orientRule === "PREFER_VERTICAL" && hCount > 0) {
+          orientFlag = `PERINGATAN: Ada ${hCount} Foto Horizontal (${horizontalCols.join(", ")})`;
+        }
+
+        const geoStatus = comp.closeGeoList.length > 0
+          ? `LOKASI SANGAT DEKAT (< ${distLimitMeters}m) dengan: ${comp.closeGeoList.join(" ; ")}`
+          : ord.coord
+            ? `Aman (>= ${distLimitMeters}m dari order lain)`
+            : "Koordinat tidak terbaca";
+
+        const p1Status = comp.simMatches.PENDUKUNG_1.length > 0
+          ? `TERINDIKASI SAMA / BERDEKATAN dengan: ${comp.simMatches.PENDUKUNG_1.join(" ; ")}`
+          : "Aman / Unik";
+
+        const p2Status = comp.simMatches.PENDUKUNG_2.length > 0
+          ? `TERINDIKASI SAMA / BERDEKATAN dengan: ${comp.simMatches.PENDUKUNG_2.join(" ; ")}`
+          : "Aman / Unik";
+
+        const p3Status = comp.simMatches.PENDUKUNG_3.length > 0
+          ? `TERINDIKASI SAMA / BERDEKATAN dengan: ${comp.simMatches.PENDUKUNG_3.join(" ; ")}`
+          : "Aman / Unik";
+
+        const hasGeoAnomaly = comp.closeGeoList.length > 0;
+        const hasPhotoAnomaly =
+          comp.simMatches.PENDUKUNG_1.length > 0 ||
+          comp.simMatches.PENDUKUNG_2.length > 0 ||
+          comp.simMatches.PENDUKUNG_3.length > 0;
+
+        return {
+          ...ord,
+          coordText: ord.coord ? `${ord.coord.lat.toFixed(6)}, ${ord.coord.lon.toFixed(6)}` : "-",
+          nearestKmNum: comp.nearestKm !== null ? Number(comp.nearestKm.toFixed(4)) : null,
+          nearestKmText: comp.nearestKm !== null
+            ? `${comp.nearestKm.toFixed(4)} KM (${(comp.nearestKm * 1000).toFixed(1)} m) ke ${comp.nearestOrderInfo}`
+            : "-",
+          geoStatus,
+          p1Status,
+          p2Status,
+          p3Status,
+          orientSummary,
+          orientFlag,
+          orientDetailsText: orientDetails.join(" | "),
+          orientPerCol,
+          hCount,
+          vCount,
+          linkStatus: linkIssues.length === 0 ? "Semua Link Valid (6/6)" : linkIssues.join(" | "),
+          hasGeoAnomaly,
+          hasPhotoAnomaly
+        };
+      });
+
+      // 6. Update KPI & Render Tabel
+      updateProgress("Audit selesai!", 100);
+      document.getElementById("kpiSection").style.display = "grid";
+      document.getElementById("resultCard").style.display = "block";
+
+      document.getElementById("kpiTotalOrder").textContent = auditedResults.length;
+      document.getElementById("kpiTotalLinks").textContent = `${totalLinksValid} foto berhasil dianalisis`;
+      document.getElementById("kpiDistLabel").textContent = distLimitMeters;
+      document.getElementById("kpiCloseGeo").textContent = auditedResults.filter(r => r.hasGeoAnomaly).length;
+      document.getElementById("kpiGeoDetected").textContent = `${auditedResults.filter(r => r.coord !== null).length}/${auditedResults.length} koordinat terbaca`;
+      document.getElementById("kpiSimilarPhoto").textContent = auditedResults.filter(r => r.hasPhotoAnomaly).length;
+      document.getElementById("kpiOrientation").textContent = `${totalHorizontal} H / ${totalVertikal} V`;
+
+      renderPreviewTable();
+      btnDownloadExcel.disabled = false;
+      statusText.textContent = `Selesai! Ditemukan ${anomalyPairs.length} pasangan anomali.`;
+    } catch (err) {
+      console.error(err);
+      alert("Terjadi kesalahan saat proses audit: " + err.message);
+      statusText.textContent = "Proses terhenti karena error.";
+    } finally {
+      btnStartAudit.disabled = false;
+    }
+  });
+
+  // Filter & Pencarian Pratinjau Tabel
+  document.getElementById("filterView").addEventListener("change", renderPreviewTable);
+  document.getElementById("searchBox").addEventListener("input", renderPreviewTable);
+
+  function renderPreviewTable() {
+    const filter = document.getElementById("filterView").value;
+    const keyword = document.getElementById("searchBox").value.trim().toLowerCase();
+    const tbody = document.getElementById("resultTbody");
+    tbody.innerHTML = "";
+
+    const filtered = auditedResults.filter(r => {
+      if (filter === "ANOMALY" && !r.hasGeoAnomaly && !r.hasPhotoAnomaly) return false;
+      if (filter === "GEO_CLOSE" && !r.hasGeoAnomaly) return false;
+      if (filter === "PHOTO_SIM" && !r.hasPhotoAnomaly) return false;
+      if (filter === "HAS_VERTICAL" && r.vCount === 0) return false;
+      if (filter === "HAS_HORIZONTAL" && r.hCount === 0) return false;
+
+      if (keyword) {
+        const hay = `${r.noOrder} ${r.nama} ${r.geoStatus} ${r.p1Status} ${r.p2Status} ${r.p3Status}`.toLowerCase();
+        if (!hay.includes(keyword)) return false;
+      }
+      return true;
+    });
+
+    filtered.forEach((r) => {
+      const tr = document.createElement("tr");
+
+      const geoBadge = r.hasGeoAnomaly
+        ? `<span class="badge badge-danger">${escapeHtml(r.geoStatus)}</span>`
+        : r.coord
+          ? `<span class="badge badge-ok">${escapeHtml(r.geoStatus)}</span>`
+          : `<span class="badge badge-warn">${escapeHtml(r.geoStatus)}</span>`;
+
+      const p1Badge = r.p1Status.startsWith("TERINDIKASI")
+        ? `<span class="badge badge-danger">${escapeHtml(r.p1Status)}</span>`
+        : `<span class="badge badge-ok">${escapeHtml(r.p1Status)}</span>`;
+
+      const p2Badge = r.p2Status.startsWith("TERINDIKASI")
+        ? `<span class="badge badge-danger">${escapeHtml(r.p2Status)}</span>`
+        : `<span class="badge badge-ok">${escapeHtml(r.p2Status)}</span>`;
+
+      const p3Badge = r.p3Status.startsWith("TERINDIKASI")
+        ? `<span class="badge badge-danger">${escapeHtml(r.p3Status)}</span>`
+        : `<span class="badge badge-ok">${escapeHtml(r.p3Status)}</span>`;
+
+      const orientBadge = r.orientFlag.startsWith("PERINGATAN")
+        ? `<span class="badge badge-warn">${escapeHtml(r.orientSummary)}</span><div style="font-size:0.72rem;color:#475569;margin-top:4px;">${escapeHtml(r.orientDetailsText)}</div>`
+        : `<span class="badge badge-info">${escapeHtml(r.orientSummary)}</span><div style="font-size:0.72rem;color:#475569;margin-top:4px;">${escapeHtml(r.orientDetailsText)}</div>`;
+
+      tr.innerHTML = `
+        <td>${r.rowIndex}</td>
+        <td><strong>${escapeHtml(r.noOrder)}</strong></td>
+        <td>${escapeHtml(r.nama)}</td>
+        <td>${escapeHtml(r.tglBooking)}</td>
+        <td>${escapeHtml(r.coordText)}<br><small style="color:#64748B;">${escapeHtml(r.coordSource)}</small></td>
+        <td>${escapeHtml(r.nearestKmText)}</td>
+        <td>${geoBadge}</td>
+        <td>${p1Badge}</td>
+        <td>${p2Badge}</td>
+        <td>${p3Badge}</td>
+        <td>${orientBadge}</td>
+        <td>${escapeHtml(r.linkStatus)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // =========================================================================
+  // EKSPOR HASIL EXCEL LENGKAP (3 SHEET + STYLING WARNA ANOMALI)
+  // =========================================================================
+  btnDownloadExcel.addEventListener("click", () => {
+    if (!auditedResults.length) return;
+
+    const wb = XLSX.utils.book_new();
+
+    // SHEET 1: Hasil_Audit_Lengkap
+    const sheet1Data = auditedResults.map((r) => ({
+      "No_order": r.noOrder,
+      "Nama_anggota": r.nama,
+      "TANGGAL_BOOKING": r.tglBooking,
+      "LINK FOTO PENDUKUNG 1": r.links.PENDUKUNG_1,
+      "LINK FOTO PENDUKUNG 2": r.links.PENDUKUNG_2,
+      "LINK FOTO PENDUKUNG 3": r.links.PENDUKUNG_3,
+      "GEOTAGGING": r.links.GEOTAGGING,
+      "FOTO CA DENGAN UNIT": r.links.CA_UNIT,
+      "FOTO CA DENGAN MF": r.links.CA_MF,
+      "KOORDINAT_GEOTAGGING": r.coordText,
+      "SUMBER_KOORDINAT": r.coordSource,
+      "JARAK_TERDEKAT_KM": r.nearestKmNum !== null ? r.nearestKmNum : "",
+      "KETERANGAN_JARAK_TERDEKAT": r.nearestKmText,
+      "STATUS_GEOTAGGING_50M": r.geoStatus,
+      "HASIL_CEK_PENDUKUNG_1": r.p1Status,
+      "HASIL_CEK_PENDUKUNG_2": r.p2Status,
+      "HASIL_CEK_PENDUKUNG_3": r.p3Status,
+      "RINGKASAN_VERTIKAL_HORIZONTAL": r.orientSummary,
+      "STATUS_ATURAN_ORIENTASI": r.orientFlag,
+      "DETAIL_ORIENTASI_SEMUA_FOTO": r.orientDetailsText,
+      "STATUS_VALIDASI_LINK": r.linkStatus
+    }));
+
+    const ws1 = XLSX.utils.json_to_sheet(sheet1Data);
+    styleWorksheet(ws1, sheet1Data.length, Object.keys(sheet1Data[0]).length, (rowIdx, colIdx, val) => {
+      const text = String(val || "");
+      if (text.includes("LOKASI SANGAT DEKAT") || text.startsWith("TERINDIKASI SAMA")) {
+        return {
+          fill: { fgColor: { rgb: "FEE2E2" } },
+          font: { color: { rgb: "991B1B" }, bold: true, sz: 10 },
+          alignment: { wrapText: true, vertical: "top" }
+        };
+      }
+      if (text.startsWith("PERINGATAN:")) {
+        return {
+          fill: { fgColor: { rgb: "FEF3C7" } },
+          font: { color: { rgb: "92400E" }, bold: true, sz: 10 },
+          alignment: { wrapText: true, vertical: "top" }
+        };
+      }
+      return {
+        font: { sz: 10 },
+        alignment: { wrapText: true, vertical: "top" }
+      };
+    });
+    ws1["!cols"] = [
+      { wch: 20 }, { wch: 24 }, { wch: 16 },
+      { wch: 28 }, { wch: 28 }, { wch: 28 }, { wch: 28 }, { wch: 28 }, { wch: 28 },
+      { wch: 22 }, { wch: 24 }, { wch: 18 }, { wch: 36 },
+      { wch: 48 }, { wch: 48 }, { wch: 48 }, { wch: 48 },
+      { wch: 36 }, { wch: 32 }, { wch: 52 }, { wch: 28 }
+    ];
+    XLSX.utils.book_append_sheet(wb, ws1, "Hasil_Audit_Lengkap");
+
+    // SHEET 2: Pasangan_Anomali
+    const sheet2Data = anomalyPairs.length > 0
+      ? anomalyPairs.map((p, i) => ({
+          "No": i + 1,
+          "Jenis_Temuan": p.jenis,
+          "No_order_1": p.order1,
+          "Nama_anggota_1": p.nama1,
+          "No_order_2": p.order2,
+          "Nama_anggota_2": p.nama2,
+          "Detail_Jarak_&_Kemiripan": p.detail
+        }))
+      : [{ "Keterangan": "Tidak ditemukan pasangan anomali jarak < 50m maupun foto identik/serupa." }];
+
+    const ws2 = XLSX.utils.json_to_sheet(sheet2Data);
+    styleWorksheet(ws2, sheet2Data.length, Object.keys(sheet2Data[0]).length, () => ({
+      font: { sz: 10 },
+      alignment: { wrapText: true, vertical: "top" }
+    }));
+    ws2["!cols"] = [{ wch: 6 }, { wch: 34 }, { wch: 20 }, { wch: 24 }, { wch: 20 }, { wch: 24 }, { wch: 52 }];
+    XLSX.utils.book_append_sheet(wb, ws2, "Pasangan_Anomali");
+
+    // SHEET 3: Cek_Vertikal_Horizontal
+    const sheet3Data = auditedResults.map((r) => ({
+      "No_order": r.noOrder,
+      "Nama_anggota": r.nama,
+      "TANGGAL_BOOKING": r.tglBooking,
+      "Jumlah_Horizontal": r.hCount,
+      "Jumlah_Vertikal": r.vCount,
+      "Orientasi_PENDUKUNG_1": r.orientPerCol.PENDUKUNG_1,
+      "Orientasi_PENDUKUNG_2": r.orientPerCol.PENDUKUNG_2,
+      "Orientasi_PENDUKUNG_3": r.orientPerCol.PENDUKUNG_3,
+      "Orientasi_GEOTAGGING": r.orientPerCol.GEOTAGGING,
+      "Orientasi_CA_DENGAN_UNIT": r.orientPerCol.CA_UNIT,
+      "Orientasi_CA_DENGAN_MF": r.orientPerCol.CA_MF
+    }));
+
+    const ws3 = XLSX.utils.json_to_sheet(sheet3Data);
+    styleWorksheet(ws3, sheet3Data.length, Object.keys(sheet3Data[0]).length, (rIdx, cIdx, val) => {
+      const t = String(val || "");
+      if (t.startsWith("Vertikal")) {
+        return {
+          fill: { fgColor: { rgb: "FEF3C7" } },
+          font: { color: { rgb: "92400E" }, bold: true, sz: 10 }
+        };
+      }
+      if (t.startsWith("Horizontal")) {
+        return {
+          fill: { fgColor: { rgb: "E0F2FE" } },
+          font: { color: { rgb: "075985" }, sz: 10 }
+        };
+      }
+      return { font: { sz: 10 } };
+    });
+    ws3["!cols"] = [
+      { wch: 20 }, { wch: 24 }, { wch: 16 }, { wch: 18 }, { wch: 16 },
+      { wch: 24 }, { wch: 24 }, { wch: 24 }, { wch: 24 }, { wch: 24 }, { wch: 24 }
+    ];
+    XLSX.utils.book_append_sheet(wb, ws3, "Cek_Vertikal_Horizontal");
+
+    const stamp = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `Hasil_Audit_Foto_Geotagging_${stamp}.xlsx`);
+  });
+
+  function styleWorksheet(ws, rowCount, colCount, cellStyleFn) {
+    for (let c = 0; c < colCount; c++) {
+      const headerAddr = XLSX.utils.encode_cell({ r: 0, c });
+      if (ws[headerAddr]) {
+        ws[headerAddr].s = {
+          fill: { fgColor: { rgb: "102A43" } },
+          font: { color: { rgb: "FFFFFF" }, bold: true, sz: 10 },
+          alignment: { horizontal: "center", vertical: "center", wrapText: true }
+        };
+      }
+    }
+    for (let r = 1; r <= rowCount; r++) {
+      for (let c = 0; c < colCount; c++) {
+        const addr = XLSX.utils.encode_cell({ r, c });
+        if (ws[addr]) {
+          ws[addr].s = cellStyleFn(r, c, ws[addr].v);
+        }
+      }
+    }
+  }
+</script>
+</body>
+</html>
