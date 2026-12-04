@@ -72,15 +72,57 @@
       margin-top: 2px;
     }
 
-    .rep-badge {
-      background: rgba(5, 152, 206, 0.22);
-      border: 1px solid var(--cyan-vibrant);
-      color: #E0F2FE;
+    /* Watermark Logo Header */
+    .watermark-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       padding: 6px 14px;
-      border-radius: 999px;
+      border-radius: 12px;
+    }
+
+    .watermark-header img {
+      width: 38px;
+      height: 38px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: #FFFFFF;
+    }
+
+    .watermark-header span {
       font-size: 0.78rem;
       font-weight: 600;
-      letter-spacing: 0.4px;
+      color: #E0F2FE;
+      letter-spacing: 0.3px;
+    }
+
+    /* Floating Watermark Pojok Kanan Bawah */
+    .floating-watermark {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border-soft);
+      padding: 6px 10px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(16, 42, 67, 0.12);
+      pointer-events: none;
+      opacity: 0.88;
+    }
+
+    .floating-watermark img {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      object-fit: cover;
     }
 
     /* Container */
@@ -380,6 +422,21 @@
       background: var(--bg-white);
       margin-top: auto;
     }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand img {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      object-fit: cover;
+    }
   </style>
 </head>
 <body>
@@ -389,7 +446,11 @@
     <h1>Sistem Audit Foto, Tekstur & Jarak Geotagging</h1>
     <p>Validasi Jarak &lt; 50m, Kemiripan Tekstur/Objek Pendukung 1–3, dan Orientasi Vertikal/Horizontal</p>
   </div>
-  <div class="rep-badge">ASP Project &bull; Acquisition Quality Control</div>
+  <div class="watermark-header">
+    <img src="logo-asp.jpg" alt="Logo ASP" onerror="this.style.display='none'" />
+    <img src="logo-brand.jpg" alt="Logo Brand" onerror="this.style.display='none'" />
+    <span>ASP Project &bull; Acquisition Quality Control</span>
+  </div>
 </header>
 
 <main>
@@ -519,8 +580,17 @@
 </main>
 
 <footer>
-  ASP Project &bull; Sistem Pengecekan Geotagging, Kemiripan Tekstur Foto &amp; Orientasi &bull; <strong>powered by Asy-Syam Sakti</strong>
+  <div class="footer-brand">
+    <img src="logo-asp.jpg" alt="Logo ASP" onerror="this.style.display='none'" />
+    <img src="logo-brand.jpg" alt="Logo Brand" onerror="this.style.display='none'" />
+    <span>ASP Project &bull; Sistem Pengecekan Geotagging, Kemiripan Tekstur Foto &amp; Orientasi &bull; <strong>powered by Asy-Syam Sakti</strong></span>
+  </div>
 </footer>
+
+<div class="floating-watermark">
+  <img src="logo-asp.jpg" alt="Watermark ASP" onerror="this.style.display='none'" />
+  <img src="logo-brand.jpg" alt="Watermark Brand" onerror="this.style.display='none'" />
+</div>
 
 <script>
   // Proteksi dasar tampilan source
@@ -536,7 +606,7 @@
   });
 
   // =========================================================================
-  // KONFIGURASI DEFAULT (Bisa isi URL Web App GAS Anda di sini agar permanen)
+  // KONFIGURASI DEFAULT (URL Web App GAS Proxy Gambar)
   // =========================================================================
   const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyWySEiVuyhihfZzvPvprt35LoBgOeCc97csLSiMjiOIzi9QMzmwNs30lHyhUhHZ6I8/exec";
 
@@ -794,7 +864,6 @@
   }
 
   function computeDHashFromGray(gray, w, h) {
-    // w = 9, h = 8 -> 64 bits
     const bits = new Uint8Array(64);
     let idx = 0;
     for (let y = 0; y < h; y++) {
@@ -855,9 +924,7 @@
       gray[p] = 0.299 * rgba[i] + 0.587 * rgba[i + 1] + 0.114 * rgba[i + 2];
     }
 
-    // Sobel 4x4 grid x 8 orientation bins = 128 dims (menangkap arah serat kayu, nat keramik, retak tembok)
     const sobelVec = new Float32Array(4 * 4 * 8);
-    // LBP 2x2 grid x 16 bins = 64 dims (menangkap pola tekstur halus permukaan)
     const lbpVec = new Float32Array(2 * 2 * 16);
 
     for (let y = 1; y < size - 1; y++) {
@@ -872,13 +939,12 @@
           gray[(y + 1) * size + (x - 1)] + 2 * gray[(y + 1) * size + x] + gray[(y + 1) * size + (x + 1)];
 
         const mag = Math.sqrt(gx * gx + gy * gy);
-        let angle = Math.atan2(gy, gx) + Math.PI; // 0 .. 2*PI
+        let angle = Math.atan2(gy, gx) + Math.PI;
         const bin = Math.min(7, Math.floor((angle / (2 * Math.PI)) * 8));
         const cellX = Math.floor(x / 16);
         const cellY = Math.floor(y / 16);
         sobelVec[(cellY * 4 + cellX) * 8 + bin] += mag;
 
-        // 8-bit Local Binary Pattern -> 4-bit compressed micro-texture code
         const c = gray[idx];
         let lbpCode = 0;
         if (gray[(y - 1) * size + x] >= c) lbpCode |= 1;
@@ -891,7 +957,6 @@
       }
     }
 
-    // Spatial Chrominance Histogram (3x3 grid x 16 bins = 144 dims)
     const colorVec = new Float32Array(3 * 3 * 16);
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
@@ -910,8 +975,8 @@
         }
         const sVal = max === 0 ? 0 : d / max;
         const cBin = sVal < 0.15
-          ? Math.min(3, Math.floor(max * 4)) // netral/abu/putih/hitam (tembok/keramik)
-          : 4 + Math.min(11, Math.floor(hVal * 12)); // spektrum warna (kayu/benda)
+          ? Math.min(3, Math.floor(max * 4))
+          : 4 + Math.min(11, Math.floor(hVal * 12));
         const gxCell = Math.min(2, Math.floor(x / (size / 3)));
         const gyCell = Math.min(2, Math.floor(y / (size / 3)));
         colorVec[(gyCell * 3 + gxCell) * 16 + cBin] += 1;
@@ -930,7 +995,6 @@
   }
 
   function compareVisualFeatures(featA, featB) {
-    // Cek kemiripan hash terbaik lintas rotasi 0/90/180/270
     let bestHashSim = 0;
     for (const hA of featA.rotatedHashes) {
       for (const hB of featB.rotatedHashes) {
@@ -967,7 +1031,6 @@
 
   // OCR Helper untuk membaca watermark koordinat pada gambar Geotagging
   async function extractCoordViaOCR(ocrWorker, img) {
-    // Pass 1: Full image (skala optimal max 1000px)
     const scale = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
     const w = Math.round(img.naturalWidth * scale);
     const h = Math.round(img.naturalHeight * scale);
@@ -982,7 +1045,6 @@
     let coord = extractCoordinatesFromText(res1.data.text);
     if (coord) return coord;
 
-    // Pass 2: Crop 42% bagian bawah (posisi standar GPS Map Camera / Timestamp Camera)
     const cropH = Math.round(h * 0.42);
     const cropY = h - cropH;
     const cropCanvas = document.createElement("canvas");
@@ -1028,7 +1090,6 @@
     const orientRule = document.getElementById("orientationRule").value;
 
     try {
-      // 1. Kumpulkan seluruh URL unik dari 6 kolom foto
       const urlSet = new Set();
       rawOrders.forEach(ord => {
         PHOTO_COLS.forEach(c => {
@@ -1038,9 +1099,8 @@
       });
 
       const uniqueUrls = Array.from(urlSet);
-      const imageCache = new Map(); // url -> { ok, status, error, exifGps, features, blob }
+      const imageCache = new Map();
 
-      // 2. Fetch gambar dalam batch via Google Apps Script Proxy
       const BATCH_SIZE = 12;
       const batches = [];
       for (let i = 0; i < uniqueUrls.length; i += BATCH_SIZE) {
@@ -1075,7 +1135,6 @@
             const blob = base64ToBlob(item.base64, item.mimeType);
             const arrayBuf = await blob.arrayBuffer();
 
-            // Baca EXIF GPS jika ada
             let exifGps = null;
             try {
               const gps = await exifr.gps(arrayBuf);
@@ -1084,7 +1143,6 @@
               }
             } catch (_) {}
 
-            // Decode gambar & hitung orientasi + fitur tekstur/hash
             const img = await loadImageFromBlob(blob);
             const features = computeVisualFeatures(img);
 
@@ -1103,7 +1161,6 @@
         fetchedCount += batches[b].length;
       }
 
-      // 3. Ekstraksi Koordinat Geotagging (EXIF dulu, jika kosong jalankan OCR pada gambar Geotagging)
       updateProgress("Membaca koordinat Geotagging (EXIF & OCR Watermark)...", 65);
       let ocrWorker = null;
 
@@ -1112,7 +1169,6 @@
         let foundCoord = null;
         let coordSource = "Tidak Terdeteksi";
 
-        // Cek apakah isi kolom GEOTAGGING langsung berupa teks koordinat
         const geoVal = ord.links.GEOTAGGING;
         const directTextCoord = extractCoordinatesFromText(geoVal);
         if (directTextCoord) {
@@ -1124,7 +1180,6 @@
             foundCoord = geoImgData.exifGps;
             coordSource = "EXIF GPS Gambar Geotagging";
           } else {
-            // Jalankan OCR pada gambar Geotagging
             if (!ocrWorker) {
               ocrWorker = await Tesseract.createWorker("eng");
             }
@@ -1141,7 +1196,6 @@
           }
         }
 
-        // Cadangan: cek EXIF GPS dari 5 foto lainnya jika Geotagging belum ketemu
         if (!foundCoord) {
           for (const col of PHOTO_COLS) {
             if (col.key === "GEOTAGGING") continue;
@@ -1162,7 +1216,6 @@
         await ocrWorker.terminate();
       }
 
-      // 4. Analisis Pasangan Jarak Geotagging (< 50 Meter) & Kemiripan Foto Pendukung 1, 2, 3
       updateProgress("Menghitung matriks jarak KM/Meter & kemiripan tekstur lintas kontrak...", 93);
       anomalyPairs = [];
 
@@ -1178,7 +1231,6 @@
         for (let j = i + 1; j < rawOrders.length; j++) {
           const ordB = rawOrders[j];
 
-          // A. Cek Jarak Geotagging Antar Order
           if (ordA.coord && ordB.coord) {
             const distM = haversineMeters(ordA.coord.lat, ordA.coord.lon, ordB.coord.lat, ordB.coord.lon);
             const distKm = distM / 1000;
@@ -1213,7 +1265,6 @@
             }
           }
 
-          // B. Cek Kecocokan Foto PENDUKUNG 1, PENDUKUNG 2, PENDUKUNG 3 (sesama kolomnya)
           ["PENDUKUNG_1", "PENDUKUNG_2", "PENDUKUNG_3"].forEach((colKey) => {
             const urlA = ordA.links[colKey];
             const urlB = ordB.links[colKey];
@@ -1266,7 +1317,6 @@
         }
       }
 
-      // 5. Susun Hasil Audit per Baris Order (termasuk Orientasi Vertikal/Horizontal)
       let totalLinksValid = 0;
       let totalHorizontal = 0;
       let totalVertikal = 0;
@@ -1375,7 +1425,6 @@
         };
       });
 
-      // 6. Update KPI & Render Tabel
       updateProgress("Audit selesai!", 100);
       document.getElementById("kpiSection").style.display = "grid";
       document.getElementById("resultCard").style.display = "block";
