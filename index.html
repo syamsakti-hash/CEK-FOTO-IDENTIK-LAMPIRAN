@@ -156,6 +156,68 @@
       font-weight: 700;
     }
 
+    /* Cloud Share Banner & Box */
+    .cloud-banner {
+      display: none;
+      background: linear-gradient(135deg, #EBF5FF 0%, #E0F2FE 100%);
+      border: 1px solid #93C5FD;
+      border-left: 5px solid var(--tech-blue);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .cloud-banner h3 {
+      font-size: 1rem;
+      color: var(--navy-deep);
+      margin-bottom: 2px;
+    }
+
+    .cloud-banner p {
+      font-size: 0.82rem;
+      color: var(--steel-blue);
+    }
+
+    .cloud-share-box {
+      display: none;
+      margin-top: 16px;
+      background: #F0FDF4;
+      border: 1px solid #86EFAC;
+      border-left: 4px solid #16A34A;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .cloud-share-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #166534;
+      margin-bottom: 8px;
+    }
+
+    .cloud-link-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .cloud-link-input {
+      flex: 1;
+      min-width: 260px;
+      padding: 8px 12px;
+      border: 1px solid #86EFAC;
+      border-radius: 7px;
+      background: #FFFFFF;
+      font-size: 0.82rem;
+      color: var(--navy-deep);
+      font-weight: 600;
+    }
+
     .config-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -222,23 +284,24 @@
 
     .btn-row {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       margin-top: 18px;
       align-items: center;
     }
 
     .btn {
-      padding: 10px 18px;
+      padding: 10px 16px;
       border: none;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       transition: all 0.2s;
+      text-decoration: none;
     }
 
     .btn:disabled {
@@ -264,6 +327,24 @@
       background: #0482B0;
     }
 
+    .btn-navy {
+      background: var(--navy-deep);
+      color: var(--bg-white);
+    }
+
+    .btn-navy:hover:not(:disabled) {
+      background: var(--steel-blue);
+    }
+
+    .btn-success {
+      background: #16A34A;
+      color: var(--bg-white);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803D;
+    }
+
     .btn-outline {
       background: var(--bg-white);
       color: var(--steel-blue);
@@ -272,6 +353,11 @@
 
     .btn-outline:hover:not(:disabled) {
       background: var(--bg-frost);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.8rem;
     }
 
     .btn-xs {
@@ -418,6 +504,11 @@
       font-weight: 700;
     }
 
+    .tab-pill.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
     .filter-bar {
       display: flex;
       gap: 10px;
@@ -494,6 +585,33 @@
 
     .mini-thumb:hover {
       transform: scale(1.08);
+    }
+
+    /* Dedicated Identical Photo Report Banner */
+    .identical-header-strip {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 1px solid #FDE68A;
+      border-left: 5px solid #D97706;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .identical-header-strip h3 {
+      font-size: 0.96rem;
+      color: #92400E;
+      font-weight: 700;
+    }
+
+    .identical-header-strip p {
+      font-size: 0.8rem;
+      color: #78350F;
+      margin-top: 2px;
     }
 
     .gallery-grid {
@@ -577,7 +695,7 @@
 
     .photo-frame {
       width: 100%;
-      height: 290px;
+      height: 300px;
       background: #0F172A;
       border-radius: 8px;
       overflow: hidden;
@@ -625,12 +743,13 @@
       gap: 4px;
     }
 
-    .lightbox-modal {
+    /* Modals (Lightbox & Cloud History) */
+    .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 2000;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(4px);
       align-items: center;
       justify-content: center;
@@ -638,7 +757,7 @@
       flex-direction: column;
     }
 
-    .lightbox-modal.open {
+    .modal-backdrop.open {
       display: flex;
     }
 
@@ -676,6 +795,38 @@
       background: #DC2626;
     }
 
+    .history-dialog {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 780px;
+      max-height: 82vh;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .history-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #F8FAFC;
+    }
+
     footer {
       text-align: center;
       padding: 16px;
@@ -707,28 +858,43 @@
 <header>
   <div class="brand-title">
     <h1>Sistem Audit Foto, Tekstur & Jarak Geotagging</h1>
-    <p>Validasi Jarak &lt;= 50m, Kemiripan Tekstur/Objek Pendukung 1–3 (Wajib Geotagging &lt;= 50m), &amp; Orientasi</p>
+    <p>Validasi Jarak &lt;= 50m, Kemiripan Tekstur/Objek Pendukung 1–3 (Wajib Geotagging &lt;= 50m), &amp; Cloud Report</p>
   </div>
-  <div class="watermark-header">
-    <img src="logo-asp.jpg" alt="Logo ASP" onerror="this.style.display='none'" />
-    <img src="logo-brand.jpg" alt="Logo Brand" onerror="this.style.display='none'" />
-    <span>ASP Project &bull; Acquisition Quality Control</span>
+  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+    <button type="button" class="btn btn-outline btn-sm" id="btnOpenCloudHistory">Riwayat Laporan Cloud</button>
+    <div class="watermark-header">
+      <img src="logo-asp.jpg" alt="Logo ASP" onerror="this.style.display='none'" />
+      <img src="logo-brand.jpg" alt="Logo Brand" onerror="this.style.display='none'" />
+      <span>ASP Project &bull; Acquisition Quality Control</span>
+    </div>
   </div>
 </header>
 
 <main>
+  <!-- Banner Khusus Ketika Dibuka dari Link Share Cloud (?report=...) -->
+  <div class="cloud-banner" id="cloudViewerBanner">
+    <div>
+      <h3 id="cloudBannerTitle">Laporan Cloud Audit Foto &amp; Geotagging</h3>
+      <p id="cloudBannerMeta">Memuat data laporan dari cloud...</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="copyCurrentShareUrl()">Salin Link Laporan</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="exitCloudViewerMode()">Buat Audit Baru</button>
+    </div>
+  </div>
+
   <!-- Panel Konfigurasi & Upload -->
-  <div class="card">
+  <div class="card" id="uploadConfigCard">
     <div class="card-header">
       <h2>1. Konfigurasi Koneksi & Parameter Audit</h2>
-      <button type="button" class="btn btn-outline" id="btnTestGas">Tes Koneksi Apps Script</button>
+      <button type="button" class="btn btn-outline btn-sm" id="btnTestGas">Tes Koneksi Apps Script</button>
     </div>
 
     <div class="config-grid">
       <div class="form-group">
-        <label for="gasUrl">URL Web App Google Apps Script (Proxy Gambar)</label>
+        <label for="gasUrl">URL Web App Google Apps Script (Proxy &amp; Cloud Storage)</label>
         <input type="url" id="gasUrl" class="form-control" placeholder="https://script.google.com/macros/s/...../exec" />
-        <div class="hint-text">Wajib diisi agar gambar dari backend.sehati.co.id bisa dianalisis tanpa blokir CORS.</div>
+        <div class="hint-text">Digunakan untuk menarik gambar tanpa blokir CORS sekaligus menyimpan laporan ke Cloud.</div>
       </div>
 
       <div class="form-group">
@@ -762,8 +928,19 @@
 
     <div class="btn-row">
       <button type="button" class="btn btn-primary" id="btnStartAudit" disabled>Mulai Analisis Lengkap</button>
+      <button type="button" class="btn btn-success" id="btnSaveCloud" disabled>Simpan ke Cloud &amp; Buat Link Share</button>
       <button type="button" class="btn btn-cyan" id="btnDownloadExcel" disabled>Download Hasil Audit (.xlsx)</button>
       <span id="statusText" style="font-size:0.84rem; color:var(--steel-blue); font-weight:600;"></span>
+    </div>
+
+    <!-- Kotak Link Share Cloud -->
+    <div class="cloud-share-box" id="cloudShareBox">
+      <div class="cloud-share-title" id="cloudShareStatus">Laporan berhasil disimpan ke Cloud! Link berikut bisa dibuka di komputer manapun:</div>
+      <div class="cloud-link-row">
+        <input type="text" id="cloudShareUrlInput" class="cloud-link-input" readonly />
+        <button type="button" class="btn btn-success btn-sm" onclick="copyShareInputUrl()">Salin Link</button>
+        <a id="btnOpenNewTabReport" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">Buka di Tab Baru</a>
+      </div>
     </div>
 
     <div class="progress-box" id="progressBox">
@@ -790,7 +967,7 @@
       <div class="kpi-sub" id="kpiGeoDetected">0 koordinat berhasil dibaca</div>
     </div>
     <div class="kpi-card warn">
-      <div class="kpi-label">Foto Mirip + Geo &lt;= 50m</div>
+      <div class="kpi-label">Foto Identik / Mirip (&lt;= 50m)</div>
       <div class="kpi-value" id="kpiSimilarPhoto">0</div>
       <div class="kpi-sub">Pendukung 1, 2, &amp; 3 lintas kontrak</div>
     </div>
@@ -805,20 +982,60 @@
   <div class="card" id="resultCard" style="display:none;">
     <div class="card-header">
       <h2>2. Laporan Hasil Audit &amp; Bukti Visual Foto</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success btn-sm" id="btnSaveCloudTop" onclick="document.getElementById('btnSaveCloud').click()">Simpan Cloud &amp; Share Link</button>
+        <button type="button" class="btn btn-cyan btn-sm" id="btnDownloadExcelTop" onclick="document.getElementById('btnDownloadExcel').click()">Download Excel (.xlsx)</button>
+      </div>
     </div>
 
+    <!-- Navigasi Tab Report -->
     <div class="report-tabs">
-      <button type="button" class="tab-btn active" id="tabBtnTable" onclick="switchReportTab('TABLE')">
-        Tabel Ringkasan Order
+      <button type="button" class="tab-btn active" id="tabBtnIdentical" onclick="switchReportTab('IDENTICAL')">
+        Laporan Foto Identik &amp; Mirip
+        <span class="tab-pill warn" id="identicalCountBadge">0</span>
       </button>
       <button type="button" class="tab-btn" id="tabBtnGallery" onclick="switchReportTab('GALLERY')">
-        Galeri Bukti Foto Anomali (Side-by-Side)
+        Semua Bukti Anomali (Foto + Geotagging)
         <span class="tab-pill" id="galleryCountBadge">0</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabBtnTable" onclick="switchReportTab('TABLE')">
+        Tabel Ringkasan Lengkap
       </button>
     </div>
 
-    <!-- PANEL TAB 1: TABEL RINGKASAN -->
-    <div id="panelTable">
+    <!-- PANEL TAB 1: LAPORAN KHUSUS FOTO IDENTIK & MIRIP -->
+    <div id="panelIdentical">
+      <div class="identical-header-strip">
+        <div>
+          <h3>Laporan Bukti Foto Identik &amp; Tekstur Serupa (Syarat Geotagging &lt;= 50 Meter)</h3>
+          <p>Menampilkan pasangan foto Pendukung 1–3 yang terdeteksi duplikat, rotasi, atau memiliki tekstur/latar identik dalam radius &lt;= 50m.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="identicalSearchBox" class="form-control" style="width:240px; background:#FFFFFF;" placeholder="Cari No_order / Nama anggota..." />
+          <button type="button" class="btn btn-navy btn-sm" id="btnOpenIdenticalNewTab">Buka Halaman Ini di Tab Baru</button>
+        </div>
+      </div>
+
+      <div class="gallery-grid" id="identicalContainer"></div>
+    </div>
+
+    <!-- PANEL TAB 2: GALERI SEMUA BUKTI ANOMALI (FOTO + GEOTAGGING <= 50M) -->
+    <div id="panelGallery" style="display:none;">
+      <div class="filter-bar">
+        <select id="galleryFilterType" class="form-control" style="width:auto;">
+          <option value="ALL">Semua Pasangan Anomali</option>
+          <option value="GEO">Hanya Geotagging Terlalu Dekat (&lt;= 50m)</option>
+          <option value="PHOTO">Hanya Foto Sama / Tekstur Identik (&lt;= 50m)</option>
+        </select>
+        <input type="text" id="gallerySearchBox" class="form-control" style="width:260px;" placeholder="Cari No_order / Nama di galeri..." />
+        <span style="font-size:0.78rem; color:var(--text-muted);">Klik pada foto untuk memperbesar tampilan penuh.</span>
+      </div>
+
+      <div class="gallery-grid" id="galleryContainer"></div>
+    </div>
+
+    <!-- PANEL TAB 3: TABEL RINGKASAN -->
+    <div id="panelTable" style="display:none;">
       <div class="filter-bar">
         <select id="filterView" class="form-control" style="width:auto;">
           <option value="ALL">Tampilkan Semua Order</option>
@@ -853,29 +1070,28 @@
         </table>
       </div>
     </div>
-
-    <!-- PANEL TAB 2: GALERI BUKTI FOTO ANOMALI SIDE-BY-SIDE -->
-    <div id="panelGallery" style="display:none;">
-      <div class="filter-bar">
-        <select id="galleryFilterType" class="form-control" style="width:auto;">
-          <option value="ALL">Semua Pasangan Anomali</option>
-          <option value="GEO">Hanya Geotagging Terlalu Dekat (&lt;= 50m)</option>
-          <option value="PHOTO">Hanya Foto Sama / Tekstur Identik (&lt;= 50m)</option>
-        </select>
-        <input type="text" id="gallerySearchBox" class="form-control" style="width:260px;" placeholder="Cari No_order / Nama di galeri..." />
-        <span style="font-size:0.78rem; color:var(--text-muted);">Klik pada foto untuk memperbesar tampilan penuh.</span>
-      </div>
-
-      <div class="gallery-grid" id="galleryContainer"></div>
-    </div>
   </div>
 </main>
 
 <!-- Modal Lightbox Perbesar Foto -->
-<div class="lightbox-modal" id="lightboxModal" onclick="if(event.target===this) closeLightbox()">
+<div class="modal-backdrop" id="lightboxModal" onclick="if(event.target===this) closeLightbox()">
   <button type="button" class="lightbox-close" onclick="closeLightbox()">Tutup (ESC)</button>
   <img id="lightboxImg" class="lightbox-content" src="" alt="Preview Foto" />
   <div id="lightboxCaption" class="lightbox-caption"></div>
+</div>
+
+<!-- Modal Riwayat Laporan Cloud -->
+<div class="modal-backdrop" id="historyModal" onclick="if(event.target===this) closeHistoryModal()">
+  <div class="history-dialog">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-soft); padding-bottom:10px;">
+      <h3 style="font-size:1.05rem; color:var(--navy-deep);">Riwayat Laporan Tersimpan di Cloud</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeHistoryModal()">Tutup</button>
+    </div>
+    <p style="font-size:0.8rem; color:var(--text-muted);">Pilih laporan untuk dibuka langsung atau salin link-nya untuk dikirim ke komputer lain.</p>
+    <div class="history-list" id="historyListContainer">
+      <div style="padding:20px; text-align:center; color:var(--text-muted);">Memuat daftar laporan cloud...</div>
+    </div>
+  </div>
 </div>
 
 <footer>
@@ -894,7 +1110,10 @@
 <script>
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'Escape') {
+      closeLightbox();
+      closeHistoryModal();
+    }
     if (
       e.key === 'F12' ||
       (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
@@ -905,7 +1124,7 @@
   });
 
   // =========================================================================
-  // KONFIGURASI DEFAULT (URL Web App GAS Proxy Gambar)
+  // KONFIGURASI DEFAULT (URL Web App GAS Proxy & Cloud Storage)
   // =========================================================================
   const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyWySEiVuyhihfZzvPvprt35LoBgOeCc97csLSiMjiOIzi9QMzmwNs30lHyhUhHZ6I8/exec";
 
@@ -922,11 +1141,14 @@
   let auditedResults = [];
   let anomalyPairs = [];
   let globalImageCache = new Map();
+  let lastSavedReportUrl = "";
+  let currentUploadedFileName = "";
 
   const gasUrlInput = document.getElementById("gasUrl");
   const excelInput = document.getElementById("excelFile");
   const dropzone = document.getElementById("dropzone");
   const btnStartAudit = document.getElementById("btnStartAudit");
+  const btnSaveCloud = document.getElementById("btnSaveCloud");
   const btnDownloadExcel = document.getElementById("btnDownloadExcel");
   const btnTestGas = document.getElementById("btnTestGas");
   const statusText = document.getElementById("statusText");
@@ -936,30 +1158,56 @@
     localStorage.setItem("sehati_gas_proxy_url", gasUrlInput.value.trim());
   });
 
-  function switchReportTab(tab) {
-    const btnTable = document.getElementById("tabBtnTable");
-    const btnGallery = document.getElementById("tabBtnGallery");
-    const panelTable = document.getElementById("panelTable");
-    const panelGallery = document.getElementById("panelGallery");
+  // Cek apakah dibuka dari URL share (?report=RPT-...)
+  window.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+    const reportId = params.get("report");
+    const defaultTab = params.get("tab");
+    if (reportId) {
+      loadCloudReportMode(reportId, defaultTab);
+    }
+  });
 
-    if (tab === "GALLERY") {
-      btnTable.classList.remove("active");
+  function switchReportTab(tab) {
+    const btnIdentical = document.getElementById("tabBtnIdentical");
+    const btnGallery = document.getElementById("tabBtnGallery");
+    const btnTable = document.getElementById("tabBtnTable");
+
+    const panelIdentical = document.getElementById("panelIdentical");
+    const panelGallery = document.getElementById("panelGallery");
+    const panelTable = document.getElementById("panelTable");
+
+    btnIdentical.classList.remove("active");
+    btnGallery.classList.remove("active");
+    btnTable.classList.remove("active");
+
+    panelIdentical.style.display = "none";
+    panelGallery.style.display = "none";
+    panelTable.style.display = "none";
+
+    if (tab === "IDENTICAL") {
+      btnIdentical.classList.add("active");
+      panelIdentical.style.display = "block";
+    } else if (tab === "GALLERY") {
       btnGallery.classList.add("active");
-      panelTable.style.display = "none";
       panelGallery.style.display = "block";
     } else {
-      btnGallery.classList.remove("active");
       btnTable.classList.add("active");
-      panelGallery.style.display = "none";
       panelTable.style.display = "block";
     }
   }
 
-  function jumpToGalleryOrder(noOrder) {
-    switchReportTab("GALLERY");
-    document.getElementById("galleryFilterType").value = "ALL";
-    document.getElementById("gallerySearchBox").value = noOrder;
-    renderVisualGallery();
+  function jumpToGalleryOrder(noOrder, preferIdentical) {
+    if (preferIdentical) {
+      switchReportTab("IDENTICAL");
+      document.getElementById("identicalSearchBox").value = noOrder;
+      renderIdenticalTab();
+    } else {
+      switchReportTab("GALLERY");
+      document.getElementById("galleryFilterType").value = "ALL";
+      document.getElementById("gallerySearchBox").value = noOrder;
+      renderVisualGallery();
+    }
     document.getElementById("resultCard").scrollIntoView({ behavior: "smooth" });
   }
 
@@ -975,6 +1223,347 @@
     document.getElementById("lightboxImg").src = "";
   }
 
+  function closeHistoryModal() {
+    document.getElementById("historyModal").classList.remove("open");
+  }
+
+  // =========================================================================
+  // CLOUD SAVE, SHARE LINK & STANDALONE VIEWER MODE
+  // =========================================================================
+  function buildShareableUrl(reportId, tabParam) {
+    const base = window.location.origin + window.location.pathname;
+    const url = new URL(base);
+    url.searchParams.set("report", reportId);
+    if (tabParam) url.searchParams.set("tab", tabParam);
+    return url.toString();
+  }
+
+  function compressImageForCloud(objectUrl, maxDim = 480, quality = 0.72) {
+    return new Promise((resolve) => {
+      if (!objectUrl) return resolve("");
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        const cw = Math.max(1, Math.round(w * scale));
+        const ch = Math.max(1, Math.round(h * scale));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, cw, ch);
+        try {
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          resolve(dataUrl);
+        } catch (_) {
+          resolve("");
+        }
+      };
+      img.onerror = () => resolve("");
+      img.src = objectUrl;
+    });
+  }
+
+  async function saveCurrentReportToCloud(openInNewTabAfterSave) {
+    const gasUrl = gasUrlInput.value.trim();
+    if (!gasUrl) {
+      alert("Harap isi URL Web App Google Apps Script terlebih dahulu.");
+      return null;
+    }
+    if (!auditedResults.length) {
+      alert("Belum ada hasil audit untuk disimpan.");
+      return null;
+    }
+
+    btnSaveCloud.disabled = true;
+    document.getElementById("btnSaveCloudTop").disabled = true;
+    statusText.textContent = "Menyiapkan foto & menyimpan laporan ke Cloud...";
+    updateProgress("Mengompresi foto bukti & mengunggah laporan ke Cloud...", 40);
+
+    try {
+      // Kumpulkan URL gambar yang muncul pada pasangan anomali agar ikut tersimpan sebagai snapshot cloud
+      const neededUrls = new Set();
+      anomalyPairs.forEach((p) => {
+        if (p.url1) neededUrls.add(p.url1);
+        if (p.url2) neededUrls.add(p.url2);
+      });
+
+      const cloudSnapshots = {};
+      let idx = 0;
+      const totalSnaps = neededUrls.size;
+      for (const u of neededUrls) {
+        idx++;
+        const cached = globalImageCache.get(u);
+        if (cached && cached.ok && cached.objectUrl) {
+          const dataUrl = await compressImageForCloud(cached.objectUrl, 480, 0.72);
+          if (dataUrl) {
+            cloudSnapshots[u] = {
+              dataUrl,
+              orientation: cached.features ? cached.features.orientation : "-",
+              width: cached.features ? cached.features.width : 0,
+              height: cached.features ? cached.features.height : 0
+            };
+          }
+        }
+        updateProgress(`Mengemas foto bukti (${idx}/${totalSnaps})...`, 40 + (idx / Math.max(1, totalSnaps)) * 35);
+      }
+
+      // Ringkas auditedResults untuk cloud (tanpa rawRow berat)
+      const compactResults = auditedResults.map((r) => ({
+        rowIndex: r.rowIndex,
+        noOrder: r.noOrder,
+        nama: r.nama,
+        tglBooking: r.tglBooking,
+        links: r.links,
+        coord: r.coord,
+        coordSource: r.coordSource,
+        coordPhotoCol: r.coordPhotoCol,
+        coordText: r.coordText,
+        nearestKmNum: r.nearestKmNum,
+        nearestKmText: r.nearestKmText,
+        geoStatus: r.geoStatus,
+        closeGeoThumbs: r.closeGeoThumbs,
+        p1Status: r.p1Status,
+        p2Status: r.p2Status,
+        p3Status: r.p3Status,
+        simThumbs: r.simThumbs,
+        orientSummary: r.orientSummary,
+        orientFlag: r.orientFlag,
+        orientDetailsText: r.orientDetailsText,
+        orientPerCol: r.orientPerCol,
+        hCount: r.hCount,
+        vCount: r.vCount,
+        linkStatus: r.linkStatus,
+        hasGeoAnomaly: r.hasGeoAnomaly,
+        hasPhotoAnomaly: r.hasPhotoAnomaly
+      }));
+
+      const identicalCount = anomalyPairs.filter(p => p.typeCategory === "PHOTO").length;
+      const geoCount = anomalyPairs.filter(p => p.typeCategory === "GEO").length;
+      const reportTitle = currentUploadedFileName
+        ? `Audit ${currentUploadedFileName}`
+        : `Audit Foto & Geotagging (${auditedResults.length} Order)`;
+
+      updateProgress("Mengirim data laporan ke Google Cloud...", 85);
+
+      const response = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "saveCloudReport",
+          title: reportTitle,
+          totalOrder: auditedResults.length,
+          totalIdentik: identicalCount,
+          totalGeo: geoCount,
+          reportData: {
+            kpi: {
+              totalOrder: auditedResults.length,
+              totalLinksText: document.getElementById("kpiTotalLinks").textContent,
+              distLimit: document.getElementById("distThreshold").value || "50",
+              closeGeoCount: document.getElementById("kpiCloseGeo").textContent,
+              geoDetectedText: document.getElementById("kpiGeoDetected").textContent,
+              similarPhotoCount: document.getElementById("kpiSimilarPhoto").textContent,
+              orientationText: document.getElementById("kpiOrientation").textContent
+            },
+            anomalyPairs,
+            auditedResults: compactResults,
+            cloudSnapshots
+          }
+        })
+      });
+
+      const resJson = await response.json();
+      if (!resJson.success) {
+        throw new Error(resJson.error || "Gagal menyimpan laporan ke Cloud.");
+      }
+
+      updateProgress("Laporan tersimpan di Cloud!", 100);
+      const shareUrl = buildShareableUrl(resJson.reportId, "IDENTICAL");
+      lastSavedReportUrl = shareUrl;
+
+      document.getElementById("cloudShareBox").style.display = "block";
+      document.getElementById("cloudShareUrlInput").value = shareUrl;
+      document.getElementById("btnOpenNewTabReport").href = shareUrl;
+      statusText.textContent = `Tersimpan di Cloud (ID: ${resJson.reportId})`;
+
+      if (openInNewTabAfterSave) {
+        window.open(shareUrl, "_blank", "noopener,noreferrer");
+      }
+      return shareUrl;
+    } catch (err) {
+      alert("Gagal menyimpan ke Cloud: " + err.message);
+      statusText.textContent = "Gagal simpan cloud.";
+      return null;
+    } finally {
+      btnSaveCloud.disabled = false;
+      document.getElementById("btnSaveCloudTop").disabled = false;
+    }
+  }
+
+  btnSaveCloud.addEventListener("click", () => saveCurrentReportToCloud(false));
+
+  document.getElementById("btnOpenIdenticalNewTab").addEventListener("click", async () => {
+    if (lastSavedReportUrl) {
+      window.open(lastSavedReportUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    await saveCurrentReportToCloud(true);
+  });
+
+  function copyShareInputUrl() {
+    const inp = document.getElementById("cloudShareUrlInput");
+    inp.select();
+    navigator.clipboard.writeText(inp.value);
+    alert("Link laporan berhasil disalin! Anda bisa langsung kirim link ini via WhatsApp/Email untuk dibuka di komputer manapun.");
+  }
+
+  function copyCurrentShareUrl() {
+    navigator.clipboard.writeText(window.location.href);
+    alert("Link laporan berhasil disalin!");
+  }
+
+  function exitCloudViewerMode() {
+    const cleanUrl = window.location.origin + window.location.pathname;
+    window.location.href = cleanUrl;
+  }
+
+  async function loadCloudReportMode(reportId, defaultTab) {
+    const gasUrl = gasUrlInput.value.trim() || DEFAULT_GAS_URL;
+    document.getElementById("uploadConfigCard").style.display = "none";
+    const banner = document.getElementById("cloudViewerBanner");
+    banner.style.display = "flex";
+    document.getElementById("cloudBannerTitle").textContent = `Memuat Laporan Cloud (${reportId})...`;
+    document.getElementById("cloudBannerMeta").textContent = "Mengambil foto dan hasil audit dari server...";
+
+    try {
+      const response = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "getCloudReport", reportId })
+      });
+      const json = await response.json();
+      if (!json.success) {
+        throw new Error(json.error || "Laporan tidak ditemukan di Cloud.");
+      }
+
+      const meta = json.meta;
+      const rData = json.reportData;
+
+      const tglLocal = meta.createdAt
+        ? new Date(meta.createdAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
+        : "-";
+
+      document.getElementById("cloudBannerTitle").textContent = `${meta.title} (${meta.reportId})`;
+      document.getElementById("cloudBannerMeta").textContent =
+        `Disimpan: ${tglLocal} • Total Order: ${meta.totalOrder} • Foto Identik/Mirip: ${meta.totalIdentik} • Geotagging <= 50m: ${meta.totalGeo}`;
+
+      // Isi globalImageCache dari snapshot cloud
+      globalImageCache.clear();
+      const snaps = rData.cloudSnapshots || {};
+      Object.keys(snaps).forEach((urlKey) => {
+        const s = snaps[urlKey];
+        if (s && s.dataUrl) {
+          globalImageCache.set(urlKey, {
+            ok: true,
+            objectUrl: s.dataUrl,
+            features: {
+              orientation: s.orientation || "-",
+              width: s.width || 0,
+              height: s.height || 0
+            }
+          });
+        }
+      });
+
+      auditedResults = rData.auditedResults || [];
+      anomalyPairs = rData.anomalyPairs || [];
+
+      const kpi = rData.kpi || {};
+      document.getElementById("kpiSection").style.display = "grid";
+      document.getElementById("resultCard").style.display = "block";
+      document.getElementById("btnSaveCloudTop").style.display = "none";
+
+      document.getElementById("kpiTotalOrder").textContent = kpi.totalOrder || auditedResults.length;
+      document.getElementById("kpiTotalLinks").textContent = kpi.totalLinksText || "Data dari Cloud";
+      document.getElementById("kpiDistLabel").textContent = kpi.distLimit || "50";
+      document.getElementById("kpiCloseGeo").textContent = kpi.closeGeoCount || "0";
+      document.getElementById("kpiGeoDetected").textContent = kpi.geoDetectedText || "-";
+      document.getElementById("kpiSimilarPhoto").textContent = kpi.similarPhotoCount || "0";
+      document.getElementById("kpiOrientation").textContent = kpi.orientationText || "-";
+
+      const identicalOnly = anomalyPairs.filter(p => p.typeCategory === "PHOTO");
+      document.getElementById("identicalCountBadge").textContent = identicalOnly.length;
+      document.getElementById("galleryCountBadge").textContent = anomalyPairs.length;
+
+      renderIdenticalTab();
+      renderVisualGallery();
+      renderPreviewTable();
+
+      if (defaultTab === "GALLERY") switchReportTab("GALLERY");
+      else if (defaultTab === "TABLE") switchReportTab("TABLE");
+      else switchReportTab("IDENTICAL");
+    } catch (err) {
+      document.getElementById("cloudBannerTitle").textContent = "Gagal Memuat Laporan Cloud";
+      document.getElementById("cloudBannerMeta").textContent = err.message;
+    }
+  }
+
+  // Modal Riwayat Laporan Cloud
+  document.getElementById("btnOpenCloudHistory").addEventListener("click", async () => {
+    const gasUrl = gasUrlInput.value.trim() || DEFAULT_GAS_URL;
+    const modal = document.getElementById("historyModal");
+    const container = document.getElementById("historyListContainer");
+    modal.classList.add("open");
+    container.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted);">Memuat daftar laporan cloud...</div>`;
+
+    try {
+      const response = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "listCloudReports" })
+      });
+      const json = await response.json();
+      if (!json.success) throw new Error(json.error || "Gagal memuat daftar.");
+
+      if (!json.reports || json.reports.length === 0) {
+        container.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted);">Belum ada laporan yang disimpan ke Cloud.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      json.reports.forEach((rep) => {
+        const shareLink = buildShareableUrl(rep.reportId, "IDENTICAL");
+        const tglStr = rep.createdAt
+          ? new Date(rep.createdAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
+          : "-";
+
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.innerHTML = `
+          <div>
+            <strong style="color:var(--navy-deep); font-size:0.9rem;">${escapeHtml(rep.title)}</strong>
+            <div style="font-size:0.78rem; color:var(--steel-blue); margin-top:2px;">
+              ID: <strong>${escapeHtml(rep.reportId)}</strong> &bull; ${escapeHtml(tglStr)}<br/>
+              Order: ${rep.totalOrder} &bull; Foto Identik: <strong>${rep.totalIdentik}</strong> &bull; Geotagging Dekat: <strong>${rep.totalGeo}</strong>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a href="${escapeHtml(shareLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Buka Laporan</a>
+            <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${escapeHtml(shareLink)}'); alert('Link disalin!');">Salin Link</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    } catch (err) {
+      container.innerHTML = `<div style="padding:20px; text-align:center; color:var(--danger-text);">Error: ${escapeHtml(err.message)}</div>`;
+    }
+  });
+
+  // =========================================================================
+  // TES KONEKSI & UPLOAD FILE EXCEL
+  // =========================================================================
   btnTestGas.addEventListener("click", async () => {
     const url = gasUrlInput.value.trim();
     if (!url) {
@@ -991,7 +1580,7 @@
       });
       const json = await res.json();
       if (json.success) {
-        statusText.textContent = "Koneksi Apps Script berhasil terhubung.";
+        statusText.textContent = "Koneksi Apps Script & Cloud berhasil terhubung.";
       } else {
         statusText.textContent = "Gagal: " + (json.error || "Respons tidak valid.");
       }
@@ -1063,6 +1652,7 @@
           return;
         }
 
+        currentUploadedFileName = file.name.replace(/\.[^/.]+$/, "");
         rawOrders = jsonRows.map((row, idx) => {
           const noOrder = findColumnValue(row, ["No_order", "NO ORDER", "NO_ORDER"]) || `ROW_${idx + 1}`;
           const nama = findColumnValue(row, ["Nama_anggota", "NAMA ANGGOTA", "NAMA_ANGGOTA"]);
@@ -1087,7 +1677,10 @@
         document.getElementById("fileLabel").textContent = `File dimuat: ${file.name} (${rawOrders.length} baris order)`;
         statusText.textContent = `Siap memproses ${rawOrders.length} order.`;
         btnStartAudit.disabled = false;
+        btnSaveCloud.disabled = true;
         btnDownloadExcel.disabled = true;
+        document.getElementById("cloudShareBox").style.display = "none";
+        lastSavedReportUrl = "";
       } catch (err) {
         alert("Gagal membaca file Excel: " + err.message);
       }
@@ -1161,7 +1754,6 @@
     return null;
   }
 
-  // Ambil foto valid terbaik dari sebuah order untuk ditampilkan di galeri bukti
   function getBestDisplayPhotoForOrder(ord, preferredColKey) {
     const priority = [preferredColKey, "GEOTAGGING", "CA_UNIT", "CA_MF", "PENDUKUNG_1", "PENDUKUNG_2", "PENDUKUNG_3"];
     const visited = new Set();
@@ -1180,7 +1772,6 @@
         };
       }
     }
-    // Jika semua gagal, kembalikan URL pertama yang bukan map URL agar bisa ditampilkan pesan error & link aslinya
     for (const key of priority) {
       if (!key) continue;
       const u = ord.links[key];
@@ -1509,11 +2100,14 @@
 
     localStorage.setItem("sehati_gas_proxy_url", gasUrl);
     btnStartAudit.disabled = true;
+    btnSaveCloud.disabled = true;
     btnDownloadExcel.disabled = true;
     statusText.textContent = "Sedang memproses...";
 
     globalImageCache.forEach((val) => {
-      if (val && val.objectUrl) URL.revokeObjectURL(val.objectUrl);
+      if (val && val.objectUrl && val.objectUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(val.objectUrl);
+      }
     });
     globalImageCache.clear();
 
@@ -1522,7 +2116,6 @@
     const orientRule = document.getElementById("orientationRule").value;
 
     try {
-      // 1. Kumpulkan seluruh URL gambar unik (kecuali link Google Maps)
       const urlSet = new Set();
       rawOrders.forEach(ord => {
         PHOTO_COLS.forEach(c => {
@@ -1537,7 +2130,6 @@
       const imageCache = new Map();
       const allFailedUrls = [];
 
-      // 2. Fetch gambar dalam batch kecil (6 per batch agar stabil)
       const BATCH_SIZE = 6;
       const batches = [];
       for (let i = 0; i < uniqueUrls.length; i += BATCH_SIZE) {
@@ -1555,7 +2147,6 @@
         fetchedCount += batches[b].length;
       }
 
-      // 2b. Retry pass kedua di browser untuk URL yang sempat gagal
       if (allFailedUrls.length > 0) {
         updateProgress(`Mencoba ulang ${allFailedUrls.length} link gambar yang tertunda...`, 58);
         for (let r = 0; r < allFailedUrls.length; r += 3) {
@@ -1566,7 +2157,6 @@
 
       globalImageCache = imageCache;
 
-      // 3. Ekstraksi Koordinat Geotagging
       updateProgress("Membaca koordinat Geotagging (Link Peta, EXIF & OCR Watermark)...", 64);
       let ocrWorker = null;
 
@@ -1581,7 +2171,7 @@
         if (directTextCoord) {
           foundCoord = directTextCoord;
           coordSource = isMapUrl(geoVal) ? "Link Google Maps (Geotagging)" : "Teks Kolom Geotagging";
-          coordPhotoCol = "CA_UNIT"; // Prioritaskan foto unit saat ditampilkan di galeri
+          coordPhotoCol = "CA_UNIT";
         } else if (geoVal && imageCache.has(geoVal) && imageCache.get(geoVal).ok) {
           const geoImgData = imageCache.get(geoVal);
           if (geoImgData.exifGps) {
@@ -1626,7 +2216,6 @@
         await ocrWorker.terminate();
       }
 
-      // 4. Analisis Pasangan Jarak Geotagging (<= 50m) & Kemiripan Foto (WAJIB Geotagging <= 50m)
       updateProgress("Menghitung matriks jarak KM/Meter & kemiripan tekstur (syarat <= 50m)...", 93);
       anomalyPairs = [];
 
@@ -1660,7 +2249,6 @@
               orderComparisons[j].nearestOrderInfo = `${ordA.noOrder} (${ordA.nama})`;
             }
 
-            // A. Cek Jarak Geotagging Antar Order (<= 50 meter)
             if (pairDistM <= distLimitMeters) {
               const distMStr = pairDistM.toFixed(1);
               const distKmStr = pairDistKm.toFixed(4);
@@ -1702,7 +2290,7 @@
             }
           }
 
-          // B. Cek Kecocokan Foto PENDUKUNG 1, 2, 3 (WAJIB Geotagging <= 50m; jika > 50m = TIDAK MIRIP)
+          // Cek Kecocokan Foto PENDUKUNG 1, 2, 3 (WAJIB Geotagging <= 50m; jika > 50m = TIDAK MIRIP)
           ["PENDUKUNG_1", "PENDUKUNG_2", "PENDUKUNG_3"].forEach((colKey) => {
             const urlA = ordA.links[colKey];
             const urlB = ordB.links[colKey];
@@ -1711,7 +2299,6 @@
             const cacheA = imageCache.get(urlA);
             const cacheB = imageCache.get(urlB);
 
-            // Tentukan jarak efektif antara kedua order / EXIF foto
             let effectiveDistM = pairDistM;
             if (effectiveDistM === null && cacheA && cacheA.exifGps && cacheB && cacheB.exifGps) {
               effectiveDistM = haversineMeters(
@@ -1720,7 +2307,6 @@
               );
             }
 
-            // Syarat mutlak: geotagging harus ada dan jaraknya <= distLimitMeters (50m)
             if (effectiveDistM === null || effectiveDistM > distLimitMeters) {
               return;
             }
@@ -1772,7 +2358,6 @@
         }
       }
 
-      // 5. Susun Hasil Audit per Baris Order
       let totalLinksValid = 0;
       let totalHorizontal = 0;
       let totalVertikal = 0;
@@ -1888,6 +2473,8 @@
         };
       });
 
+      const identicalOnly = anomalyPairs.filter(p => p.typeCategory === "PHOTO");
+
       updateProgress("Audit selesai!", 100);
       document.getElementById("kpiSection").style.display = "grid";
       document.getElementById("resultCard").style.display = "block";
@@ -1899,19 +2486,25 @@
       document.getElementById("kpiGeoDetected").textContent = `${auditedResults.filter(r => r.coord !== null).length}/${auditedResults.length} koordinat terbaca`;
       document.getElementById("kpiSimilarPhoto").textContent = auditedResults.filter(r => r.hasPhotoAnomaly).length;
       document.getElementById("kpiOrientation").textContent = `${totalHorizontal} H / ${totalVertikal} V`;
+
+      document.getElementById("identicalCountBadge").textContent = identicalOnly.length;
       document.getElementById("galleryCountBadge").textContent = anomalyPairs.length;
 
-      renderPreviewTable();
+      renderIdenticalTab();
       renderVisualGallery();
+      renderPreviewTable();
 
-      if (anomalyPairs.length > 0) {
+      if (identicalOnly.length > 0) {
+        switchReportTab("IDENTICAL");
+      } else if (anomalyPairs.length > 0) {
         switchReportTab("GALLERY");
       } else {
         switchReportTab("TABLE");
       }
 
+      btnSaveCloud.disabled = false;
       btnDownloadExcel.disabled = false;
-      statusText.textContent = `Selesai! Ditemukan ${anomalyPairs.length} pasangan anomali.`;
+      statusText.textContent = `Selesai! ${identicalOnly.length} pasang foto identik & ${anomalyPairs.length} total anomali.`;
     } catch (err) {
       console.error(err);
       alert("Terjadi kesalahan saat proses audit: " + err.message);
@@ -1922,105 +2515,89 @@
   });
 
   // =========================================================================
-  // RENDER TABEL RINGKASAN + MINI THUMBNAIL
+  // RENDER TAB 1: KHUSUS LAPORAN FOTO IDENTIK & MIRIP
   // =========================================================================
-  document.getElementById("filterView").addEventListener("change", renderPreviewTable);
-  document.getElementById("searchBox").addEventListener("input", renderPreviewTable);
+  document.getElementById("identicalSearchBox").addEventListener("input", renderIdenticalTab);
 
-  function buildMiniThumbsHtml(ownUrl, ownLabel, peerThumbs, noOrder) {
-    let html = `<div class="mini-thumb-row">`;
-    const ownCached = globalImageCache.get(ownUrl);
-    if (ownCached && ownCached.ok && ownCached.objectUrl) {
-      html += `<img src="${ownCached.objectUrl}" class="mini-thumb" title="Foto ${escapeHtml(ownLabel)}" onclick="openLightbox('${ownCached.objectUrl}', 'Foto ${escapeHtml(ownLabel)}')" />`;
-    }
-    const seen = new Set([ownUrl]);
-    peerThumbs.forEach(p => {
-      if (seen.has(p.url)) return;
-      seen.add(p.url);
-      const c = globalImageCache.get(p.url);
-      if (c && c.ok && c.objectUrl) {
-        html += `<img src="${c.objectUrl}" class="mini-thumb" title="Pembanding: ${escapeHtml(p.label)}" onclick="openLightbox('${c.objectUrl}', 'Pembanding: ${escapeHtml(p.label)}')" />`;
-      }
-    });
-    html += `</div>`;
-    html += `<button type="button" class="btn-xs" onclick="jumpToGalleryOrder('${escapeHtml(noOrder)}')">Bandingkan Side-by-Side</button>`;
-    return html;
-  }
+  function renderIdenticalTab() {
+    const keyword = document.getElementById("identicalSearchBox").value.trim().toLowerCase();
+    const container = document.getElementById("identicalContainer");
+    container.innerHTML = "";
 
-  function renderPreviewTable() {
-    const filter = document.getElementById("filterView").value;
-    const keyword = document.getElementById("searchBox").value.trim().toLowerCase();
-    const tbody = document.getElementById("resultTbody");
-    tbody.innerHTML = "";
-
-    const filtered = auditedResults.filter(r => {
-      if (filter === "ANOMALY" && !r.hasGeoAnomaly && !r.hasPhotoAnomaly) return false;
-      if (filter === "GEO_CLOSE" && !r.hasGeoAnomaly) return false;
-      if (filter === "PHOTO_SIM" && !r.hasPhotoAnomaly) return false;
-      if (filter === "HAS_VERTICAL" && r.vCount === 0) return false;
-      if (filter === "HAS_HORIZONTAL" && r.hCount === 0) return false;
-
+    const identicalPairs = anomalyPairs.filter(p => {
+      if (p.typeCategory !== "PHOTO") return false;
       if (keyword) {
-        const hay = `${r.noOrder} ${r.nama} ${r.geoStatus} ${r.p1Status} ${r.p2Status} ${r.p3Status}`.toLowerCase();
+        const hay = `${p.order1} ${p.nama1} ${p.order2} ${p.nama2} ${p.colLabel} ${p.detail}`.toLowerCase();
         if (!hay.includes(keyword)) return false;
       }
       return true;
     });
 
-    filtered.forEach((r) => {
-      const tr = document.createElement("tr");
+    if (identicalPairs.length === 0) {
+      container.innerHTML = `<div style="padding:32px; text-align:center; color:var(--text-muted); background:#F8FAFC; border-radius:10px; border:1px dashed var(--border-soft);">
+        Tidak ditemukan pasangan foto identik / tekstur mirip pada radius Geotagging &lt;= batas meter.
+      </div>`;
+      return;
+    }
 
-      let geoCellHtml = "";
-      if (r.hasGeoAnomaly) {
-        const bestOwn = getBestDisplayPhotoForOrder(r, r.coordPhotoCol);
-        const ownGeoUrl = bestOwn ? bestOwn.url : "";
-        geoCellHtml = `<span class="badge badge-danger">${escapeHtml(r.geoStatus)}</span>` +
-          buildMiniThumbsHtml(ownGeoUrl, `${r.noOrder} - ${r.nama}`, r.closeGeoThumbs, r.noOrder);
-      } else if (r.coord) {
-        geoCellHtml = `<span class="badge badge-ok">${escapeHtml(r.geoStatus)}</span>`;
-      } else {
-        geoCellHtml = `<span class="badge badge-warn">${escapeHtml(r.geoStatus)}</span>`;
-      }
+    identicalPairs.forEach((p, idx) => {
+      const cache1 = globalImageCache.get(p.url1);
+      const cache2 = globalImageCache.get(p.url2);
 
-      const p1CellHtml = r.p1Status.startsWith("TERINDIKASI")
-        ? `<span class="badge badge-danger">${escapeHtml(r.p1Status)}</span>` +
-          buildMiniThumbsHtml(r.links.PENDUKUNG_1, `${r.noOrder} (Pendukung 1)`, r.simThumbs.PENDUKUNG_1, r.noOrder)
-        : `<span class="badge badge-ok">${escapeHtml(r.p1Status)}</span>`;
+      const img1Html = renderPhotoFrameHtml(p.url1, cache1, p.order1, p.nama1, p.detail, p.mapLink1);
+      const img2Html = renderPhotoFrameHtml(p.url2, cache2, p.order2, p.nama2, p.detail, p.mapLink2);
 
-      const p2CellHtml = r.p2Status.startsWith("TERINDIKASI")
-        ? `<span class="badge badge-danger">${escapeHtml(r.p2Status)}</span>` +
-          buildMiniThumbsHtml(r.links.PENDUKUNG_2, `${r.noOrder} (Pendukung 2)`, r.simThumbs.PENDUKUNG_2, r.noOrder)
-        : `<span class="badge badge-ok">${escapeHtml(r.p2Status)}</span>`;
+      const dim1 = (cache1 && cache1.ok && cache1.features)
+        ? `${cache1.features.orientation} (${cache1.features.width}x${cache1.features.height})`
+        : "-";
+      const dim2 = (cache2 && cache2.ok && cache2.features)
+        ? `${cache2.features.orientation} (${cache2.features.width}x${cache2.features.height})`
+        : "-";
 
-      const p3CellHtml = r.p3Status.startsWith("TERINDIKASI")
-        ? `<span class="badge badge-danger">${escapeHtml(r.p3Status)}</span>` +
-          buildMiniThumbsHtml(r.links.PENDUKUNG_3, `${r.noOrder} (Pendukung 3)`, r.simThumbs.PENDUKUNG_3, r.noOrder)
-        : `<span class="badge badge-ok">${escapeHtml(r.p3Status)}</span>`;
+      const mapBtn1 = p.mapLink1 ? ` &bull; <a class="link-ext" href="${escapeHtml(p.mapLink1)}" target="_blank" rel="noopener noreferrer">Buka Maps</a>` : "";
+      const mapBtn2 = p.mapLink2 ? ` &bull; <a class="link-ext" href="${escapeHtml(p.mapLink2)}" target="_blank" rel="noopener noreferrer">Buka Maps</a>` : "";
 
-      const orientBadge = r.orientFlag.startsWith("PERINGATAN")
-        ? `<span class="badge badge-warn">${escapeHtml(r.orientSummary)}</span><div style="font-size:0.72rem;color:#475569;margin-top:4px;">${escapeHtml(r.orientDetailsText)}</div>`
-        : `<span class="badge badge-info">${escapeHtml(r.orientSummary)}</span><div style="font-size:0.72rem;color:#475569;margin-top:4px;">${escapeHtml(r.orientDetailsText)}</div>`;
+      const card = document.createElement("div");
+      card.className = "pair-card";
+      card.innerHTML = `
+        <div class="pair-card-header photo">
+          <div class="pair-title">#${idx + 1} &bull; ${escapeHtml(p.jenis)}</div>
+          <div class="pair-detail-pill">${escapeHtml(p.detail)}</div>
+        </div>
+        <div class="pair-body">
+          <div class="photo-box">
+            <div class="photo-box-meta">
+              <strong>Order 1: ${escapeHtml(p.order1)} &mdash; ${escapeHtml(p.nama1)}</strong><br/>
+              Kolom: <strong>${escapeHtml(p.colLabel)}</strong> &bull; Tgl Booking: ${escapeHtml(p.tgl1)}<br/>
+              Koordinat: ${escapeHtml(p.coord1)}${mapBtn1}
+            </div>
+            <div class="photo-frame">${img1Html}</div>
+            <div class="photo-caption-bar">
+              <span>Orientasi: <strong>${escapeHtml(dim1)}</strong></span>
+              <span>Klik foto untuk zoom</span>
+            </div>
+          </div>
 
-      tr.innerHTML = `
-        <td>${r.rowIndex}</td>
-        <td><strong>${escapeHtml(r.noOrder)}</strong></td>
-        <td>${escapeHtml(r.nama)}</td>
-        <td>${escapeHtml(r.tglBooking)}</td>
-        <td>${escapeHtml(r.coordText)}<br><small style="color:#64748B;">${escapeHtml(r.coordSource)}</small></td>
-        <td>${escapeHtml(r.nearestKmText)}</td>
-        <td>${geoCellHtml}</td>
-        <td>${p1CellHtml}</td>
-        <td>${p2CellHtml}</td>
-        <td>${p3CellHtml}</td>
-        <td>${orientBadge}</td>
-        <td>${escapeHtml(r.linkStatus)}</td>
+          <div class="photo-box">
+            <div class="photo-box-meta">
+              <strong>Order 2: ${escapeHtml(p.order2)} &mdash; ${escapeHtml(p.nama2)}</strong><br/>
+              Kolom: <strong>${escapeHtml(p.colLabel)}</strong> &bull; Tgl Booking: ${escapeHtml(p.tgl2)}<br/>
+              Koordinat: ${escapeHtml(p.coord2)}${mapBtn2}
+            </div>
+            <div class="photo-frame">${img2Html}</div>
+            <div class="photo-caption-bar">
+              <span>Orientasi: <strong>${escapeHtml(dim2)}</strong></span>
+              <span>Klik foto untuk zoom</span>
+            </div>
+          </div>
+        </div>
       `;
-      tbody.appendChild(tr);
+      container.appendChild(card);
     });
   }
 
   // =========================================================================
-  // RENDER GALERI BUKTI FOTO ANOMALI (SIDE-BY-SIDE)
+  // RENDER TAB 2: GALERI SEMUA BUKTI ANOMALI (SIDE-BY-SIDE)
   // =========================================================================
   document.getElementById("galleryFilterType").addEventListener("change", renderVisualGallery);
   document.getElementById("gallerySearchBox").addEventListener("input", renderVisualGallery);
@@ -2113,6 +2690,104 @@
         </div>
       `;
       container.appendChild(card);
+    });
+  }
+
+  // =========================================================================
+  // RENDER TAB 3: TABEL RINGKASAN + MINI THUMBNAIL
+  // =========================================================================
+  document.getElementById("filterView").addEventListener("change", renderPreviewTable);
+  document.getElementById("searchBox").addEventListener("input", renderPreviewTable);
+
+  function buildMiniThumbsHtml(ownUrl, ownLabel, peerThumbs, noOrder, preferIdentical) {
+    let html = `<div class="mini-thumb-row">`;
+    const ownCached = globalImageCache.get(ownUrl);
+    if (ownCached && ownCached.ok && ownCached.objectUrl) {
+      html += `<img src="${ownCached.objectUrl}" class="mini-thumb" title="Foto ${escapeHtml(ownLabel)}" onclick="openLightbox('${ownCached.objectUrl}', 'Foto ${escapeHtml(ownLabel)}')" />`;
+    }
+    const seen = new Set([ownUrl]);
+    (peerThumbs || []).forEach(p => {
+      if (seen.has(p.url)) return;
+      seen.add(p.url);
+      const c = globalImageCache.get(p.url);
+      if (c && c.ok && c.objectUrl) {
+        html += `<img src="${c.objectUrl}" class="mini-thumb" title="Pembanding: ${escapeHtml(p.label)}" onclick="openLightbox('${c.objectUrl}', 'Pembanding: ${escapeHtml(p.label)}')" />`;
+      }
+    });
+    html += `</div>`;
+    html += `<button type="button" class="btn-xs" onclick="jumpToGalleryOrder('${escapeHtml(noOrder)}', ${preferIdentical ? "true" : "false"})">Bandingkan Side-by-Side</button>`;
+    return html;
+  }
+
+  function renderPreviewTable() {
+    const filter = document.getElementById("filterView").value;
+    const keyword = document.getElementById("searchBox").value.trim().toLowerCase();
+    const tbody = document.getElementById("resultTbody");
+    tbody.innerHTML = "";
+
+    const filtered = auditedResults.filter(r => {
+      if (filter === "ANOMALY" && !r.hasGeoAnomaly && !r.hasPhotoAnomaly) return false;
+      if (filter === "GEO_CLOSE" && !r.hasGeoAnomaly) return false;
+      if (filter === "PHOTO_SIM" && !r.hasPhotoAnomaly) return false;
+      if (filter === "HAS_VERTICAL" && r.vCount === 0) return false;
+      if (filter === "HAS_HORIZONTAL" && r.hCount === 0) return false;
+
+      if (keyword) {
+        const hay = `${r.noOrder} ${r.nama} ${r.geoStatus} ${r.p1Status} ${r.p2Status} ${r.p3Status}`.toLowerCase();
+        if (!hay.includes(keyword)) return false;
+      }
+      return true;
+    });
+
+    filtered.forEach((r) => {
+      const tr = document.createElement("tr");
+
+      let geoCellHtml = "";
+      if (r.hasGeoAnomaly) {
+        const bestOwn = getBestDisplayPhotoForOrder(r, r.coordPhotoCol);
+        const ownGeoUrl = bestOwn ? bestOwn.url : "";
+        geoCellHtml = `<span class="badge badge-danger">${escapeHtml(r.geoStatus)}</span>` +
+          buildMiniThumbsHtml(ownGeoUrl, `${r.noOrder} - ${r.nama}`, r.closeGeoThumbs, r.noOrder, false);
+      } else if (r.coord) {
+        geoCellHtml = `<span class="badge badge-ok">${escapeHtml(r.geoStatus)}</span>`;
+      } else {
+        geoCellHtml = `<span class="badge badge-warn">${escapeHtml(r.geoStatus)}</span>`;
+      }
+
+      const p1CellHtml = r.p1Status.startsWith("TERINDIKASI")
+        ? `<span class="badge badge-danger">${escapeHtml(r.p1Status)}</span>` +
+          buildMiniThumbsHtml(r.links.PENDUKUNG_1, `${r.noOrder} (Pendukung 1)`, r.simThumbs.PENDUKUNG_1, r.noOrder, true)
+        : `<span class="badge badge-ok">${escapeHtml(r.p1Status)}</span>`;
+
+      const p2CellHtml = r.p2Status.startsWith("TERINDIKASI")
+        ? `<span class="badge badge-danger">${escapeHtml(r.p2Status)}</span>` +
+          buildMiniThumbsHtml(r.links.PENDUKUNG_2, `${r.noOrder} (Pendukung 2)`, r.simThumbs.PENDUKUNG_2, r.noOrder, true)
+        : `<span class="badge badge-ok">${escapeHtml(r.p2Status)}</span>`;
+
+      const p3CellHtml = r.p3Status.startsWith("TERINDIKASI")
+        ? `<span class="badge badge-danger">${escapeHtml(r.p3Status)}</span>` +
+          buildMiniThumbsHtml(r.links.PENDUKUNG_3, `${r.noOrder} (Pendukung 3)`, r.simThumbs.PENDUKUNG_3, r.noOrder, true)
+        : `<span class="badge badge-ok">${escapeHtml(r.p3Status)}</span>`;
+
+      const orientBadge = r.orientFlag.startsWith("PERINGATAN")
+        ? `<span class="badge badge-warn">${escapeHtml(r.orientSummary)}</span><div style="font-size:0.72rem;color:#475569;margin-top:4px;">${escapeHtml(r.orientDetailsText)}</div>`
+        : `<span class="badge badge-info">${escapeHtml(r.orientSummary)}</span><div style="font-size:0.72rem;color:#475569;margin-top:4px;">${escapeHtml(r.orientDetailsText)}</div>`;
+
+      tr.innerHTML = `
+        <td>${r.rowIndex}</td>
+        <td><strong>${escapeHtml(r.noOrder)}</strong></td>
+        <td>${escapeHtml(r.nama)}</td>
+        <td>${escapeHtml(r.tglBooking)}</td>
+        <td>${escapeHtml(r.coordText)}<br><small style="color:#64748B;">${escapeHtml(r.coordSource)}</small></td>
+        <td>${escapeHtml(r.nearestKmText)}</td>
+        <td>${geoCellHtml}</td>
+        <td>${p1CellHtml}</td>
+        <td>${p2CellHtml}</td>
+        <td>${p3CellHtml}</td>
+        <td>${orientBadge}</td>
+        <td>${escapeHtml(r.linkStatus)}</td>
+      `;
+      tbody.appendChild(tr);
     });
   }
 
