@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
-  <title>Audit Foto, Tekstur & Geotagging Order — ASP & REP Project</title>
+  <title>Audit Foto, Tekstur & Geotagging Order — ASP Project</title>
 
   <!-- SheetJS with Styling Support -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
@@ -865,7 +865,7 @@
     <div class="watermark-header">
       <img src="logo-asp.jpg" alt="Logo ASP" onerror="this.style.display='none'" />
       <img src="logo-brand.jpg" alt="Logo Brand" onerror="this.style.display='none'" />
-      <span>ASP & REP Project &bull; Acquisition Quality Control</span>
+      <span>ASP Project &bull; Acquisition Quality Control</span>
     </div>
   </div>
 </header>
@@ -1098,7 +1098,7 @@
   <div class="footer-brand">
     <img src="logo-asp.jpg" alt="Logo ASP" onerror="this.style.display='none'" />
     <img src="logo-brand.jpg" alt="Logo Brand" onerror="this.style.display='none'" />
-    <span>ASP & REP Project &bull; Sistem Pengecekan Geotagging, Kemiripan Tekstur Foto &amp; Orientasi &bull; <strong>powered by Asy-Syam Sakti</strong></span>
+    <span>ASP Project &bull; Sistem Pengecekan Geotagging, Kemiripan Tekstur Foto &amp; Orientasi &bull; <strong>powered by Asy-Syam Sakti</strong></span>
   </div>
 </footer>
 
@@ -1283,7 +1283,6 @@
     updateProgress("Mengompresi foto bukti & mengunggah laporan ke Cloud...", 40);
 
     try {
-      // Kumpulkan URL gambar yang muncul pada pasangan anomali agar ikut tersimpan sebagai snapshot cloud
       const neededUrls = new Set();
       anomalyPairs.forEach((p) => {
         if (p.url1) neededUrls.add(p.url1);
@@ -1310,7 +1309,6 @@
         updateProgress(`Mengemas foto bukti (${idx}/${totalSnaps})...`, 40 + (idx / Math.max(1, totalSnaps)) * 35);
       }
 
-      // Ringkas auditedResults untuk cloud (tanpa rawRow berat)
       const compactResults = auditedResults.map((r) => ({
         rowIndex: r.rowIndex,
         noOrder: r.noOrder,
@@ -1459,7 +1457,6 @@
       document.getElementById("cloudBannerMeta").textContent =
         `Disimpan: ${tglLocal} • Total Order: ${meta.totalOrder} • Foto Identik/Mirip: ${meta.totalIdentik} • Geotagging <= 50m: ${meta.totalGeo}`;
 
-      // Isi globalImageCache dari snapshot cloud
       globalImageCache.clear();
       const snaps = rData.cloudSnapshots || {};
       Object.keys(snaps).forEach((urlKey) => {
@@ -1484,6 +1481,7 @@
       document.getElementById("kpiSection").style.display = "grid";
       document.getElementById("resultCard").style.display = "block";
       document.getElementById("btnSaveCloudTop").style.display = "none";
+      btnDownloadExcel.disabled = false;
 
       document.getElementById("kpiTotalOrder").textContent = kpi.totalOrder || auditedResults.length;
       document.getElementById("kpiTotalLinks").textContent = kpi.totalLinksText || "Data dari Cloud";
@@ -1551,7 +1549,7 @@
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <a href="${escapeHtml(shareLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Buka Laporan</a>
-            <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${escapeHtml(shareLink)}'); alert('Link disalin!');">Salin Link</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${escapeAttrJs(shareLink)}'); alert('Link disalin!');">Salin Link</button>
           </div>
         `;
         container.appendChild(div);
@@ -2027,8 +2025,10 @@
   }
 
   // =========================================================================
-  // PIPELINE EKSEKUSI AUDIT UTAMA
+  // PIPELINE EKSEKUSI AUDIT UTAMA (ANTI FAILED TO FETCH & AUTO-RETRY)
   // =========================================================================
+  const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
   function updateProgress(stage, pct) {
     const box = document.getElementById("progressBox");
     box.style.display = "block";
@@ -2037,19 +2037,32 @@
     document.getElementById("progressFill").style.width = `${Math.min(100, Math.round(pct))}%`;
   }
 
-  async function fetchBatchAndCache(gasUrl, urlsBatch, imageCache) {
-    const response = await fetch(gasUrl, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "fetchImages", urls: urlsBatch })
-    });
-    const data = await response.json();
-    if (!data.success) {
-      throw new Error(data.error || "Gagal mengambil batch gambar dari Apps Script.");
+  async function postFetchBatchOnce(gasUrl, urlsBatch) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 45000);
+    try {
+      const response = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "fetchImages", urls: urlsBatch }),
+        signal: controller.signal
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      if (!data.success) {
+        throw new Error(data.error || "Gagal mengambil batch gambar dari Apps Script.");
+      }
+      return data.results || [];
+    } finally {
+      clearTimeout(timeoutId);
     }
+  }
 
+  async function processFetchedItems(items, imageCache) {
     const failedUrls = [];
-    for (const item of data.results) {
+    for (const item of items) {
       if (!item.ok || !item.base64) {
         imageCache.set(item.url, { ok: false, status: item.status, error: item.error || "Gagal dimuat" });
         failedUrls.push(item.url);
@@ -2085,6 +2098,31 @@
       }
     }
     return failedUrls;
+  }
+
+  async function fetchBatchAndCache(gasUrl, urlsBatch, imageCache) {
+    try {
+      const items = await postFetchBatchOnce(gasUrl, urlsBatch);
+      return await processFetchedItems(items, imageCache);
+    } catch (batchErr) {
+      const failedUrls = [];
+      for (const singleUrl of urlsBatch) {
+        await sleepMs(600);
+        try {
+          const singleItems = await postFetchBatchOnce(gasUrl, [singleUrl]);
+          const failedSingle = await processFetchedItems(singleItems, imageCache);
+          failedUrls.push(...failedSingle);
+        } catch (singleErr) {
+          imageCache.set(singleUrl, {
+            ok: false,
+            status: 0,
+            error: "Koneksi terputus / ukuran foto terlalu besar"
+          });
+          failedUrls.push(singleUrl);
+        }
+      }
+      return failedUrls;
+    }
   }
 
   btnStartAudit.addEventListener("click", async () => {
@@ -2130,7 +2168,7 @@
       const imageCache = new Map();
       const allFailedUrls = [];
 
-      const BATCH_SIZE = 6;
+      const BATCH_SIZE = 3;
       const batches = [];
       for (let i = 0; i < uniqueUrls.length; i += BATCH_SIZE) {
         batches.push(uniqueUrls.slice(i, i + BATCH_SIZE));
@@ -2145,13 +2183,14 @@
         const failedInBatch = await fetchBatchAndCache(gasUrl, batches[b], imageCache);
         allFailedUrls.push(...failedInBatch);
         fetchedCount += batches[b].length;
+        await sleepMs(300);
       }
 
       if (allFailedUrls.length > 0) {
         updateProgress(`Mencoba ulang ${allFailedUrls.length} link gambar yang tertunda...`, 58);
-        for (let r = 0; r < allFailedUrls.length; r += 3) {
-          const retrySlice = allFailedUrls.slice(r, r + 3);
-          await fetchBatchAndCache(gasUrl, retrySlice, imageCache);
+        for (let r = 0; r < allFailedUrls.length; r++) {
+          await sleepMs(500);
+          await fetchBatchAndCache(gasUrl, [allFailedUrls[r]], imageCache);
         }
       }
 
@@ -2290,7 +2329,6 @@
             }
           }
 
-          // Cek Kecocokan Foto PENDUKUNG 1, 2, 3 (WAJIB Geotagging <= 50m; jika > 50m = TIDAK MIRIP)
           ["PENDUKUNG_1", "PENDUKUNG_2", "PENDUKUNG_3"].forEach((colKey) => {
             const urlA = ordA.links[colKey];
             const urlB = ordB.links[colKey];
@@ -2604,7 +2642,7 @@
 
   function renderPhotoFrameHtml(url, cached, orderNo, nama, detail, mapLink) {
     if (cached && cached.ok && cached.objectUrl) {
-      return `<img src="${cached.objectUrl}" alt="Foto ${escapeHtml(orderNo)}" onclick="openLightbox('${cached.objectUrl}', 'Order ${escapeHtml(orderNo)} - ${escapeHtml(nama)} | ${escapeHtml(detail)}')" />`;
+      return `<img src="${cached.objectUrl}" alt="Foto ${escapeHtml(orderNo)}" onclick="openLightbox('${escapeAttrJs(cached.objectUrl)}', 'Order ${escapeAttrJs(orderNo)} - ${escapeAttrJs(nama)} | ${escapeAttrJs(detail)}')" />`;
     }
     const reason = cached && cached.error ? cached.error : "URL foto kosong / gagal dimuat";
     const directLinkHtml = url && url.startsWith("http")
@@ -2703,7 +2741,7 @@
     let html = `<div class="mini-thumb-row">`;
     const ownCached = globalImageCache.get(ownUrl);
     if (ownCached && ownCached.ok && ownCached.objectUrl) {
-      html += `<img src="${ownCached.objectUrl}" class="mini-thumb" title="Foto ${escapeHtml(ownLabel)}" onclick="openLightbox('${ownCached.objectUrl}', 'Foto ${escapeHtml(ownLabel)}')" />`;
+      html += `<img src="${ownCached.objectUrl}" class="mini-thumb" title="Foto ${escapeHtml(ownLabel)}" onclick="openLightbox('${escapeAttrJs(ownCached.objectUrl)}', 'Foto ${escapeAttrJs(ownLabel)}')" />`;
     }
     const seen = new Set([ownUrl]);
     (peerThumbs || []).forEach(p => {
@@ -2711,11 +2749,11 @@
       seen.add(p.url);
       const c = globalImageCache.get(p.url);
       if (c && c.ok && c.objectUrl) {
-        html += `<img src="${c.objectUrl}" class="mini-thumb" title="Pembanding: ${escapeHtml(p.label)}" onclick="openLightbox('${c.objectUrl}', 'Pembanding: ${escapeHtml(p.label)}')" />`;
+        html += `<img src="${c.objectUrl}" class="mini-thumb" title="Pembanding: ${escapeHtml(p.label)}" onclick="openLightbox('${escapeAttrJs(c.objectUrl)}', 'Pembanding: ${escapeAttrJs(p.label)}')" />`;
       }
     });
     html += `</div>`;
-    html += `<button type="button" class="btn-xs" onclick="jumpToGalleryOrder('${escapeHtml(noOrder)}', ${preferIdentical ? "true" : "false"})">Bandingkan Side-by-Side</button>`;
+    html += `<button type="button" class="btn-xs" onclick="jumpToGalleryOrder('${escapeAttrJs(noOrder)}', ${preferIdentical ? "true" : "false"})">Bandingkan Side-by-Side</button>`;
     return html;
   }
 
@@ -2797,6 +2835,16 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function escapeAttrJs(str) {
+    return String(str || "")
+      .replace(/\\/g, "\\\\")
+      .replace(/'/g, "\\'")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\r?\n/g, " ");
   }
 
   // =========================================================================
