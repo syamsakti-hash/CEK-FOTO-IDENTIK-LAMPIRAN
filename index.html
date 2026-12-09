@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
-  <title>Audit Foto, Tekstur & Geotagging Order — ASP Project</title>
+  <title>Audit Foto, Tekstur & Geotagging Per Cabang/Wilayah — ASP Project</title>
 
   <!-- SheetJS with Styling Support -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <!-- JSZip for Multi-Wilayah Excel Bundling -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <!-- EXIF Metadata Reader -->
   <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
   <!-- Tesseract OCR for Coordinate Watermark Extraction -->
@@ -60,13 +62,13 @@
     }
 
     .brand-title h1 {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 700;
       letter-spacing: 0.2px;
     }
 
     .brand-title p {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: #BCCCDC;
       margin-top: 2px;
     }
@@ -82,8 +84,8 @@
     }
 
     .watermark-header img {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 7px;
       object-fit: cover;
       border: 1px solid rgba(255, 255, 255, 0.35);
@@ -116,16 +118,16 @@
     }
 
     .floating-watermark img {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 6px;
       object-fit: cover;
     }
 
     main {
       width: 100%;
-      max-width: 1440px;
-      margin: 24px auto;
+      max-width: 1480px;
+      margin: 22px auto;
       padding: 0 20px;
       flex: 1;
     }
@@ -156,7 +158,6 @@
       font-weight: 700;
     }
 
-    /* Cloud Share Banner & Box */
     .cloud-banner {
       display: none;
       background: linear-gradient(135deg, #EBF5FF 0%, #E0F2FE 100%);
@@ -220,7 +221,7 @@
 
     .config-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 16px;
     }
 
@@ -237,7 +238,7 @@
       padding: 9px 12px;
       border: 1px solid var(--border-soft);
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--navy-deep);
       background: #F8FAFC;
       transition: border-color 0.2s;
@@ -250,7 +251,7 @@
     }
 
     .hint-text {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       margin-top: 4px;
     }
@@ -259,7 +260,7 @@
       border: 2px dashed var(--cyan-vibrant);
       background: #F8FBFF;
       border-radius: 10px;
-      padding: 26px 20px;
+      padding: 24px 20px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -278,7 +279,7 @@
     }
 
     .dropzone span {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-muted);
     }
 
@@ -291,15 +292,15 @@
     }
 
     .btn {
-      padding: 10px 16px;
+      padding: 9px 15px;
       border: none;
       border-radius: 8px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       transition: all 0.2s;
       text-decoration: none;
     }
@@ -345,6 +346,20 @@
       background: #15803D;
     }
 
+    .btn-warn {
+      background: #D97706;
+      color: var(--bg-white);
+    }
+
+    .btn-warn:hover:not(:disabled) {
+      background: #B45309;
+    }
+
+    .btn-danger {
+      background: #DC2626;
+      color: var(--bg-white);
+    }
+
     .btn-outline {
       background: var(--bg-white);
       color: var(--steel-blue);
@@ -356,13 +371,13 @@
     }
 
     .btn-sm {
-      padding: 7px 12px;
-      font-size: 0.8rem;
+      padding: 6px 11px;
+      font-size: 0.78rem;
     }
 
     .btn-xs {
       padding: 4px 9px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       border-radius: 6px;
       margin-top: 6px;
       background: var(--navy-deep);
@@ -402,10 +417,12 @@
     .progress-top {
       display: flex;
       justify-content: space-between;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 600;
       color: var(--steel-blue);
       margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .progress-track {
@@ -425,7 +442,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
@@ -435,7 +452,7 @@
       border: 1px solid var(--border-soft);
       border-left: 4px solid var(--tech-blue);
       border-radius: 10px;
-      padding: 15px 18px;
+      padding: 14px 16px;
     }
 
     .kpi-card.danger { border-left-color: #DC2626; }
@@ -443,46 +460,46 @@
     .kpi-card.cyan { border-left-color: var(--cyan-vibrant); }
 
     .kpi-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--text-muted);
       text-transform: uppercase;
     }
 
     .kpi-value {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 700;
       color: var(--navy-deep);
       margin-top: 4px;
     }
 
     .kpi-sub {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--steel-blue);
       margin-top: 2px;
     }
 
     .report-tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       border-bottom: 2px solid var(--border-soft);
       margin-bottom: 18px;
       flex-wrap: wrap;
     }
 
     .tab-btn {
-      padding: 10px 18px;
+      padding: 10px 15px;
       background: transparent;
       border: none;
       border-bottom: 3px solid transparent;
       margin-bottom: -2px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       transition: all 0.2s;
     }
 
@@ -500,13 +517,18 @@
       color: var(--danger-text);
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 700;
     }
 
     .tab-pill.warn {
       background: var(--warn-bg);
       color: var(--warn-text);
+    }
+
+    .tab-pill.info {
+      background: #E0F2FE;
+      color: #075985;
     }
 
     .filter-bar {
@@ -528,7 +550,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.81rem;
+      font-size: 0.8rem;
     }
 
     thead th {
@@ -537,13 +559,13 @@
       background: var(--navy-deep);
       color: var(--bg-white);
       text-align: left;
-      padding: 10px 12px;
+      padding: 10px 11px;
       white-space: nowrap;
       z-index: 2;
     }
 
     tbody td {
-      padding: 9px 12px;
+      padding: 9px 11px;
       border-bottom: 1px solid var(--border-soft);
       vertical-align: top;
     }
@@ -556,7 +578,7 @@
       display: inline-block;
       padding: 3px 8px;
       border-radius: 6px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       line-height: 1.35;
     }
@@ -574,8 +596,8 @@
     }
 
     .mini-thumb {
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       object-fit: cover;
       border-radius: 6px;
       border: 2px solid #DC2626;
@@ -587,7 +609,6 @@
       transform: scale(1.08);
     }
 
-    /* Dedicated Identical Photo Report Banner */
     .identical-header-strip {
       background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
       border: 1px solid #FDE68A;
@@ -603,15 +624,29 @@
     }
 
     .identical-header-strip h3 {
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       color: #92400E;
       font-weight: 700;
     }
 
     .identical-header-strip p {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: #78350F;
       margin-top: 2px;
+    }
+
+    .wilayah-banner-strip {
+      background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+      border: 1px solid #93C5FD;
+      border-left: 5px solid var(--tech-blue);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .gallery-grid {
@@ -650,12 +685,12 @@
 
     .pair-title {
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       color: var(--navy-deep);
     }
 
     .pair-detail-pill {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 6px;
@@ -683,19 +718,19 @@
     }
 
     .photo-box-meta {
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       color: var(--steel-blue);
       line-height: 1.45;
     }
 
     .photo-box-meta strong {
       color: var(--navy-deep);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     .photo-frame {
       width: 100%;
-      height: 300px;
+      height: 290px;
       background: #0F172A;
       border-radius: 8px;
       overflow: hidden;
@@ -719,7 +754,7 @@
 
     .photo-missing {
       color: #E2E8F0;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       text-align: center;
       padding: 18px;
       line-height: 1.5;
@@ -737,13 +772,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
       flex-wrap: wrap;
       gap: 4px;
     }
 
-    /* Modals (Lightbox & Cloud History) */
+    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -795,24 +830,26 @@
       background: #DC2626;
     }
 
-    .history-dialog {
+    .dialog-box {
       background: #FFFFFF;
       width: 100%;
-      max-width: 780px;
-      max-height: 82vh;
+      max-width: 1050px;
+      max-height: 88vh;
       border-radius: 12px;
-      padding: 20px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
     }
 
-    .history-list {
+    .dialog-scroll {
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      padding-right: 4px;
     }
 
     .history-item {
@@ -825,6 +862,14 @@
       flex-wrap: wrap;
       gap: 10px;
       background: #F8FAFC;
+    }
+
+    .email-edit-input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      font-size: 0.78rem;
     }
 
     footer {
@@ -857,11 +902,12 @@
 
 <header>
   <div class="brand-title">
-    <h1>Sistem Audit Foto, Tekstur & Jarak Geotagging</h1>
-    <p>Validasi Jarak &lt;= 50m, Kemiripan Tekstur/Objek Pendukung 1–3 (Wajib Geotagging &lt;= 50m), &amp; Cloud Report</p>
+    <h1>Sistem Audit Foto, Tekstur & Geotagging Per Cabang / Wilayah</h1>
+    <p>Kapasitas &gt; 20.000 Link &bull; Isolasi Cek Per Kode Cabang &bull; Report Excel &amp; Auto-Email Per Wilayah</p>
   </div>
-  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-    <button type="button" class="btn btn-outline btn-sm" id="btnOpenCloudHistory">Riwayat Laporan Cloud</button>
+  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+    <button type="button" class="btn btn-warn btn-sm" id="btnOpenEmailMasterModal">Master Email Wilayah</button>
+    <button type="button" class="btn btn-outline btn-sm" id="btnOpenCloudHistory">Riwayat Cloud</button>
     <div class="watermark-header">
       <img src="logo-asp.jpg" alt="Logo ASP" onerror="this.style.display='none'" />
       <img src="logo-brand.jpg" alt="Logo Brand" onerror="this.style.display='none'" />
@@ -886,51 +932,56 @@
   <!-- Panel Konfigurasi & Upload -->
   <div class="card" id="uploadConfigCard">
     <div class="card-header">
-      <h2>1. Konfigurasi Koneksi & Parameter Audit</h2>
-      <button type="button" class="btn btn-outline btn-sm" id="btnTestGas">Tes Koneksi Apps Script</button>
+      <h2>1. Konfigurasi Koneksi, Parameter Jarak &amp; Upload Data</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <a id="btnOpenConnectedSheet" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="display:none;">Buka Google Sheets Database</a>
+        <button type="button" class="btn btn-outline btn-sm" id="btnTestGas">Tes Koneksi Apps Script</button>
+      </div>
     </div>
 
     <div class="config-grid">
       <div class="form-group">
-        <label for="gasUrl">URL Web App Google Apps Script (Proxy &amp; Cloud Storage)</label>
+        <label for="gasUrl">URL Web App Google Apps Script (Proxy, Sheets &amp; Email)</label>
         <input type="url" id="gasUrl" class="form-control" placeholder="https://script.google.com/macros/s/...../exec" />
-        <div class="hint-text">Digunakan untuk menarik gambar tanpa blokir CORS sekaligus menyimpan laporan ke Cloud.</div>
+        <div class="hint-text">Menghubungkan proxy foto, database Google Sheets, dan pengiriman email wilayah.</div>
       </div>
 
       <div class="form-group">
         <label for="distThreshold">Batas Jarak Dekat Geotagging (Meter)</label>
         <input type="number" id="distThreshold" class="form-control" value="50" min="1" max="5000" />
-        <div class="hint-text">Default: 50 meter (0,05 KM). Berlaku untuk jarak Geotagging &amp; syarat foto mirip (&lt;= 50m).</div>
+        <div class="hint-text">Default: 50 meter. Berlaku untuk cek jarak Geotagging &amp; syarat kemiripan foto dalam 1 cabang.</div>
       </div>
 
       <div class="form-group">
-        <label for="simThreshold">Sensitivitas Kemiripan Foto & Tekstur (%)</label>
+        <label for="simThreshold">Sensitivitas Kemiripan Foto &amp; Tekstur (%)</label>
         <input type="number" id="simThreshold" class="form-control" value="82" min="60" max="99" />
-        <div class="hint-text">Hanya ditandai mirip jika skor tercapai DAN jarak geotagging &lt;= batas meter.</div>
+        <div class="hint-text">Dicek per Kode Cabang yang sama pada kolom FOTO CA DENGAN UNIT &amp; FOTO CA DENGAN MF.</div>
       </div>
 
       <div class="form-group">
-        <label for="orientationRule">Aturan Cek Orientasi Foto (Vertikal / Horizontal)</label>
-        <select id="orientationRule" class="form-control">
-          <option value="INFO_ALL" selected>Tampilkan Status Lengkap (Horizontal &amp; Vertikal)</option>
-          <option value="PREFER_HORIZONTAL">Tandai Peringatan Jika Ada Foto Vertikal</option>
-          <option value="PREFER_VERTICAL">Tandai Peringatan Jika Ada Foto Horizontal</option>
+        <label for="concurrencyInput">Kecepatan Paralel (Worker Batch)</label>
+        <select id="concurrencyInput" class="form-control">
+          <option value="2">2 Worker (Stabil untuk Koneksi Lambat)</option>
+          <option value="3" selected>3 Worker (Optimal untuk &gt; 20.000 Link)</option>
+          <option value="4">4 Worker (Cepat - Koneksi Stabil)</option>
         </select>
-        <div class="hint-text">Mengecek seluruh kolom foto (Pendukung 1–3, Geotagging, Unit, MF).</div>
+        <div class="hint-text">Setiap worker menarik 10 link per request dengan mode hemat RAM (Extract-and-Discard).</div>
       </div>
     </div>
 
     <div class="dropzone" id="dropzone">
       <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" style="display:none;" />
-      <p id="fileLabel">Klik untuk memilih atau seret file Excel ke sini (.xlsx / .xls)</p>
-      <span>Kolom wajib: No_order, Nama_anggota, TANGGAL_BOOKING, LINK FOTO PENDUKUNG 1–3, GEOTAGGING, FOTO CA DENGAN UNIT, FOTO CA DENGAN MF</span>
+      <p id="fileLabel">Klik untuk memilih atau seret file Excel ke sini (.xlsx / .xls / .csv)</p>
+      <span>Header didukung: Wilayah, Kode cabang, Nama cabang, No_order, Nama_anggota, TANGGAL_BOOKING, GEOTAGGING, FOTO CA DENGAN UNIT, FOTO CA DENGAN MF</span>
     </div>
 
     <div class="btn-row">
       <button type="button" class="btn btn-primary" id="btnStartAudit" disabled>Mulai Analisis Lengkap</button>
-      <button type="button" class="btn btn-success" id="btnSaveCloud" disabled>Simpan ke Cloud &amp; Buat Link Share</button>
-      <button type="button" class="btn btn-cyan" id="btnDownloadExcel" disabled>Download Hasil Audit (.xlsx)</button>
-      <span id="statusText" style="font-size:0.84rem; color:var(--steel-blue); font-weight:600;"></span>
+      <button type="button" class="btn btn-danger" id="btnStopAudit" style="display:none;">Hentikan Proses</button>
+      <button type="button" class="btn btn-cyan" id="btnDownloadZipWilayah" disabled>Download Semua Wilayah (.ZIP)</button>
+      <button type="button" class="btn btn-warn" id="btnSendAllWilayahEmails" disabled>Kirim Email Otomatis Per Wilayah</button>
+      <button type="button" class="btn btn-success" id="btnSaveCloud" disabled>Simpan ke Cloud &amp; Share Link</button>
+      <span id="statusText" style="font-size:0.83rem; color:var(--steel-blue); font-weight:600;"></span>
     </div>
 
     <!-- Kotak Link Share Cloud -->
@@ -957,41 +1008,45 @@
   <!-- Ringkasan KPI -->
   <div class="kpi-grid" id="kpiSection" style="display:none;">
     <div class="kpi-card">
-      <div class="kpi-label">Total Order Diproses</div>
+      <div class="kpi-label">Total Order &amp; Cabang</div>
       <div class="kpi-value" id="kpiTotalOrder">0</div>
-      <div class="kpi-sub" id="kpiTotalLinks">0 link foto terdeteksi</div>
+      <div class="kpi-sub" id="kpiTotalLinks">0 cabang / 0 link foto</div>
     </div>
     <div class="kpi-card danger">
-      <div class="kpi-label">Geotagging &lt;= <span id="kpiDistLabel">50</span> Meter</div>
-      <div class="kpi-value" id="kpiCloseGeo">0</div>
-      <div class="kpi-sub" id="kpiGeoDetected">0 koordinat berhasil dibaca</div>
+      <div class="kpi-label">Total Order Temuan</div>
+      <div class="kpi-value" id="kpiTotalTemuan">0</div>
+      <div class="kpi-sub" id="kpiWilayahTemuan">0 wilayah memiliki temuan</div>
     </div>
     <div class="kpi-card warn">
-      <div class="kpi-label">Foto Identik / Mirip (&lt;= 50m)</div>
-      <div class="kpi-value" id="kpiSimilarPhoto">0</div>
-      <div class="kpi-sub">Pendukung 1, 2, &amp; 3 lintas kontrak</div>
+      <div class="kpi-label">Geotagging &lt;= <span id="kpiDistLabel">50</span>m</div>
+      <div class="kpi-value" id="kpiCloseGeo">0</div>
+      <div class="kpi-sub" id="kpiGeoDetected">0 koordinat terbaca</div>
     </div>
     <div class="kpi-card cyan">
-      <div class="kpi-label">Orientasi Foto (H / V)</div>
-      <div class="kpi-value" id="kpiOrientation">0 H / 0 V</div>
-      <div class="kpi-sub" id="kpiOrientationSub">Horizontal vs Vertikal seluruh kolom</div>
+      <div class="kpi-label">Foto Identik / Mirip</div>
+      <div class="kpi-value" id="kpiSimilarPhoto">0</div>
+      <div class="kpi-sub">CA Unit &amp; CA MF dalam 1 cabang</div>
     </div>
   </div>
 
   <!-- Area Laporan Hasil Audit -->
   <div class="card" id="resultCard" style="display:none;">
     <div class="card-header">
-      <h2>2. Laporan Hasil Audit &amp; Bukti Visual Foto</h2>
+      <h2>2. Laporan Hasil Audit Per Wilayah, Bukti Foto &amp; Pengiriman Email</h2>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-success btn-sm" id="btnSaveCloudTop" onclick="document.getElementById('btnSaveCloud').click()">Simpan Cloud &amp; Share Link</button>
-        <button type="button" class="btn btn-cyan btn-sm" id="btnDownloadExcelTop" onclick="document.getElementById('btnDownloadExcel').click()">Download Excel (.xlsx)</button>
+        <button type="button" class="btn btn-cyan btn-sm" onclick="document.getElementById('btnDownloadZipWilayah').click()">Download Semua Wilayah (.ZIP)</button>
+        <button type="button" class="btn btn-warn btn-sm" onclick="document.getElementById('btnSendAllWilayahEmails').click()">Kirim Email Per Wilayah</button>
       </div>
     </div>
 
     <!-- Navigasi Tab Report -->
     <div class="report-tabs">
-      <button type="button" class="tab-btn active" id="tabBtnIdentical" onclick="switchReportTab('IDENTICAL')">
-        Laporan Foto Identik &amp; Mirip
+      <button type="button" class="tab-btn active" id="tabBtnWilayah" onclick="switchReportTab('WILAYAH')">
+        Rekap Per Wilayah &amp; Kirim Email
+        <span class="tab-pill info" id="wilayahCountBadge">0</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabBtnIdentical" onclick="switchReportTab('IDENTICAL')">
+        Bukti Foto Identik &amp; Mirip
         <span class="tab-pill warn" id="identicalCountBadge">0</span>
       </button>
       <button type="button" class="tab-btn" id="tabBtnGallery" onclick="switchReportTab('GALLERY')">
@@ -999,53 +1054,22 @@
         <span class="tab-pill" id="galleryCountBadge">0</span>
       </button>
       <button type="button" class="tab-btn" id="tabBtnTable" onclick="switchReportTab('TABLE')">
-        Tabel Ringkasan Lengkap
+        Tabel Order Temuan
       </button>
     </div>
 
-    <!-- PANEL TAB 1: LAPORAN KHUSUS FOTO IDENTIK & MIRIP -->
-    <div id="panelIdentical">
-      <div class="identical-header-strip">
+    <!-- PANEL TAB 1: REKAP PER WILAYAH, DOWNLOAD EXCEL WILAYAH & KIRIM EMAIL -->
+    <div id="panelWilayah">
+      <div class="wilayah-banner-strip">
         <div>
-          <h3>Laporan Bukti Foto Identik &amp; Tekstur Serupa (Syarat Geotagging &lt;= 50 Meter)</h3>
-          <p>Menampilkan pasangan foto Pendukung 1–3 yang terdeteksi duplikat, rotasi, atau memiliki tekstur/latar identik dalam radius &lt;= 50m.</p>
+          <h3 style="font-size:0.95rem; color:var(--navy-deep); font-weight:700;">Distribusi Report Excel &amp; Email Otomatis Per Wilayah</h3>
+          <p style="font-size:0.79rem; color:var(--steel-blue); margin-top:2px;">
+            Setiap file Excel Wilayah hanya berisi <strong>order yang bermasalah/temuan saja</strong> (Sheet 1: <code>Hasil_Audit_Lengkap</code>, Sheet 2: <code>PENJELASAN TERKAIT TEMUAN</code>). Wilayah dengan <strong>0 temuan</strong> otomatis tidak dikirimi email.
+          </p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="text" id="identicalSearchBox" class="form-control" style="width:240px; background:#FFFFFF;" placeholder="Cari No_order / Nama anggota..." />
-          <button type="button" class="btn btn-navy btn-sm" id="btnOpenIdenticalNewTab">Buka Halaman Ini di Tab Baru</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openEmailMasterModal()">Atur To / CC / Body Email</button>
         </div>
-      </div>
-
-      <div class="gallery-grid" id="identicalContainer"></div>
-    </div>
-
-    <!-- PANEL TAB 2: GALERI SEMUA BUKTI ANOMALI (FOTO + GEOTAGGING <= 50M) -->
-    <div id="panelGallery" style="display:none;">
-      <div class="filter-bar">
-        <select id="galleryFilterType" class="form-control" style="width:auto;">
-          <option value="ALL">Semua Pasangan Anomali</option>
-          <option value="GEO">Hanya Geotagging Terlalu Dekat (&lt;= 50m)</option>
-          <option value="PHOTO">Hanya Foto Sama / Tekstur Identik (&lt;= 50m)</option>
-        </select>
-        <input type="text" id="gallerySearchBox" class="form-control" style="width:260px;" placeholder="Cari No_order / Nama di galeri..." />
-        <span style="font-size:0.78rem; color:var(--text-muted);">Klik pada foto untuk memperbesar tampilan penuh.</span>
-      </div>
-
-      <div class="gallery-grid" id="galleryContainer"></div>
-    </div>
-
-    <!-- PANEL TAB 3: TABEL RINGKASAN -->
-    <div id="panelTable" style="display:none;">
-      <div class="filter-bar">
-        <select id="filterView" class="form-control" style="width:auto;">
-          <option value="ALL">Tampilkan Semua Order</option>
-          <option value="ANOMALY">Hanya Anomali (Jarak &lt;= 50m / Foto Mirip)</option>
-          <option value="GEO_CLOSE">Hanya Geotagging Dekat (&lt;= 50m)</option>
-          <option value="PHOTO_SIM">Hanya Foto Sama / Tekstur Identik</option>
-          <option value="HAS_VERTICAL">Order Memiliki Foto Vertikal</option>
-          <option value="HAS_HORIZONTAL">Order Memiliki Foto Horizontal</option>
-        </select>
-        <input type="text" id="searchBox" class="form-control" style="width:240px;" placeholder="Cari No_order / Nama anggota..." />
       </div>
 
       <div class="table-wrap">
@@ -1053,17 +1077,81 @@
           <thead>
             <tr>
               <th>No</th>
+              <th>Wilayah</th>
+              <th>Total Order</th>
+              <th>Order Temuan</th>
+              <th>Status Audit</th>
+              <th>Penerima Email (To / CC)</th>
+              <th>Status Pengiriman Email</th>
+              <th>Aksi Wilayah</th>
+            </tr>
+          </thead>
+          <tbody id="wilayahTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL TAB 2: KHUSUS FOTO IDENTIK & MIRIP -->
+    <div id="panelIdentical" style="display:none;">
+      <div class="identical-header-strip">
+        <div>
+          <h3>Laporan Bukti Foto Identik &amp; Tekstur Serupa (Dalam 1 Kode Cabang &amp; Geotagging &lt;= Batas Meter)</h3>
+          <p>Menampilkan pasangan foto CA dengan Unit / CA dengan MF yang terdeteksi duplikat, rotasi, atau memiliki tekstur/latar identik.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="identicalSearchBox" class="form-control" style="width:240px; background:#FFFFFF;" placeholder="Cari Wilayah / Cabang / No_order..." />
+          <button type="button" class="btn btn-navy btn-sm" id="btnOpenIdenticalNewTab">Simpan Cloud &amp; Tab Baru</button>
+        </div>
+      </div>
+
+      <div class="gallery-grid" id="identicalContainer"></div>
+    </div>
+
+    <!-- PANEL TAB 3: GALERI SEMUA BUKTI ANOMALI -->
+    <div id="panelGallery" style="display:none;">
+      <div class="filter-bar">
+        <select id="galleryFilterType" class="form-control" style="width:auto;">
+          <option value="ALL">Semua Pasangan Anomali</option>
+          <option value="GEO">Hanya Geotagging Terlalu Dekat (&lt;= Batas Meter)</option>
+          <option value="PHOTO">Hanya Foto Sama / Tekstur Identik</option>
+        </select>
+        <input type="text" id="gallerySearchBox" class="form-control" style="width:260px;" placeholder="Cari Wilayah / Cabang / No_order..." />
+        <span style="font-size:0.78rem; color:var(--text-muted);">Klik pada foto untuk memperbesar tampilan penuh.</span>
+      </div>
+
+      <div class="gallery-grid" id="galleryContainer"></div>
+    </div>
+
+    <!-- PANEL TAB 4: TABEL ORDER TEMUAN -->
+    <div id="panelTable" style="display:none;">
+      <div class="filter-bar">
+        <select id="filterView" class="form-control" style="width:auto;">
+          <option value="ANOMALY" selected>Hanya Order Bermasalah / Temuan (Sesuai Excel)</option>
+          <option value="ALL">Tampilkan Semua Order (Termasuk Aman)</option>
+          <option value="GEO_CLOSE">Hanya Geotagging Dekat (&lt;= Batas Meter)</option>
+          <option value="PHOTO_SIM">Hanya Foto Sama / Tekstur Identik</option>
+        </select>
+        <select id="filterWilayahSelect" class="form-control" style="width:auto;">
+          <option value="ALL">Semua Wilayah</option>
+        </select>
+        <input type="text" id="searchBox" class="form-control" style="width:240px;" placeholder="Cari Cabang / No_order / Nama..." />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Wilayah</th>
+              <th>Kode &amp; Nama Cabang</th>
               <th>No_order</th>
               <th>Nama_anggota</th>
               <th>Tgl Booking</th>
               <th>Koordinat Geotagging</th>
               <th>Jarak Terdekat</th>
-              <th>Status Geotagging (&lt;=50m)</th>
-              <th>Cek Pendukung 1</th>
-              <th>Cek Pendukung 2</th>
-              <th>Cek Pendukung 3</th>
-              <th>Orientasi Foto (H / V)</th>
-              <th>Status Link</th>
+              <th>Status Geotagging</th>
+              <th>Cek Foto Unit</th>
+              <th>Cek Foto MF</th>
             </tr>
           </thead>
           <tbody id="resultTbody"></tbody>
@@ -1080,15 +1168,61 @@
   <div id="lightboxCaption" class="lightbox-caption"></div>
 </div>
 
+<!-- Modal Master Email Wilayah (Upload Excel & Edit Langsung ke Google Sheets) -->
+<div class="modal-backdrop" id="emailMasterModal" onclick="if(event.target===this) closeEmailMasterModal()">
+  <div class="dialog-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-soft); padding-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <div>
+        <h3 style="font-size:1.05rem; color:var(--navy-deep);">Master Email Per Wilayah (Sinkronisasi Google Sheets)</h3>
+        <p style="font-size:0.78rem; color:var(--text-muted);">
+          Placeholder yang didukung di Subject/Body: <code>{{WILAYAH}}</code>, <code>{{TOTAL_ORDER}}</code>, <code>{{TOTAL_TEMUAN}}</code>, <code>{{DAFTAR_CABANG}}</code>, <code>{{TANGGAL_AUDIT}}</code>
+        </p>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <a id="modalSheetLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="display:none;">Buka Google Sheets</a>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeEmailMasterModal()">Tutup</button>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:#F8FAFC; padding:10px 12px; border-radius:8px; border:1px solid var(--border-soft);">
+      <input type="file" id="emailMasterFileInput" accept=".xlsx,.xls,.csv" style="display:none;" />
+      <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('emailMasterFileInput').click()">Upload Excel Master Email</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="downloadEmailMasterTemplate()">Download Template Excel</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="addEmptyEmailMasterRow()">+ Tambah Baris Wilayah</button>
+      <button type="button" class="btn btn-success btn-sm" id="btnSaveEmailMasterToSheet" onclick="saveEmailMasterToServer()">Simpan ke Google Sheets</button>
+      <span id="emailMasterStatusText" style="font-size:0.78rem; font-weight:600; color:var(--steel-blue);"></span>
+    </div>
+
+    <div class="dialog-scroll">
+      <div class="table-wrap" style="max-height:420px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:140px;">Wilayah</th>
+              <th style="width:190px;">To (Pisahkan koma)</th>
+              <th style="width:170px;">CC (Opsional)</th>
+              <th style="width:220px;">Subject Email</th>
+              <th>Body Email</th>
+              <th style="width:80px;">Aktif</th>
+              <th style="width:65px;">Hapus</th>
+            </tr>
+          </thead>
+          <tbody id="emailMasterTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Riwayat Laporan Cloud -->
 <div class="modal-backdrop" id="historyModal" onclick="if(event.target===this) closeHistoryModal()">
-  <div class="history-dialog">
+  <div class="dialog-box" style="max-width:780px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-soft); padding-bottom:10px;">
       <h3 style="font-size:1.05rem; color:var(--navy-deep);">Riwayat Laporan Tersimpan di Cloud</h3>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeHistoryModal()">Tutup</button>
     </div>
     <p style="font-size:0.8rem; color:var(--text-muted);">Pilih laporan untuk dibuka langsung atau salin link-nya untuk dikirim ke komputer lain.</p>
-    <div class="history-list" id="historyListContainer">
+    <div class="dialog-scroll" id="historyListContainer">
       <div style="padding:20px; text-align:center; color:var(--text-muted);">Memuat daftar laporan cloud...</div>
     </div>
   </div>
@@ -1098,7 +1232,7 @@
   <div class="footer-brand">
     <img src="logo-asp.jpg" alt="Logo ASP" onerror="this.style.display='none'" />
     <img src="logo-brand.jpg" alt="Logo Brand" onerror="this.style.display='none'" />
-    <span>ASP Project &bull; Sistem Pengecekan Geotagging, Kemiripan Tekstur Foto &amp; Orientasi &bull; <strong>powered by Asy-Syam Sakti</strong></span>
+    <span>ASP Project &bull; Sistem Pengecekan Geotagging, Kemiripan Tekstur Foto &amp; Auto-Email Wilayah &bull; <strong>powered by Asy-Syam Sakti</strong></span>
   </div>
 </footer>
 
@@ -1113,6 +1247,7 @@
     if (e.key === 'Escape') {
       closeLightbox();
       closeHistoryModal();
+      closeEmailMasterModal();
     }
     if (
       e.key === 'F12' ||
@@ -1124,32 +1259,49 @@
   });
 
   // =========================================================================
-  // KONFIGURASI DEFAULT (URL Web App GAS Proxy & Cloud Storage)
+  // KONFIGURASI DEFAULT
   // =========================================================================
   const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyWySEiVuyhihfZzvPvprt35LoBgOeCc97csLSiMjiOIzi9QMzmwNs30lHyhUhHZ6I8/exec";
 
-  const PHOTO_COLS = [
-    { key: "PENDUKUNG_1", label: "PENDUKUNG 1", headers: ["LINK FOTO PENDUKUNG 1", "FOTO PENDUKUNG 1"] },
-    { key: "PENDUKUNG_2", label: "PENDUKUNG 2", headers: ["LINK FOTO PENDUKUNG 2", "FOTO PENDUKUNG 2"] },
-    { key: "PENDUKUNG_3", label: "PENDUKUNG 3", headers: ["LINK FOTO PENDUKUNG 3", "FOTO PENDUKUNG 3"] },
-    { key: "GEOTAGGING",  label: "GEOTAGGING",  headers: ["GEOTAGGING", "LINK GEOTAGGING"] },
-    { key: "CA_UNIT",     label: "CA DGN UNIT", headers: ["FOTO CA DENGAN UNIT", "LINK FOTO CA DENGAN UNIT"] },
-    { key: "CA_MF",       label: "CA DGN MF",   headers: ["FOTO CA DENGAN MF", "LINK FOTO CA DENGAN MF"] }
+  // Kolom foto yang akan dicek kemiripan visualnya dalam 1 Kode Cabang
+  const SIMILARITY_PHOTO_COLS = [
+    { key: "CA_UNIT",     label: "FOTO CA DENGAN UNIT", headers: ["FOTO CA DENGAN UNIT", "LINK FOTO CA DENGAN UNIT", "FOTO_CA_DENGAN_UNIT"] },
+    { key: "CA_MF",       label: "FOTO CA DENGAN MF",   headers: ["FOTO CA DENGAN MF", "LINK FOTO CA DENGAN MF", "FOTO_CA_DENGAN_MF"] },
+    { key: "PENDUKUNG_1", label: "PENDUKUNG 1",         headers: ["LINK FOTO PENDUKUNG 1", "FOTO PENDUKUNG 1"] },
+    { key: "PENDUKUNG_2", label: "PENDUKUNG 2",         headers: ["LINK FOTO PENDUKUNG 2", "FOTO PENDUKUNG 2"] },
+    { key: "PENDUKUNG_3", label: "PENDUKUNG 3",         headers: ["LINK FOTO PENDUKUNG 3", "FOTO PENDUKUNG 3"] }
+  ];
+
+  const ALL_PHOTO_COLS = [
+    { key: "GEOTAGGING", label: "GEOTAGGING", headers: ["GEOTAGGING", "LINK GEOTAGGING", "KOORDINAT"] },
+    ...SIMILARITY_PHOTO_COLS
   ];
 
   let rawOrders = [];
   let auditedResults = [];
   let anomalyPairs = [];
-  let globalImageCache = new Map();
+  let wilayahSummaryList = [];
+  let emailMasterRows = [];
+
+  // Cache 2 lapis agar hemat RAM untuk > 20.000 link:
+  // 1. featureCache: hanya menyimpan vektor numerik & EXIF GPS (~1.2 KB/foto)
+  // 2. visualBlobCache: hanya menyimpan blob/objectUrl untuk foto yang masuk temuan saja
+  let featureCache = new Map();
+  let visualBlobCache = new Map();
+
+  let abortAuditFlag = false;
   let lastSavedReportUrl = "";
   let currentUploadedFileName = "";
+  let connectedSpreadsheetUrl = "";
 
   const gasUrlInput = document.getElementById("gasUrl");
   const excelInput = document.getElementById("excelFile");
   const dropzone = document.getElementById("dropzone");
   const btnStartAudit = document.getElementById("btnStartAudit");
+  const btnStopAudit = document.getElementById("btnStopAudit");
+  const btnDownloadZipWilayah = document.getElementById("btnDownloadZipWilayah");
+  const btnSendAllWilayahEmails = document.getElementById("btnSendAllWilayahEmails");
   const btnSaveCloud = document.getElementById("btnSaveCloud");
-  const btnDownloadExcel = document.getElementById("btnDownloadExcel");
   const btnTestGas = document.getElementById("btnTestGas");
   const statusText = document.getElementById("statusText");
 
@@ -1158,43 +1310,25 @@
     localStorage.setItem("sehati_gas_proxy_url", gasUrlInput.value.trim());
   });
 
-  // Cek apakah dibuka dari URL share (?report=RPT-...)
   window.addEventListener("DOMContentLoaded", () => {
     const params = new URLSearchParams(window.location.search);
     const reportId = params.get("report");
     const defaultTab = params.get("tab");
     if (reportId) {
       loadCloudReportMode(reportId, defaultTab);
+    } else {
+      fetchEmailMasterFromServer(true);
     }
   });
 
   function switchReportTab(tab) {
-    const btnIdentical = document.getElementById("tabBtnIdentical");
-    const btnGallery = document.getElementById("tabBtnGallery");
-    const btnTable = document.getElementById("tabBtnTable");
-
-    const panelIdentical = document.getElementById("panelIdentical");
-    const panelGallery = document.getElementById("panelGallery");
-    const panelTable = document.getElementById("panelTable");
-
-    btnIdentical.classList.remove("active");
-    btnGallery.classList.remove("active");
-    btnTable.classList.remove("active");
-
-    panelIdentical.style.display = "none";
-    panelGallery.style.display = "none";
-    panelTable.style.display = "none";
-
-    if (tab === "IDENTICAL") {
-      btnIdentical.classList.add("active");
-      panelIdentical.style.display = "block";
-    } else if (tab === "GALLERY") {
-      btnGallery.classList.add("active");
-      panelGallery.style.display = "block";
-    } else {
-      btnTable.classList.add("active");
-      panelTable.style.display = "block";
-    }
+    const tabs = ["WILAYAH", "IDENTICAL", "GALLERY", "TABLE"];
+    tabs.forEach(t => {
+      const btn = document.getElementById("tabBtn" + t.charAt(0) + t.slice(1).toLowerCase());
+      const panel = document.getElementById("panel" + t.charAt(0) + t.slice(1).toLowerCase());
+      if (btn) btn.classList.toggle("active", t === tab);
+      if (panel) panel.style.display = t === tab ? "block" : "none";
+    });
   }
 
   function jumpToGalleryOrder(noOrder, preferIdentical) {
@@ -1227,340 +1361,23 @@
     document.getElementById("historyModal").classList.remove("open");
   }
 
-  // =========================================================================
-  // CLOUD SAVE, SHARE LINK & STANDALONE VIEWER MODE
-  // =========================================================================
-  function buildShareableUrl(reportId, tabParam) {
-    const base = window.location.origin + window.location.pathname;
-    const url = new URL(base);
-    url.searchParams.set("report", reportId);
-    if (tabParam) url.searchParams.set("tab", tabParam);
-    return url.toString();
+  function closeEmailMasterModal() {
+    document.getElementById("emailMasterModal").classList.remove("open");
   }
 
-  function compressImageForCloud(objectUrl, maxDim = 480, quality = 0.72) {
-    return new Promise((resolve) => {
-      if (!objectUrl) return resolve("");
-      const img = new Image();
-      img.onload = () => {
-        const w = img.naturalWidth || img.width;
-        const h = img.naturalHeight || img.height;
-        const scale = Math.min(1, maxDim / Math.max(w, h));
-        const cw = Math.max(1, Math.round(w * scale));
-        const ch = Math.max(1, Math.round(h * scale));
-
-        const canvas = document.createElement("canvas");
-        canvas.width = cw;
-        canvas.height = ch;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, cw, ch);
-        try {
-          const dataUrl = canvas.toDataURL("image/jpeg", quality);
-          resolve(dataUrl);
-        } catch (_) {
-          resolve("");
-        }
-      };
-      img.onerror = () => resolve("");
-      img.src = objectUrl;
-    });
+  function updateSpreadsheetLinks(url) {
+    if (!url) return;
+    connectedSpreadsheetUrl = url;
+    const btnMain = document.getElementById("btnOpenConnectedSheet");
+    const btnModal = document.getElementById("modalSheetLink");
+    btnMain.href = url;
+    btnMain.style.display = "inline-flex";
+    btnModal.href = url;
+    btnModal.style.display = "inline-flex";
   }
-
-  async function saveCurrentReportToCloud(openInNewTabAfterSave) {
-    const gasUrl = gasUrlInput.value.trim();
-    if (!gasUrl) {
-      alert("Harap isi URL Web App Google Apps Script terlebih dahulu.");
-      return null;
-    }
-    if (!auditedResults.length) {
-      alert("Belum ada hasil audit untuk disimpan.");
-      return null;
-    }
-
-    btnSaveCloud.disabled = true;
-    document.getElementById("btnSaveCloudTop").disabled = true;
-    statusText.textContent = "Menyiapkan foto & menyimpan laporan ke Cloud...";
-    updateProgress("Mengompresi foto bukti & mengunggah laporan ke Cloud...", 40);
-
-    try {
-      const neededUrls = new Set();
-      anomalyPairs.forEach((p) => {
-        if (p.url1) neededUrls.add(p.url1);
-        if (p.url2) neededUrls.add(p.url2);
-      });
-
-      const cloudSnapshots = {};
-      let idx = 0;
-      const totalSnaps = neededUrls.size;
-      for (const u of neededUrls) {
-        idx++;
-        const cached = globalImageCache.get(u);
-        if (cached && cached.ok && cached.objectUrl) {
-          const dataUrl = await compressImageForCloud(cached.objectUrl, 480, 0.72);
-          if (dataUrl) {
-            cloudSnapshots[u] = {
-              dataUrl,
-              orientation: cached.features ? cached.features.orientation : "-",
-              width: cached.features ? cached.features.width : 0,
-              height: cached.features ? cached.features.height : 0
-            };
-          }
-        }
-        updateProgress(`Mengemas foto bukti (${idx}/${totalSnaps})...`, 40 + (idx / Math.max(1, totalSnaps)) * 35);
-      }
-
-      const compactResults = auditedResults.map((r) => ({
-        rowIndex: r.rowIndex,
-        noOrder: r.noOrder,
-        nama: r.nama,
-        tglBooking: r.tglBooking,
-        links: r.links,
-        coord: r.coord,
-        coordSource: r.coordSource,
-        coordPhotoCol: r.coordPhotoCol,
-        coordText: r.coordText,
-        nearestKmNum: r.nearestKmNum,
-        nearestKmText: r.nearestKmText,
-        geoStatus: r.geoStatus,
-        closeGeoThumbs: r.closeGeoThumbs,
-        p1Status: r.p1Status,
-        p2Status: r.p2Status,
-        p3Status: r.p3Status,
-        simThumbs: r.simThumbs,
-        orientSummary: r.orientSummary,
-        orientFlag: r.orientFlag,
-        orientDetailsText: r.orientDetailsText,
-        orientPerCol: r.orientPerCol,
-        hCount: r.hCount,
-        vCount: r.vCount,
-        linkStatus: r.linkStatus,
-        hasGeoAnomaly: r.hasGeoAnomaly,
-        hasPhotoAnomaly: r.hasPhotoAnomaly
-      }));
-
-      const identicalCount = anomalyPairs.filter(p => p.typeCategory === "PHOTO").length;
-      const geoCount = anomalyPairs.filter(p => p.typeCategory === "GEO").length;
-      const reportTitle = currentUploadedFileName
-        ? `Audit ${currentUploadedFileName}`
-        : `Audit Foto & Geotagging (${auditedResults.length} Order)`;
-
-      updateProgress("Mengirim data laporan ke Google Cloud...", 85);
-
-      const response = await fetch(gasUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "saveCloudReport",
-          title: reportTitle,
-          totalOrder: auditedResults.length,
-          totalIdentik: identicalCount,
-          totalGeo: geoCount,
-          reportData: {
-            kpi: {
-              totalOrder: auditedResults.length,
-              totalLinksText: document.getElementById("kpiTotalLinks").textContent,
-              distLimit: document.getElementById("distThreshold").value || "50",
-              closeGeoCount: document.getElementById("kpiCloseGeo").textContent,
-              geoDetectedText: document.getElementById("kpiGeoDetected").textContent,
-              similarPhotoCount: document.getElementById("kpiSimilarPhoto").textContent,
-              orientationText: document.getElementById("kpiOrientation").textContent
-            },
-            anomalyPairs,
-            auditedResults: compactResults,
-            cloudSnapshots
-          }
-        })
-      });
-
-      const resJson = await response.json();
-      if (!resJson.success) {
-        throw new Error(resJson.error || "Gagal menyimpan laporan ke Cloud.");
-      }
-
-      updateProgress("Laporan tersimpan di Cloud!", 100);
-      const shareUrl = buildShareableUrl(resJson.reportId, "IDENTICAL");
-      lastSavedReportUrl = shareUrl;
-
-      document.getElementById("cloudShareBox").style.display = "block";
-      document.getElementById("cloudShareUrlInput").value = shareUrl;
-      document.getElementById("btnOpenNewTabReport").href = shareUrl;
-      statusText.textContent = `Tersimpan di Cloud (ID: ${resJson.reportId})`;
-
-      if (openInNewTabAfterSave) {
-        window.open(shareUrl, "_blank", "noopener,noreferrer");
-      }
-      return shareUrl;
-    } catch (err) {
-      alert("Gagal menyimpan ke Cloud: " + err.message);
-      statusText.textContent = "Gagal simpan cloud.";
-      return null;
-    } finally {
-      btnSaveCloud.disabled = false;
-      document.getElementById("btnSaveCloudTop").disabled = false;
-    }
-  }
-
-  btnSaveCloud.addEventListener("click", () => saveCurrentReportToCloud(false));
-
-  document.getElementById("btnOpenIdenticalNewTab").addEventListener("click", async () => {
-    if (lastSavedReportUrl) {
-      window.open(lastSavedReportUrl, "_blank", "noopener,noreferrer");
-      return;
-    }
-    await saveCurrentReportToCloud(true);
-  });
-
-  function copyShareInputUrl() {
-    const inp = document.getElementById("cloudShareUrlInput");
-    inp.select();
-    navigator.clipboard.writeText(inp.value);
-    alert("Link laporan berhasil disalin! Anda bisa langsung kirim link ini via WhatsApp/Email untuk dibuka di komputer manapun.");
-  }
-
-  function copyCurrentShareUrl() {
-    navigator.clipboard.writeText(window.location.href);
-    alert("Link laporan berhasil disalin!");
-  }
-
-  function exitCloudViewerMode() {
-    const cleanUrl = window.location.origin + window.location.pathname;
-    window.location.href = cleanUrl;
-  }
-
-  async function loadCloudReportMode(reportId, defaultTab) {
-    const gasUrl = gasUrlInput.value.trim() || DEFAULT_GAS_URL;
-    document.getElementById("uploadConfigCard").style.display = "none";
-    const banner = document.getElementById("cloudViewerBanner");
-    banner.style.display = "flex";
-    document.getElementById("cloudBannerTitle").textContent = `Memuat Laporan Cloud (${reportId})...`;
-    document.getElementById("cloudBannerMeta").textContent = "Mengambil foto dan hasil audit dari server...";
-
-    try {
-      const response = await fetch(gasUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "getCloudReport", reportId })
-      });
-      const json = await response.json();
-      if (!json.success) {
-        throw new Error(json.error || "Laporan tidak ditemukan di Cloud.");
-      }
-
-      const meta = json.meta;
-      const rData = json.reportData;
-
-      const tglLocal = meta.createdAt
-        ? new Date(meta.createdAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
-        : "-";
-
-      document.getElementById("cloudBannerTitle").textContent = `${meta.title} (${meta.reportId})`;
-      document.getElementById("cloudBannerMeta").textContent =
-        `Disimpan: ${tglLocal} • Total Order: ${meta.totalOrder} • Foto Identik/Mirip: ${meta.totalIdentik} • Geotagging <= 50m: ${meta.totalGeo}`;
-
-      globalImageCache.clear();
-      const snaps = rData.cloudSnapshots || {};
-      Object.keys(snaps).forEach((urlKey) => {
-        const s = snaps[urlKey];
-        if (s && s.dataUrl) {
-          globalImageCache.set(urlKey, {
-            ok: true,
-            objectUrl: s.dataUrl,
-            features: {
-              orientation: s.orientation || "-",
-              width: s.width || 0,
-              height: s.height || 0
-            }
-          });
-        }
-      });
-
-      auditedResults = rData.auditedResults || [];
-      anomalyPairs = rData.anomalyPairs || [];
-
-      const kpi = rData.kpi || {};
-      document.getElementById("kpiSection").style.display = "grid";
-      document.getElementById("resultCard").style.display = "block";
-      document.getElementById("btnSaveCloudTop").style.display = "none";
-      btnDownloadExcel.disabled = false;
-
-      document.getElementById("kpiTotalOrder").textContent = kpi.totalOrder || auditedResults.length;
-      document.getElementById("kpiTotalLinks").textContent = kpi.totalLinksText || "Data dari Cloud";
-      document.getElementById("kpiDistLabel").textContent = kpi.distLimit || "50";
-      document.getElementById("kpiCloseGeo").textContent = kpi.closeGeoCount || "0";
-      document.getElementById("kpiGeoDetected").textContent = kpi.geoDetectedText || "-";
-      document.getElementById("kpiSimilarPhoto").textContent = kpi.similarPhotoCount || "0";
-      document.getElementById("kpiOrientation").textContent = kpi.orientationText || "-";
-
-      const identicalOnly = anomalyPairs.filter(p => p.typeCategory === "PHOTO");
-      document.getElementById("identicalCountBadge").textContent = identicalOnly.length;
-      document.getElementById("galleryCountBadge").textContent = anomalyPairs.length;
-
-      renderIdenticalTab();
-      renderVisualGallery();
-      renderPreviewTable();
-
-      if (defaultTab === "GALLERY") switchReportTab("GALLERY");
-      else if (defaultTab === "TABLE") switchReportTab("TABLE");
-      else switchReportTab("IDENTICAL");
-    } catch (err) {
-      document.getElementById("cloudBannerTitle").textContent = "Gagal Memuat Laporan Cloud";
-      document.getElementById("cloudBannerMeta").textContent = err.message;
-    }
-  }
-
-  // Modal Riwayat Laporan Cloud
-  document.getElementById("btnOpenCloudHistory").addEventListener("click", async () => {
-    const gasUrl = gasUrlInput.value.trim() || DEFAULT_GAS_URL;
-    const modal = document.getElementById("historyModal");
-    const container = document.getElementById("historyListContainer");
-    modal.classList.add("open");
-    container.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted);">Memuat daftar laporan cloud...</div>`;
-
-    try {
-      const response = await fetch(gasUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "listCloudReports" })
-      });
-      const json = await response.json();
-      if (!json.success) throw new Error(json.error || "Gagal memuat daftar.");
-
-      if (!json.reports || json.reports.length === 0) {
-        container.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted);">Belum ada laporan yang disimpan ke Cloud.</div>`;
-        return;
-      }
-
-      container.innerHTML = "";
-      json.reports.forEach((rep) => {
-        const shareLink = buildShareableUrl(rep.reportId, "IDENTICAL");
-        const tglStr = rep.createdAt
-          ? new Date(rep.createdAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
-          : "-";
-
-        const div = document.createElement("div");
-        div.className = "history-item";
-        div.innerHTML = `
-          <div>
-            <strong style="color:var(--navy-deep); font-size:0.9rem;">${escapeHtml(rep.title)}</strong>
-            <div style="font-size:0.78rem; color:var(--steel-blue); margin-top:2px;">
-              ID: <strong>${escapeHtml(rep.reportId)}</strong> &bull; ${escapeHtml(tglStr)}<br/>
-              Order: ${rep.totalOrder} &bull; Foto Identik: <strong>${rep.totalIdentik}</strong> &bull; Geotagging Dekat: <strong>${rep.totalGeo}</strong>
-            </div>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <a href="${escapeHtml(shareLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Buka Laporan</a>
-            <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${escapeAttrJs(shareLink)}'); alert('Link disalin!');">Salin Link</button>
-          </div>
-        `;
-        container.appendChild(div);
-      });
-    } catch (err) {
-      container.innerHTML = `<div style="padding:20px; text-align:center; color:var(--danger-text);">Error: ${escapeHtml(err.message)}</div>`;
-    }
-  });
 
   // =========================================================================
-  // TES KONEKSI & UPLOAD FILE EXCEL
+  // TES KONEKSI & UPLOAD FILE EXCEL DATA ORDER
   // =========================================================================
   btnTestGas.addEventListener("click", async () => {
     const url = gasUrlInput.value.trim();
@@ -1569,7 +1386,7 @@
       return;
     }
     localStorage.setItem("sehati_gas_proxy_url", url);
-    statusText.textContent = "Menguji koneksi ke Apps Script...";
+    statusText.textContent = "Menguji koneksi ke Apps Script & Google Sheets...";
     try {
       const res = await fetch(url, {
         method: "POST",
@@ -1578,7 +1395,8 @@
       });
       const json = await res.json();
       if (json.success) {
-        statusText.textContent = "Koneksi Apps Script & Cloud berhasil terhubung.";
+        statusText.textContent = json.message || "Koneksi Apps Script & Sheets terhubung.";
+        if (json.spreadsheetUrl) updateSpreadsheetLinks(json.spreadsheetUrl);
       } else {
         statusText.textContent = "Gagal: " + (json.error || "Respons tidak valid.");
       }
@@ -1607,7 +1425,7 @@
   });
 
   function normalizeKey(str) {
-    return String(str || "").trim().toUpperCase().replace(/\s+/g, " ");
+    return String(str || "").trim().toUpperCase().replace(/[_\s]+/g, " ");
   }
 
   function findColumnValue(rowObj, candidateHeaders) {
@@ -1651,32 +1469,45 @@
         }
 
         currentUploadedFileName = file.name.replace(/\.[^/.]+$/, "");
+        const uniqueCabang = new Set();
+        const uniqueWilayah = new Set();
+
         rawOrders = jsonRows.map((row, idx) => {
-          const noOrder = findColumnValue(row, ["No_order", "NO ORDER", "NO_ORDER"]) || `ROW_${idx + 1}`;
-          const nama = findColumnValue(row, ["Nama_anggota", "NAMA ANGGOTA", "NAMA_ANGGOTA"]);
-          const tglRaw = row["TANGGAL_BOOKING"] !== undefined ? row["TANGGAL_BOOKING"] : findColumnValue(row, ["TANGGAL_BOOKING", "TANGGAL BOOKING"]);
+          const wilayah = findColumnValue(row, ["WILAYAH", "REGION", "AREA"]) || "TANPA_WILAYAH";
+          const kodeCabang = findColumnValue(row, ["KODE CABANG", "KODE_CABANG", "CABANG ID", "BRANCH CODE", "KODE"]) || "CABANG_UMUM";
+          const namaCabang = findColumnValue(row, ["NAMA CABANG", "NAMA_CABANG", "CABANG", "BRANCH NAME"]) || kodeCabang;
+          const noOrder = findColumnValue(row, ["NO_ORDER", "NO ORDER", "NO KONTRAK"]) || `ROW_${idx + 1}`;
+          const nama = findColumnValue(row, ["NAMA_ANGGOTA", "NAMA ANGGOTA", "NAMA NASABAH", "NAMA"]);
+          const tglRaw = row["TANGGAL_BOOKING"] !== undefined ? row["TANGGAL_BOOKING"] : findColumnValue(row, ["TANGGAL_BOOKING", "TANGGAL BOOKING", "TGL BOOKING"]);
           const tglBooking = formatExcelDate(tglRaw);
 
+          uniqueCabang.add(kodeCabang);
+          uniqueWilayah.add(wilayah);
+
           const links = {};
-          PHOTO_COLS.forEach(col => {
+          ALL_PHOTO_COLS.forEach(col => {
             links[col.key] = findColumnValue(row, col.headers);
           });
 
           return {
             rowIndex: idx + 1,
+            wilayah,
+            kodeCabang,
+            namaCabang,
             noOrder,
             nama,
             tglBooking,
-            links,
-            rawRow: row
+            links
           };
         });
 
-        document.getElementById("fileLabel").textContent = `File dimuat: ${file.name} (${rawOrders.length} baris order)`;
-        statusText.textContent = `Siap memproses ${rawOrders.length} order.`;
+        document.getElementById("fileLabel").textContent =
+          `File dimuat: ${file.name} (${rawOrders.length.toLocaleString("id-ID")} order | ${uniqueCabang.size} cabang | ${uniqueWilayah.size} wilayah)`;
+        statusText.textContent = `Siap memproses ${rawOrders.length.toLocaleString("id-ID")} order.`;
         btnStartAudit.disabled = false;
+        btnDownloadZipWilayah.disabled = true;
+        btnSendAllWilayahEmails.disabled = true;
         btnSaveCloud.disabled = true;
-        btnDownloadExcel.disabled = true;
         document.getElementById("cloudShareBox").style.display = "none";
         lastSavedReportUrl = "";
       } catch (err) {
@@ -1725,7 +1556,7 @@
 
   function extractCoordinatesFromText(text) {
     if (!text) return null;
-    const clean = text.replace(/\n/g, " ").replace(/\s+/g, " ");
+    const clean = String(text).replace(/\n/g, " ").replace(/\s+/g, " ");
 
     const regexDecimal = /(?:lat(?:itude)?|lintang|q|@)?\s*[:=]?\s*(-?\d{1,2}[.,]\d{4,10})\s*[,;/\s]+\s*(?:lon(?:g|gitude)?|bujur)?\s*[:=]?\s*(1\d{2}[.,]\d{4,10}|9\d[.,]\d{4,10})/i;
     const m1 = clean.match(regexDecimal);
@@ -1753,34 +1584,18 @@
   }
 
   function getBestDisplayPhotoForOrder(ord, preferredColKey) {
-    const priority = [preferredColKey, "GEOTAGGING", "CA_UNIT", "CA_MF", "PENDUKUNG_1", "PENDUKUNG_2", "PENDUKUNG_3"];
+    const priority = [preferredColKey, "CA_UNIT", "CA_MF", "GEOTAGGING", "PENDUKUNG_1", "PENDUKUNG_2", "PENDUKUNG_3"];
     const visited = new Set();
     for (const key of priority) {
       if (!key || visited.has(key)) continue;
       visited.add(key);
       const u = ord.links[key];
-      if (!u || isMapUrl(u)) continue;
-      const c = globalImageCache.get(u);
-      if (c && c.ok && c.objectUrl) {
-        const colMeta = PHOTO_COLS.find(x => x.key === key);
-        return {
-          url: u,
-          colLabel: colMeta ? colMeta.label : key,
-          cached: c
-        };
-      }
-    }
-    for (const key of priority) {
-      if (!key) continue;
-      const u = ord.links[key];
-      if (u && u.startsWith("http") && !isMapUrl(u)) {
-        const colMeta = PHOTO_COLS.find(x => x.key === key);
-        return {
-          url: u,
-          colLabel: colMeta ? colMeta.label : key,
-          cached: globalImageCache.get(u) || { ok: false, error: "Gagal dimuat" }
-        };
-      }
+      if (!u || !u.startsWith("http") || isMapUrl(u)) continue;
+      const colMeta = ALL_PHOTO_COLS.find(x => x.key === key);
+      return {
+        url: u,
+        colLabel: colMeta ? colMeta.label : key
+      };
     }
     return null;
   }
@@ -1996,7 +1811,8 @@
     };
   }
 
-  async function extractCoordViaOCR(ocrWorker, img) {
+  async function extractCoordViaOCR(ocrWorker, blob) {
+    const img = await loadImageFromBlob(blob);
     const scale = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
     const w = Math.round(img.naturalWidth * scale);
     const h = Math.round(img.naturalHeight * scale);
@@ -2025,7 +1841,7 @@
   }
 
   // =========================================================================
-  // PIPELINE EKSEKUSI AUDIT UTAMA (ANTI FAILED TO FETCH & AUTO-RETRY)
+  // PIPELINE SKALA BESAR (> 20.000 LINK): PARALLEL WORKER + EXTRACT & DISCARD
   // =========================================================================
   const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -2039,7 +1855,7 @@
 
   async function postFetchBatchOnce(gasUrl, urlsBatch) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 45000);
+    const timeoutId = setTimeout(() => controller.abort(), 50000);
     try {
       const response = await fetch(gasUrl, {
         method: "POST",
@@ -2047,24 +1863,21 @@
         body: JSON.stringify({ action: "fetchImages", urls: urlsBatch }),
         signal: controller.signal
       });
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
-      if (!data.success) {
-        throw new Error(data.error || "Gagal mengambil batch gambar dari Apps Script.");
-      }
+      if (!data.success) throw new Error(data.error || "Gagal mengambil batch gambar.");
       return data.results || [];
     } finally {
       clearTimeout(timeoutId);
     }
   }
 
-  async function processFetchedItems(items, imageCache) {
+  // Ekstrak vektor fitur & EXIF lalu langsung buang Blob dari RAM
+  async function extractFeaturesOnlyAndDiscardBlob(items, targetFeatureMap, ocrWorkerRef, geoImageUrlSet) {
     const failedUrls = [];
     for (const item of items) {
       if (!item.ok || !item.base64) {
-        imageCache.set(item.url, { ok: false, status: item.status, error: item.error || "Gagal dimuat" });
+        targetFeatureMap.set(item.url, { ok: false, status: item.status, error: item.error || "Gagal dimuat" });
         failedUrls.push(item.url);
         continue;
       }
@@ -2081,49 +1894,77 @@
           }
         } catch (_) {}
 
+        let ocrCoord = null;
+        if (!exifGps && geoImageUrlSet && geoImageUrlSet.has(item.url)) {
+          if (!ocrWorkerRef.worker) {
+            ocrWorkerRef.worker = await Tesseract.createWorker("eng");
+          }
+          ocrCoord = await extractCoordViaOCR(ocrWorkerRef.worker, blob);
+        }
+
         const img = await loadImageFromBlob(blob);
         const features = computeVisualFeatures(img);
-        const objectUrl = URL.createObjectURL(blob);
 
-        imageCache.set(item.url, {
+        // Simpan HANYA vektor fitur ringan (~1.2 KB), Blob otomatis ter-GC dari RAM
+        targetFeatureMap.set(item.url, {
           ok: true,
           status: item.status,
-          exifGps,
-          features,
-          blob,
-          objectUrl
+          exifGps: exifGps || ocrCoord,
+          features
         });
       } catch (decodeErr) {
-        imageCache.set(item.url, { ok: false, status: item.status, error: "File gambar rusak / gagal dekode" });
+        targetFeatureMap.set(item.url, { ok: false, status: item.status, error: "File gambar rusak / gagal dekode" });
       }
     }
     return failedUrls;
   }
 
-  async function fetchBatchAndCache(gasUrl, urlsBatch, imageCache) {
-    try {
-      const items = await postFetchBatchOnce(gasUrl, urlsBatch);
-      return await processFetchedItems(items, imageCache);
-    } catch (batchErr) {
-      const failedUrls = [];
-      for (const singleUrl of urlsBatch) {
-        await sleepMs(600);
-        try {
-          const singleItems = await postFetchBatchOnce(gasUrl, [singleUrl]);
-          const failedSingle = await processFetchedItems(singleItems, imageCache);
-          failedUrls.push(...failedSingle);
-        } catch (singleErr) {
-          imageCache.set(singleUrl, {
-            ok: false,
-            status: 0,
-            error: "Koneksi terputus / ukuran foto terlalu besar"
-          });
-          failedUrls.push(singleUrl);
+  // Penarikan khusus gambar yang benar-benar masuk daftar temuan (untuk galeri visual)
+  async function fetchVisualBlobsForAnomalies(gasUrl, neededUrls) {
+    const toFetch = Array.from(neededUrls).filter(u => u && u.startsWith("http") && !isMapUrl(u) && !visualBlobCache.has(u));
+    if (toFetch.length === 0) return;
+
+    const BATCH_VIS = 8;
+    for (let i = 0; i < toFetch.length; i += BATCH_VIS) {
+      const chunk = toFetch.slice(i, i + BATCH_VIS);
+      updateProgress(`Mengunduh foto bukti temuan (${Math.min(i + BATCH_VIS, toFetch.length)}/${toFetch.length})...`, 92);
+      try {
+        const items = await postFetchBatchOnce(gasUrl, chunk);
+        for (const item of items) {
+          if (item.ok && item.base64) {
+            const blob = base64ToBlob(item.base64, item.mimeType);
+            const objectUrl = URL.createObjectURL(blob);
+            const feat = featureCache.get(item.url);
+            visualBlobCache.set(item.url, {
+              ok: true,
+              objectUrl,
+              features: feat ? feat.features : null
+            });
+          } else {
+            visualBlobCache.set(item.url, { ok: false, error: item.error || "Gagal dimuat" });
+          }
+        }
+      } catch (_) {
+        // Fallback per 1 URL jika batch bukti gagal
+        for (const u of chunk) {
+          try {
+            const single = await postFetchBatchOnce(gasUrl, [u]);
+            if (single[0] && single[0].ok && single[0].base64) {
+              const blob = base64ToBlob(single[0].base64, single[0].mimeType);
+              const objectUrl = URL.createObjectURL(blob);
+              const feat = featureCache.get(u);
+              visualBlobCache.set(u, { ok: true, objectUrl, features: feat ? feat.features : null });
+            }
+          } catch (__) {}
         }
       }
-      return failedUrls;
     }
   }
+
+  btnStopAudit.addEventListener("click", () => {
+    abortAuditFlag = true;
+    statusText.textContent = "Menghentikan proses setelah batch berjalan selesai...";
+  });
 
   btnStartAudit.addEventListener("click", async () => {
     const gasUrl = gasUrlInput.value.trim();
@@ -2137,26 +1978,39 @@
     }
 
     localStorage.setItem("sehati_gas_proxy_url", gasUrl);
+    abortAuditFlag = false;
     btnStartAudit.disabled = true;
+    btnStopAudit.style.display = "inline-flex";
+    btnDownloadZipWilayah.disabled = true;
+    btnSendAllWilayahEmails.disabled = true;
     btnSaveCloud.disabled = true;
-    btnDownloadExcel.disabled = true;
-    statusText.textContent = "Sedang memproses...";
+    statusText.textContent = "Memulai analisis skala besar...";
 
-    globalImageCache.forEach((val) => {
+    visualBlobCache.forEach((val) => {
       if (val && val.objectUrl && val.objectUrl.startsWith("blob:")) {
         URL.revokeObjectURL(val.objectUrl);
       }
     });
-    globalImageCache.clear();
+    visualBlobCache.clear();
+    featureCache.clear();
 
     const distLimitMeters = parseFloat(document.getElementById("distThreshold").value) || 50;
     const simLimitPct = parseFloat(document.getElementById("simThreshold").value) || 82;
-    const orientRule = document.getElementById("orientationRule").value;
+    const concurrency = parseInt(document.getElementById("concurrencyInput").value, 10) || 3;
 
     try {
+      // 1. Kumpulkan URL unik yang benar-benar perlu di-fetch sebagai gambar
+      // (Kolom GEOTAGGING yang sudah berupa teks koordinat dilewati agar hemat request)
       const urlSet = new Set();
+      const geoImageUrlSet = new Set();
+
       rawOrders.forEach(ord => {
-        PHOTO_COLS.forEach(c => {
+        const geoVal = ord.links.GEOTAGGING;
+        if (geoVal && geoVal.startsWith("http") && !isMapUrl(geoVal) && !extractCoordinatesFromText(geoVal)) {
+          urlSet.add(geoVal);
+          geoImageUrlSet.add(geoVal);
+        }
+        SIMILARITY_PHOTO_COLS.forEach(c => {
           const u = ord.links[c.key];
           if (u && u.startsWith("http") && !isMapUrl(u)) {
             urlSet.add(u);
@@ -2165,81 +2019,108 @@
       });
 
       const uniqueUrls = Array.from(urlSet);
-      const imageCache = new Map();
       const allFailedUrls = [];
+      const ocrWorkerRef = { worker: null };
 
-      const BATCH_SIZE = 3;
+      const BATCH_SIZE = 10;
       const batches = [];
       for (let i = 0; i < uniqueUrls.length; i += BATCH_SIZE) {
         batches.push(uniqueUrls.slice(i, i + BATCH_SIZE));
       }
 
-      let fetchedCount = 0;
-      for (let b = 0; b < batches.length; b++) {
-        updateProgress(
-          `Mengunduh & mengekstrak fitur gambar (${fetchedCount}/${uniqueUrls.length} link)...`,
-          (fetchedCount / Math.max(1, uniqueUrls.length)) * 55
-        );
-        const failedInBatch = await fetchBatchAndCache(gasUrl, batches[b], imageCache);
-        allFailedUrls.push(...failedInBatch);
-        fetchedCount += batches[b].length;
-        await sleepMs(300);
-      }
+      let processedUrls = 0;
+      let nextBatchIdx = 0;
+      const startTime = Date.now();
 
-      if (allFailedUrls.length > 0) {
-        updateProgress(`Mencoba ulang ${allFailedUrls.length} link gambar yang tertunda...`, 58);
-        for (let r = 0; r < allFailedUrls.length; r++) {
-          await sleepMs(500);
-          await fetchBatchAndCache(gasUrl, [allFailedUrls[r]], imageCache);
+      async function workerLoop() {
+        while (!abortAuditFlag) {
+          const myIdx = nextBatchIdx++;
+          if (myIdx >= batches.length) break;
+          const batch = batches[myIdx];
+
+          try {
+            const items = await postFetchBatchOnce(gasUrl, batch);
+            const failed = await extractFeaturesOnlyAndDiscardBlob(items, featureCache, ocrWorkerRef, geoImageUrlSet);
+            allFailedUrls.push(...failed);
+          } catch (batchErr) {
+            allFailedUrls.push(...batch);
+          }
+
+          processedUrls += batch.length;
+          const elapsedSec = Math.max(1, (Date.now() - startTime) / 1000);
+          const rate = processedUrls / elapsedSec;
+          const etaSec = Math.round((uniqueUrls.length - processedUrls) / Math.max(0.1, rate));
+          const etaMin = Math.floor(etaSec / 60);
+          const etaRemSec = etaSec % 60;
+
+          updateProgress(
+            `Ekstraksi fitur foto (${Math.min(processedUrls, uniqueUrls.length).toLocaleString("id-ID")}/${uniqueUrls.length.toLocaleString("id-ID")} link) • Estimasi sisa: ${etaMin}m ${etaRemSec}d`,
+            (processedUrls / Math.max(1, uniqueUrls.length)) * 78
+          );
+          await sleepMs(120);
         }
       }
 
-      globalImageCache = imageCache;
+      const workers = [];
+      for (let w = 0; w < concurrency; w++) {
+        workers.push(workerLoop());
+      }
+      await Promise.all(workers);
 
-      updateProgress("Membaca koordinat Geotagging (Link Peta, EXIF & OCR Watermark)...", 64);
-      let ocrWorker = null;
+      if (abortAuditFlag) {
+        throw new Error("Proses dihentikan oleh pengguna.");
+      }
 
-      for (let i = 0; i < rawOrders.length; i++) {
-        const ord = rawOrders[i];
+      // Retry batch kecil untuk URL yang gagal pada gelombang pertama
+      if (allFailedUrls.length > 0) {
+        const uniqueFailed = Array.from(new Set(allFailedUrls));
+        updateProgress(`Mencoba ulang ${uniqueFailed.length} link yang tertunda...`, 80);
+        for (let i = 0; i < uniqueFailed.length; i += 3) {
+          if (abortAuditFlag) break;
+          const retryChunk = uniqueFailed.slice(i, i + 3);
+          try {
+            const items = await postFetchBatchOnce(gasUrl, retryChunk);
+            await extractFeaturesOnlyAndDiscardBlob(items, featureCache, ocrWorkerRef, geoImageUrlSet);
+          } catch (_) {
+            for (const singleU of retryChunk) {
+              try {
+                const sItem = await postFetchBatchOnce(gasUrl, [singleU]);
+                await extractFeaturesOnlyAndDiscardBlob(sItem, featureCache, ocrWorkerRef, geoImageUrlSet);
+              } catch (__) {
+                featureCache.set(singleU, { ok: false, status: 0, error: "Gagal dimuat / Timeout" });
+              }
+            }
+          }
+          await sleepMs(200);
+        }
+      }
+
+      if (ocrWorkerRef.worker) {
+        await ocrWorkerRef.worker.terminate();
+      }
+
+      // 2. Resolusi Koordinat Tiap Order
+      updateProgress("Memetakan koordinat Geotagging & mengelompokkan per Kode Cabang...", 84);
+      rawOrders.forEach(ord => {
         let foundCoord = null;
         let coordSource = "Tidak Terdeteksi";
-        let coordPhotoCol = "GEOTAGGING";
+        let coordPhotoCol = "CA_UNIT";
 
         const geoVal = ord.links.GEOTAGGING;
         const directTextCoord = extractCoordinatesFromText(geoVal);
         if (directTextCoord) {
           foundCoord = directTextCoord;
-          coordSource = isMapUrl(geoVal) ? "Link Google Maps (Geotagging)" : "Teks Kolom Geotagging";
-          coordPhotoCol = "CA_UNIT";
-        } else if (geoVal && imageCache.has(geoVal) && imageCache.get(geoVal).ok) {
-          const geoImgData = imageCache.get(geoVal);
-          if (geoImgData.exifGps) {
-            foundCoord = geoImgData.exifGps;
-            coordSource = "EXIF GPS Gambar Geotagging";
-          } else {
-            if (!ocrWorker) {
-              ocrWorker = await Tesseract.createWorker("eng");
-            }
-            updateProgress(
-              `OCR koordinat gambar Geotagging order ${i + 1}/${rawOrders.length} (${ord.noOrder})...`,
-              64 + (i / rawOrders.length) * 26
-            );
-            const img = await loadImageFromBlob(geoImgData.blob);
-            const ocrCoord = await extractCoordViaOCR(ocrWorker, img);
-            if (ocrCoord) {
-              foundCoord = ocrCoord;
-              coordSource = "OCR Gambar Geotagging";
-            }
-          }
-        }
-
-        if (!foundCoord) {
-          for (const col of PHOTO_COLS) {
-            if (col.key === "GEOTAGGING") continue;
+          coordSource = isMapUrl(geoVal) ? "Link Google Maps" : "Koordinat Teks Geotagging";
+        } else if (geoVal && featureCache.has(geoVal) && featureCache.get(geoVal).exifGps) {
+          foundCoord = featureCache.get(geoVal).exifGps;
+          coordSource = "EXIF/OCR Gambar Geotagging";
+          coordPhotoCol = "GEOTAGGING";
+        } else {
+          for (const col of SIMILARITY_PHOTO_COLS) {
             const u = ord.links[col.key];
-            if (u && imageCache.has(u) && imageCache.get(u).ok && imageCache.get(u).exifGps) {
-              foundCoord = imageCache.get(u).exifGps;
-              coordSource = `EXIF GPS Foto ${col.label}`;
+            if (u && featureCache.has(u) && featureCache.get(u).exifGps) {
+              foundCoord = featureCache.get(u).exifGps;
+              coordSource = `EXIF GPS ${col.label}`;
               coordPhotoCol = col.key;
               break;
             }
@@ -2249,242 +2130,226 @@
         ord.coord = foundCoord;
         ord.coordSource = coordSource;
         ord.coordPhotoCol = coordPhotoCol;
-      }
+      });
 
-      if (ocrWorker) {
-        await ocrWorker.terminate();
-      }
-
-      updateProgress("Menghitung matriks jarak KM/Meter & kemiripan tekstur (syarat <= 50m)...", 93);
+      // 3. Grouping Per Kode Cabang (Hanya membandingkan order dalam cabang yang sama)
+      updateProgress("Membandingkan jarak Geotagging & kemiripan foto per Kode Cabang...", 88);
       anomalyPairs = [];
-
       const orderComparisons = rawOrders.map(() => ({
         nearestKm: null,
         nearestOrderInfo: "",
         closeGeoList: [],
         closeGeoThumbs: [],
-        simMatches: { PENDUKUNG_1: [], PENDUKUNG_2: [], PENDUKUNG_3: [] },
-        simThumbs: { PENDUKUNG_1: [], PENDUKUNG_2: [], PENDUKUNG_3: [] }
+        simMatches: { CA_UNIT: [], CA_MF: [], PENDUKUNG_1: [], PENDUKUNG_2: [], PENDUKUNG_3: [] },
+        simThumbs: { CA_UNIT: [], CA_MF: [], PENDUKUNG_1: [], PENDUKUNG_2: [], PENDUKUNG_3: [] }
       }));
 
-      for (let i = 0; i < rawOrders.length; i++) {
-        const ordA = rawOrders[i];
-        for (let j = i + 1; j < rawOrders.length; j++) {
-          const ordB = rawOrders[j];
+      const branchGroups = new Map();
+      rawOrders.forEach((ord, globalIdx) => {
+        const branchKey = normalizeKey(ord.kodeCabang);
+        if (!branchGroups.has(branchKey)) branchGroups.set(branchKey, []);
+        branchGroups.get(branchKey).push(globalIdx);
+      });
 
-          let pairDistM = null;
-          let pairDistKm = null;
+      const activeSimCols = SIMILARITY_PHOTO_COLS.filter(col =>
+        rawOrders.some(o => Boolean(o.links[col.key]))
+      );
 
-          if (ordA.coord && ordB.coord) {
-            pairDistM = haversineMeters(ordA.coord.lat, ordA.coord.lon, ordB.coord.lat, ordB.coord.lon);
-            pairDistKm = pairDistM / 1000;
+      branchGroups.forEach((indices) => {
+        for (let a = 0; a < indices.length; a++) {
+          const i = indices[a];
+          const ordA = rawOrders[i];
+          for (let b = a + 1; b < indices.length; b++) {
+            const j = indices[b];
+            const ordB = rawOrders[j];
 
-            if (orderComparisons[i].nearestKm === null || pairDistKm < orderComparisons[i].nearestKm) {
-              orderComparisons[i].nearestKm = pairDistKm;
-              orderComparisons[i].nearestOrderInfo = `${ordB.noOrder} (${ordB.nama})`;
-            }
-            if (orderComparisons[j].nearestKm === null || pairDistKm < orderComparisons[j].nearestKm) {
-              orderComparisons[j].nearestKm = pairDistKm;
-              orderComparisons[j].nearestOrderInfo = `${ordA.noOrder} (${ordA.nama})`;
-            }
+            let pairDistM = null;
+            let pairDistKm = null;
 
-            if (pairDistM <= distLimitMeters) {
-              const distMStr = pairDistM.toFixed(1);
-              const distKmStr = pairDistKm.toFixed(4);
+            if (ordA.coord && ordB.coord) {
+              pairDistM = haversineMeters(ordA.coord.lat, ordA.coord.lon, ordB.coord.lat, ordB.coord.lon);
+              pairDistKm = pairDistM / 1000;
 
-              const bestA = getBestDisplayPhotoForOrder(ordA, ordA.coordPhotoCol);
-              const bestB = getBestDisplayPhotoForOrder(ordB, ordB.coordPhotoCol);
-              const photoUrlA = bestA ? bestA.url : "";
-              const photoUrlB = bestB ? bestB.url : "";
+              if (orderComparisons[i].nearestKm === null || pairDistKm < orderComparisons[i].nearestKm) {
+                orderComparisons[i].nearestKm = pairDistKm;
+                orderComparisons[i].nearestOrderInfo = `${ordB.noOrder} (${ordB.nama})`;
+              }
+              if (orderComparisons[j].nearestKm === null || pairDistKm < orderComparisons[j].nearestKm) {
+                orderComparisons[j].nearestKm = pairDistKm;
+                orderComparisons[j].nearestOrderInfo = `${ordA.noOrder} (${ordA.nama})`;
+              }
 
-              orderComparisons[i].closeGeoList.push(
-                `${ordB.noOrder} - ${ordB.nama} (${distMStr} meter / ${distKmStr} KM)`
-              );
-              orderComparisons[j].closeGeoList.push(
-                `${ordA.noOrder} - ${ordA.nama} (${distMStr} meter / ${distKmStr} KM)`
-              );
+              if (pairDistM <= distLimitMeters) {
+                const distMStr = pairDistM.toFixed(1);
+                const distKmStr = pairDistKm.toFixed(4);
 
-              if (photoUrlB) orderComparisons[i].closeGeoThumbs.push({ url: photoUrlB, label: `${ordB.noOrder} (${distMStr}m)` });
-              if (photoUrlA) orderComparisons[j].closeGeoThumbs.push({ url: photoUrlA, label: `${ordA.noOrder} (${distMStr}m)` });
+                const bestA = getBestDisplayPhotoForOrder(ordA, ordA.coordPhotoCol);
+                const bestB = getBestDisplayPhotoForOrder(ordB, ordB.coordPhotoCol);
+                const photoUrlA = bestA ? bestA.url : "";
+                const photoUrlB = bestB ? bestB.url : "";
 
-              anomalyPairs.push({
-                id: anomalyPairs.length + 1,
-                typeCategory: "GEO",
-                jenis: `GEOTAGGING SANGAT DEKAT (<= ${distLimitMeters}m)`,
-                colLabel: `${bestA ? bestA.colLabel : "GEOTAGGING"} vs ${bestB ? bestB.colLabel : "GEOTAGGING"}`,
-                order1: ordA.noOrder,
-                nama1: ordA.nama,
-                tgl1: ordA.tglBooking,
-                coord1: `${ordA.coord.lat.toFixed(6)}, ${ordA.coord.lon.toFixed(6)}`,
-                mapLink1: isMapUrl(ordA.links.GEOTAGGING) ? ordA.links.GEOTAGGING : `https://www.google.com/maps?q=${ordA.coord.lat},${ordA.coord.lon}`,
-                url1: photoUrlA,
-                order2: ordB.noOrder,
-                nama2: ordB.nama,
-                tgl2: ordB.tglBooking,
-                coord2: `${ordB.coord.lat.toFixed(6)}, ${ordB.coord.lon.toFixed(6)}`,
-                mapLink2: isMapUrl(ordB.links.GEOTAGGING) ? ordB.links.GEOTAGGING : `https://www.google.com/maps?q=${ordB.coord.lat},${ordB.coord.lon}`,
-                url2: photoUrlB,
-                detail: `Jarak ${distMStr} meter (${distKmStr} KM)`
-              });
-            }
-          }
+                orderComparisons[i].closeGeoList.push(
+                  `${ordB.noOrder} - ${ordB.nama} (${distMStr} meter / ${distKmStr} KM)`
+                );
+                orderComparisons[j].closeGeoList.push(
+                  `${ordA.noOrder} - ${ordA.nama} (${distMStr} meter / ${distKmStr} KM)`
+                );
 
-          ["PENDUKUNG_1", "PENDUKUNG_2", "PENDUKUNG_3"].forEach((colKey) => {
-            const urlA = ordA.links[colKey];
-            const urlB = ordB.links[colKey];
-            if (!urlA || !urlB) return;
+                if (photoUrlB) orderComparisons[i].closeGeoThumbs.push({ url: photoUrlB, label: `${ordB.noOrder} (${distMStr}m)` });
+                if (photoUrlA) orderComparisons[j].closeGeoThumbs.push({ url: photoUrlA, label: `${ordA.noOrder} (${distMStr}m)` });
 
-            const cacheA = imageCache.get(urlA);
-            const cacheB = imageCache.get(urlB);
-
-            let effectiveDistM = pairDistM;
-            if (effectiveDistM === null && cacheA && cacheA.exifGps && cacheB && cacheB.exifGps) {
-              effectiveDistM = haversineMeters(
-                cacheA.exifGps.lat, cacheA.exifGps.lon,
-                cacheB.exifGps.lat, cacheB.exifGps.lon
-              );
-            }
-
-            if (effectiveDistM === null || effectiveDistM > distLimitMeters) {
-              return;
-            }
-
-            let matchReason = null;
-            const distInfoStr = `${effectiveDistM.toFixed(1)} m`;
-
-            if (urlA === urlB) {
-              matchReason = `URL Link Sama Persis (100%) | Jarak Geotagging ${distInfoStr}`;
-            } else if (cacheA && cacheA.ok && cacheB && cacheB.ok) {
-              const vis = compareVisualFeatures(cacheA.features, cacheB.features);
-              if (vis.scorePct >= simLimitPct) {
-                matchReason = `${vis.category} (Skor ${vis.scorePct}% | Tekstur ${vis.texturePct}% | Hash ${vis.hashPct}% | Jarak Geotagging ${distInfoStr})`;
+                anomalyPairs.push({
+                  id: anomalyPairs.length + 1,
+                  typeCategory: "GEO",
+                  wilayah: ordA.wilayah,
+                  kodeCabang: ordA.kodeCabang,
+                  namaCabang: ordA.namaCabang,
+                  jenis: `GEOTAGGING SANGAT DEKAT (<= ${distLimitMeters}m)`,
+                  colLabel: `${bestA ? bestA.colLabel : "GEOTAGGING"} vs ${bestB ? bestB.colLabel : "GEOTAGGING"}`,
+                  order1: ordA.noOrder,
+                  nama1: ordA.nama,
+                  tgl1: ordA.tglBooking,
+                  coord1: `${ordA.coord.lat.toFixed(6)}, ${ordA.coord.lon.toFixed(6)}`,
+                  mapLink1: isMapUrl(ordA.links.GEOTAGGING) ? ordA.links.GEOTAGGING : `https://www.google.com/maps?q=${ordA.coord.lat},${ordA.coord.lon}`,
+                  url1: photoUrlA,
+                  order2: ordB.noOrder,
+                  nama2: ordB.nama,
+                  tgl2: ordB.tglBooking,
+                  coord2: `${ordB.coord.lat.toFixed(6)}, ${ordB.coord.lon.toFixed(6)}`,
+                  mapLink2: isMapUrl(ordB.links.GEOTAGGING) ? ordB.links.GEOTAGGING : `https://www.google.com/maps?q=${ordB.coord.lat},${ordB.coord.lon}`,
+                  url2: photoUrlB,
+                  detail: `Jarak ${distMStr} meter (${distKmStr} KM) dalam Cabang ${ordA.kodeCabang} - ${ordA.namaCabang}`
+                });
               }
             }
 
-            if (matchReason) {
-              orderComparisons[i].simMatches[colKey].push(
-                `${ordB.noOrder} - ${ordB.nama} [${matchReason}]`
-              );
-              orderComparisons[j].simMatches[colKey].push(
-                `${ordA.noOrder} - ${ordA.nama} [${matchReason}]`
-              );
+            // Cek Kemiripan Foto (wajib jarak geotagging <= distLimitMeters)
+            activeSimCols.forEach((col) => {
+              const urlA = ordA.links[col.key];
+              const urlB = ordB.links[col.key];
+              if (!urlA || !urlB) return;
 
-              orderComparisons[i].simThumbs[colKey].push({ url: urlB, label: `${ordB.noOrder} - ${ordB.nama}` });
-              orderComparisons[j].simThumbs[colKey].push({ url: urlA, label: `${ordA.noOrder} - ${ordA.nama}` });
+              const featA = featureCache.get(urlA);
+              const featB = featureCache.get(urlB);
 
-              anomalyPairs.push({
-                id: anomalyPairs.length + 1,
-                typeCategory: "PHOTO",
-                jenis: `FOTO ${colKey.replace("_", " ")} SAMA / MIRIP (GEO <= ${distLimitMeters}m)`,
-                colLabel: colKey.replace("_", " "),
-                order1: ordA.noOrder,
-                nama1: ordA.nama,
-                tgl1: ordA.tglBooking,
-                coord1: ordA.coord ? `${ordA.coord.lat.toFixed(6)}, ${ordA.coord.lon.toFixed(6)}` : "-",
-                mapLink1: ordA.coord ? `https://www.google.com/maps?q=${ordA.coord.lat},${ordA.coord.lon}` : "",
-                url1: urlA,
-                order2: ordB.noOrder,
-                nama2: ordB.nama,
-                tgl2: ordB.tglBooking,
-                coord2: ordB.coord ? `${ordB.coord.lat.toFixed(6)}, ${ordB.coord.lon.toFixed(6)}` : "-",
-                mapLink2: ordB.coord ? `https://www.google.com/maps?q=${ordB.coord.lat},${ordB.coord.lon}` : "",
-                url2: urlB,
-                detail: matchReason
-              });
-            }
-          });
+              let effectiveDistM = pairDistM;
+              if (effectiveDistM === null && featA && featA.exifGps && featB && featB.exifGps) {
+                effectiveDistM = haversineMeters(
+                  featA.exifGps.lat, featA.exifGps.lon,
+                  featB.exifGps.lat, featB.exifGps.lon
+                );
+              }
+
+              if (effectiveDistM === null || effectiveDistM > distLimitMeters) {
+                return;
+              }
+
+              let matchReason = null;
+              const distInfoStr = `${effectiveDistM.toFixed(1)} m`;
+
+              if (urlA === urlB) {
+                matchReason = `URL Link Sama Persis (100%) | Jarak Geotagging ${distInfoStr}`;
+              } else if (featA && featA.ok && featB && featB.ok) {
+                const vis = compareVisualFeatures(featA.features, featB.features);
+                if (vis.scorePct >= simLimitPct) {
+                  matchReason = `${vis.category} (Skor ${vis.scorePct}% | Tekstur ${vis.texturePct}% | Hash ${vis.hashPct}% | Jarak Geotagging ${distInfoStr})`;
+                }
+              }
+
+              if (matchReason) {
+                orderComparisons[i].simMatches[col.key].push(
+                  `${ordB.noOrder} - ${ordB.nama} [${matchReason}]`
+                );
+                orderComparisons[j].simMatches[col.key].push(
+                  `${ordA.noOrder} - ${ordA.nama} [${matchReason}]`
+                );
+
+                orderComparisons[i].simThumbs[col.key].push({ url: urlB, label: `${ordB.noOrder} - ${ordB.nama}` });
+                orderComparisons[j].simThumbs[col.key].push({ url: urlA, label: `${ordA.noOrder} - ${ordA.nama}` });
+
+                anomalyPairs.push({
+                  id: anomalyPairs.length + 1,
+                  typeCategory: "PHOTO",
+                  wilayah: ordA.wilayah,
+                  kodeCabang: ordA.kodeCabang,
+                  namaCabang: ordA.namaCabang,
+                  jenis: `${col.label} SAMA / MIRIP (GEO <= ${distLimitMeters}m)`,
+                  colLabel: col.label,
+                  order1: ordA.noOrder,
+                  nama1: ordA.nama,
+                  tgl1: ordA.tglBooking,
+                  coord1: ordA.coord ? `${ordA.coord.lat.toFixed(6)}, ${ordA.coord.lon.toFixed(6)}` : "-",
+                  mapLink1: ordA.coord ? `https://www.google.com/maps?q=${ordA.coord.lat},${ordA.coord.lon}` : "",
+                  url1: urlA,
+                  order2: ordB.noOrder,
+                  nama2: ordB.nama,
+                  tgl2: ordB.tglBooking,
+                  coord2: ordB.coord ? `${ordB.coord.lat.toFixed(6)}, ${ordB.coord.lon.toFixed(6)}` : "-",
+                  mapLink2: ordB.coord ? `https://www.google.com/maps?q=${ordB.coord.lat},${ordB.coord.lon}` : "",
+                  url2: urlB,
+                  detail: matchReason
+                });
+              }
+            });
+          }
         }
-      }
+      });
 
-      let totalLinksValid = 0;
-      let totalHorizontal = 0;
-      let totalVertikal = 0;
+      // 4. Tarik Foto Asli KHUSUS untuk Pasangan yang Terdeteksi Anomali
+      const neededVisualUrls = new Set();
+      anomalyPairs.forEach(p => {
+        if (p.url1) neededVisualUrls.add(p.url1);
+        if (p.url2) neededVisualUrls.add(p.url2);
+      });
+      await fetchVisualBlobsForAnomalies(gasUrl, neededVisualUrls);
 
+      // 5. Susun Hasil Per Order & Rekap Per Wilayah
       auditedResults = rawOrders.map((ord, idx) => {
         const comp = orderComparisons[idx];
         const linkIssues = [];
         const orientDetails = [];
-        const orientPerCol = {};
-        let hCount = 0;
-        let vCount = 0;
-        let sqCount = 0;
-        const verticalCols = [];
-        const horizontalCols = [];
 
-        PHOTO_COLS.forEach((col) => {
-          const url = ord.links[col.key];
-          if (!url) {
-            linkIssues.push(`${col.label}: Kosong`);
-            orientPerCol[col.key] = "Kosong";
-            orientDetails.push(`${col.label}: Kosong`);
+        ALL_PHOTO_COLS.forEach(col => {
+          const u = ord.links[col.key];
+          if (!u) return;
+          if (isMapUrl(u) || extractCoordinatesFromText(u)) {
+            orientDetails.push(`${col.label}: Koordinat/Maps`);
             return;
           }
-          if (isMapUrl(url)) {
-            orientPerCol[col.key] = "Link Peta (Maps)";
-            orientDetails.push(`${col.label}: Link Peta`);
-            return;
-          }
-          const item = imageCache.get(url);
-          if (!item || !item.ok) {
-            linkIssues.push(`${col.label}: Error (${item ? item.error : "Tidak valid"})`);
-            orientPerCol[col.key] = "Error Link";
-            orientDetails.push(`${col.label}: Error`);
-            return;
-          }
-
-          totalLinksValid++;
-          const f = item.features;
-          const dimStr = `${f.orientation} (${f.width}x${f.height})`;
-          orientPerCol[col.key] = dimStr;
-          orientDetails.push(`${col.label}: ${dimStr}`);
-
-          if (f.orientation === "Horizontal") {
-            hCount++;
-            totalHorizontal++;
-            horizontalCols.push(col.label);
-          } else if (f.orientation === "Vertikal") {
-            vCount++;
-            totalVertikal++;
-            verticalCols.push(col.label);
+          const feat = featureCache.get(u);
+          if (!feat || !feat.ok) {
+            linkIssues.push(`${col.label}: ${feat ? feat.error : "Error"}`);
           } else {
-            sqCount++;
+            orientDetails.push(`${col.label}: ${feat.features.orientation} (${feat.features.width}x${feat.features.height})`);
           }
         });
-
-        let orientSummary = `Horizontal: ${hCount} | Vertikal: ${vCount}`;
-        if (sqCount > 0) orientSummary += ` | Persegi: ${sqCount}`;
-        if (verticalCols.length > 0) orientSummary += ` [Vertikal: ${verticalCols.join(", ")}]`;
-
-        let orientFlag = "NORMAL";
-        if (orientRule === "PREFER_HORIZONTAL" && vCount > 0) {
-          orientFlag = `PERINGATAN: Ada ${vCount} Foto Vertikal (${verticalCols.join(", ")})`;
-        } else if (orientRule === "PREFER_VERTICAL" && hCount > 0) {
-          orientFlag = `PERINGATAN: Ada ${hCount} Foto Horizontal (${horizontalCols.join(", ")})`;
-        }
 
         const geoStatus = comp.closeGeoList.length > 0
           ? `LOKASI SANGAT DEKAT (<= ${distLimitMeters}m) dengan: ${comp.closeGeoList.join(" ; ")}`
           : ord.coord
-            ? `Aman (> ${distLimitMeters}m dari order lain)`
+            ? `Aman (> ${distLimitMeters}m dalam cabang)`
             : "Koordinat tidak terbaca";
 
-        const p1Status = comp.simMatches.PENDUKUNG_1.length > 0
-          ? `TERINDIKASI SAMA / MIRIP dengan: ${comp.simMatches.PENDUKUNG_1.join(" ; ")}`
+        const unitStatus = comp.simMatches.CA_UNIT.length > 0
+          ? `TERINDIKASI SAMA / MIRIP dengan: ${comp.simMatches.CA_UNIT.join(" ; ")}`
           : "Aman / Tidak Mirip";
 
-        const p2Status = comp.simMatches.PENDUKUNG_2.length > 0
-          ? `TERINDIKASI SAMA / MIRIP dengan: ${comp.simMatches.PENDUKUNG_2.join(" ; ")}`
+        const mfStatus = comp.simMatches.CA_MF.length > 0
+          ? `TERINDIKASI SAMA / MIRIP dengan: ${comp.simMatches.CA_MF.join(" ; ")}`
           : "Aman / Tidak Mirip";
 
-        const p3Status = comp.simMatches.PENDUKUNG_3.length > 0
-          ? `TERINDIKASI SAMA / MIRIP dengan: ${comp.simMatches.PENDUKUNG_3.join(" ; ")}`
-          : "Aman / Tidak Mirip";
+        const extraSim = [];
+        ["PENDUKUNG_1", "PENDUKUNG_2", "PENDUKUNG_3"].forEach(pk => {
+          if (comp.simMatches[pk] && comp.simMatches[pk].length > 0) {
+            extraSim.push(`${pk}: TERINDIKASI SAMA dengan ${comp.simMatches[pk].join(" ; ")}`);
+          }
+        });
 
         const hasGeoAnomaly = comp.closeGeoList.length > 0;
         const hasPhotoAnomaly =
-          comp.simMatches.PENDUKUNG_1.length > 0 ||
-          comp.simMatches.PENDUKUNG_2.length > 0 ||
-          comp.simMatches.PENDUKUNG_3.length > 0;
+          comp.simMatches.CA_UNIT.length > 0 ||
+          comp.simMatches.CA_MF.length > 0 ||
+          extraSim.length > 0;
 
         return {
           ...ord,
@@ -2495,392 +2360,130 @@
             : "-",
           geoStatus,
           closeGeoThumbs: comp.closeGeoThumbs,
-          p1Status,
-          p2Status,
-          p3Status,
+          unitStatus,
+          mfStatus,
+          extraSimText: extraSim.join(" | "),
           simThumbs: comp.simThumbs,
-          orientSummary,
-          orientFlag,
           orientDetailsText: orientDetails.join(" | "),
-          orientPerCol,
-          hCount,
-          vCount,
-          linkStatus: linkIssues.length === 0 ? "Semua Link Valid" : linkIssues.join(" | "),
+          linkStatus: linkIssues.length === 0 ? "Valid" : linkIssues.join(" | "),
           hasGeoAnomaly,
           hasPhotoAnomaly
         };
       });
 
+      buildWilayahSummary();
+
+      const totalTemuanOrders = auditedResults.filter(r => r.hasGeoAnomaly || r.hasPhotoAnomaly);
+      const wilayahWithTemuan = wilayahSummaryList.filter(w => w.temuanOrders.length > 0);
       const identicalOnly = anomalyPairs.filter(p => p.typeCategory === "PHOTO");
 
       updateProgress("Audit selesai!", 100);
       document.getElementById("kpiSection").style.display = "grid";
       document.getElementById("resultCard").style.display = "block";
 
-      document.getElementById("kpiTotalOrder").textContent = auditedResults.length;
-      document.getElementById("kpiTotalLinks").textContent = `${totalLinksValid} foto berhasil dianalisis`;
+      document.getElementById("kpiTotalOrder").textContent = auditedResults.length.toLocaleString("id-ID");
+      document.getElementById("kpiTotalLinks").textContent = `${branchGroups.size} cabang • ${uniqueUrls.length.toLocaleString("id-ID")} link foto`;
+      document.getElementById("kpiTotalTemuan").textContent = totalTemuanOrders.length.toLocaleString("id-ID");
+      document.getElementById("kpiWilayahTemuan").textContent = `${wilayahWithTemuan.length} dari ${wilayahSummaryList.length} wilayah ada temuan`;
       document.getElementById("kpiDistLabel").textContent = distLimitMeters;
-      document.getElementById("kpiCloseGeo").textContent = auditedResults.filter(r => r.hasGeoAnomaly).length;
-      document.getElementById("kpiGeoDetected").textContent = `${auditedResults.filter(r => r.coord !== null).length}/${auditedResults.length} koordinat terbaca`;
-      document.getElementById("kpiSimilarPhoto").textContent = auditedResults.filter(r => r.hasPhotoAnomaly).length;
-      document.getElementById("kpiOrientation").textContent = `${totalHorizontal} H / ${totalVertikal} V`;
+      document.getElementById("kpiCloseGeo").textContent = auditedResults.filter(r => r.hasGeoAnomaly).length.toLocaleString("id-ID");
+      document.getElementById("kpiGeoDetected").textContent = `${auditedResults.filter(r => r.coord !== null).length.toLocaleString("id-ID")} koordinat terbaca`;
+      document.getElementById("kpiSimilarPhoto").textContent = auditedResults.filter(r => r.hasPhotoAnomaly).length.toLocaleString("id-ID");
 
+      document.getElementById("wilayahCountBadge").textContent = wilayahSummaryList.length;
       document.getElementById("identicalCountBadge").textContent = identicalOnly.length;
       document.getElementById("galleryCountBadge").textContent = anomalyPairs.length;
 
+      populateWilayahFilterDropdown();
+      renderWilayahTable();
       renderIdenticalTab();
       renderVisualGallery();
       renderPreviewTable();
 
-      if (identicalOnly.length > 0) {
-        switchReportTab("IDENTICAL");
-      } else if (anomalyPairs.length > 0) {
-        switchReportTab("GALLERY");
-      } else {
-        switchReportTab("TABLE");
-      }
-
+      switchReportTab("WILAYAH");
+      btnDownloadZipWilayah.disabled = wilayahWithTemuan.length === 0;
+      btnSendAllWilayahEmails.disabled = wilayahWithTemuan.length === 0;
       btnSaveCloud.disabled = false;
-      btnDownloadExcel.disabled = false;
-      statusText.textContent = `Selesai! ${identicalOnly.length} pasang foto identik & ${anomalyPairs.length} total anomali.`;
+      statusText.textContent = `Selesai! Ditemukan ${totalTemuanOrders.length} order temuan di ${wilayahWithTemuan.length} wilayah.`;
     } catch (err) {
       console.error(err);
-      alert("Terjadi kesalahan saat proses audit: " + err.message);
-      statusText.textContent = "Proses terhenti karena error.";
+      if (!abortAuditFlag) {
+        alert("Terjadi kesalahan saat proses audit: " + err.message);
+      }
+      statusText.textContent = abortAuditFlag ? "Proses dihentikan." : "Proses terhenti karena error.";
     } finally {
       btnStartAudit.disabled = false;
+      btnStopAudit.style.display = "none";
     }
   });
 
   // =========================================================================
-  // RENDER TAB 1: KHUSUS LAPORAN FOTO IDENTIK & MIRIP
+  // PENGELOMPOKAN PER WILAYAH & PEMBUATAN WORKBOOK EXCEL (2 SHEET)
   // =========================================================================
-  document.getElementById("identicalSearchBox").addEventListener("input", renderIdenticalTab);
-
-  function renderIdenticalTab() {
-    const keyword = document.getElementById("identicalSearchBox").value.trim().toLowerCase();
-    const container = document.getElementById("identicalContainer");
-    container.innerHTML = "";
-
-    const identicalPairs = anomalyPairs.filter(p => {
-      if (p.typeCategory !== "PHOTO") return false;
-      if (keyword) {
-        const hay = `${p.order1} ${p.nama1} ${p.order2} ${p.nama2} ${p.colLabel} ${p.detail}`.toLowerCase();
-        if (!hay.includes(keyword)) return false;
+  function buildWilayahSummary() {
+    const mapW = new Map();
+    auditedResults.forEach(r => {
+      const wKey = r.wilayah || "TANPA_WILAYAH";
+      if (!mapW.has(wKey)) {
+        mapW.set(wKey, {
+          wilayah: wKey,
+          allOrders: [],
+          temuanOrders: [],
+          pairs: [],
+          emailStatus: "Belum Dikirim"
+        });
       }
-      return true;
-    });
-
-    if (identicalPairs.length === 0) {
-      container.innerHTML = `<div style="padding:32px; text-align:center; color:var(--text-muted); background:#F8FAFC; border-radius:10px; border:1px dashed var(--border-soft);">
-        Tidak ditemukan pasangan foto identik / tekstur mirip pada radius Geotagging &lt;= batas meter.
-      </div>`;
-      return;
-    }
-
-    identicalPairs.forEach((p, idx) => {
-      const cache1 = globalImageCache.get(p.url1);
-      const cache2 = globalImageCache.get(p.url2);
-
-      const img1Html = renderPhotoFrameHtml(p.url1, cache1, p.order1, p.nama1, p.detail, p.mapLink1);
-      const img2Html = renderPhotoFrameHtml(p.url2, cache2, p.order2, p.nama2, p.detail, p.mapLink2);
-
-      const dim1 = (cache1 && cache1.ok && cache1.features)
-        ? `${cache1.features.orientation} (${cache1.features.width}x${cache1.features.height})`
-        : "-";
-      const dim2 = (cache2 && cache2.ok && cache2.features)
-        ? `${cache2.features.orientation} (${cache2.features.width}x${cache2.features.height})`
-        : "-";
-
-      const mapBtn1 = p.mapLink1 ? ` &bull; <a class="link-ext" href="${escapeHtml(p.mapLink1)}" target="_blank" rel="noopener noreferrer">Buka Maps</a>` : "";
-      const mapBtn2 = p.mapLink2 ? ` &bull; <a class="link-ext" href="${escapeHtml(p.mapLink2)}" target="_blank" rel="noopener noreferrer">Buka Maps</a>` : "";
-
-      const card = document.createElement("div");
-      card.className = "pair-card";
-      card.innerHTML = `
-        <div class="pair-card-header photo">
-          <div class="pair-title">#${idx + 1} &bull; ${escapeHtml(p.jenis)}</div>
-          <div class="pair-detail-pill">${escapeHtml(p.detail)}</div>
-        </div>
-        <div class="pair-body">
-          <div class="photo-box">
-            <div class="photo-box-meta">
-              <strong>Order 1: ${escapeHtml(p.order1)} &mdash; ${escapeHtml(p.nama1)}</strong><br/>
-              Kolom: <strong>${escapeHtml(p.colLabel)}</strong> &bull; Tgl Booking: ${escapeHtml(p.tgl1)}<br/>
-              Koordinat: ${escapeHtml(p.coord1)}${mapBtn1}
-            </div>
-            <div class="photo-frame">${img1Html}</div>
-            <div class="photo-caption-bar">
-              <span>Orientasi: <strong>${escapeHtml(dim1)}</strong></span>
-              <span>Klik foto untuk zoom</span>
-            </div>
-          </div>
-
-          <div class="photo-box">
-            <div class="photo-box-meta">
-              <strong>Order 2: ${escapeHtml(p.order2)} &mdash; ${escapeHtml(p.nama2)}</strong><br/>
-              Kolom: <strong>${escapeHtml(p.colLabel)}</strong> &bull; Tgl Booking: ${escapeHtml(p.tgl2)}<br/>
-              Koordinat: ${escapeHtml(p.coord2)}${mapBtn2}
-            </div>
-            <div class="photo-frame">${img2Html}</div>
-            <div class="photo-caption-bar">
-              <span>Orientasi: <strong>${escapeHtml(dim2)}</strong></span>
-              <span>Klik foto untuk zoom</span>
-            </div>
-          </div>
-        </div>
-      `;
-      container.appendChild(card);
-    });
-  }
-
-  // =========================================================================
-  // RENDER TAB 2: GALERI SEMUA BUKTI ANOMALI (SIDE-BY-SIDE)
-  // =========================================================================
-  document.getElementById("galleryFilterType").addEventListener("change", renderVisualGallery);
-  document.getElementById("gallerySearchBox").addEventListener("input", renderVisualGallery);
-
-  function renderPhotoFrameHtml(url, cached, orderNo, nama, detail, mapLink) {
-    if (cached && cached.ok && cached.objectUrl) {
-      return `<img src="${cached.objectUrl}" alt="Foto ${escapeHtml(orderNo)}" onclick="openLightbox('${escapeAttrJs(cached.objectUrl)}', 'Order ${escapeAttrJs(orderNo)} - ${escapeAttrJs(nama)} | ${escapeAttrJs(detail)}')" />`;
-    }
-    const reason = cached && cached.error ? cached.error : "URL foto kosong / gagal dimuat";
-    const directLinkHtml = url && url.startsWith("http")
-      ? `<br/><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Buka Link Foto Asli di Tab Baru</a>`
-      : mapLink
-        ? `<br/><a href="${escapeHtml(mapLink)}" target="_blank" rel="noopener noreferrer">Buka Lokasi di Google Maps</a>`
-        : "";
-    return `<div class="photo-missing">Foto gagal dimuat (${escapeHtml(reason)})${directLinkHtml}</div>`;
-  }
-
-  function renderVisualGallery() {
-    const typeFilter = document.getElementById("galleryFilterType").value;
-    const keyword = document.getElementById("gallerySearchBox").value.trim().toLowerCase();
-    const container = document.getElementById("galleryContainer");
-    container.innerHTML = "";
-
-    const filteredPairs = anomalyPairs.filter(p => {
-      if (typeFilter !== "ALL" && p.typeCategory !== typeFilter) return false;
-      if (keyword) {
-        const hay = `${p.order1} ${p.nama1} ${p.order2} ${p.nama2} ${p.jenis} ${p.detail}`.toLowerCase();
-        if (!hay.includes(keyword)) return false;
-      }
-      return true;
-    });
-
-    if (filteredPairs.length === 0) {
-      container.innerHTML = `<div style="padding:28px; text-align:center; color:var(--text-muted); background:#F8FAFC; border-radius:10px; border:1px dashed var(--border-soft);">
-        Tidak ada pasangan foto anomali yang cocok dengan filter saat ini.
-      </div>`;
-      return;
-    }
-
-    filteredPairs.forEach((p, idx) => {
-      const cache1 = globalImageCache.get(p.url1);
-      const cache2 = globalImageCache.get(p.url2);
-
-      const img1Html = renderPhotoFrameHtml(p.url1, cache1, p.order1, p.nama1, p.detail, p.mapLink1);
-      const img2Html = renderPhotoFrameHtml(p.url2, cache2, p.order2, p.nama2, p.detail, p.mapLink2);
-
-      const dim1 = (cache1 && cache1.ok && cache1.features)
-        ? `${cache1.features.orientation} (${cache1.features.width}x${cache1.features.height})`
-        : "-";
-      const dim2 = (cache2 && cache2.ok && cache2.features)
-        ? `${cache2.features.orientation} (${cache2.features.width}x${cache2.features.height})`
-        : "-";
-
-      const mapBtn1 = p.mapLink1 ? ` &bull; <a class="link-ext" href="${escapeHtml(p.mapLink1)}" target="_blank" rel="noopener noreferrer">Buka Maps</a>` : "";
-      const mapBtn2 = p.mapLink2 ? ` &bull; <a class="link-ext" href="${escapeHtml(p.mapLink2)}" target="_blank" rel="noopener noreferrer">Buka Maps</a>` : "";
-
-      const headerClass = p.typeCategory === "GEO" ? "geo" : "photo";
-
-      const card = document.createElement("div");
-      card.className = "pair-card";
-      card.innerHTML = `
-        <div class="pair-card-header ${headerClass}">
-          <div class="pair-title">#${idx + 1} &bull; ${escapeHtml(p.jenis)} (${escapeHtml(p.colLabel)})</div>
-          <div class="pair-detail-pill">${escapeHtml(p.detail)}</div>
-        </div>
-        <div class="pair-body">
-          <div class="photo-box">
-            <div class="photo-box-meta">
-              <strong>Order 1: ${escapeHtml(p.order1)} &mdash; ${escapeHtml(p.nama1)}</strong><br/>
-              Tgl Booking: ${escapeHtml(p.tgl1)} &bull; Koordinat: ${escapeHtml(p.coord1)}${mapBtn1}
-            </div>
-            <div class="photo-frame">${img1Html}</div>
-            <div class="photo-caption-bar">
-              <span>Orientasi: <strong>${escapeHtml(dim1)}</strong></span>
-              <span>Klik foto untuk zoom</span>
-            </div>
-          </div>
-
-          <div class="photo-box">
-            <div class="photo-box-meta">
-              <strong>Order 2: ${escapeHtml(p.order2)} &mdash; ${escapeHtml(p.nama2)}</strong><br/>
-              Tgl Booking: ${escapeHtml(p.tgl2)} &bull; Koordinat: ${escapeHtml(p.coord2)}${mapBtn2}
-            </div>
-            <div class="photo-frame">${img2Html}</div>
-            <div class="photo-caption-bar">
-              <span>Orientasi: <strong>${escapeHtml(dim2)}</strong></span>
-              <span>Klik foto untuk zoom</span>
-            </div>
-          </div>
-        </div>
-      `;
-      container.appendChild(card);
-    });
-  }
-
-  // =========================================================================
-  // RENDER TAB 3: TABEL RINGKASAN + MINI THUMBNAIL
-  // =========================================================================
-  document.getElementById("filterView").addEventListener("change", renderPreviewTable);
-  document.getElementById("searchBox").addEventListener("input", renderPreviewTable);
-
-  function buildMiniThumbsHtml(ownUrl, ownLabel, peerThumbs, noOrder, preferIdentical) {
-    let html = `<div class="mini-thumb-row">`;
-    const ownCached = globalImageCache.get(ownUrl);
-    if (ownCached && ownCached.ok && ownCached.objectUrl) {
-      html += `<img src="${ownCached.objectUrl}" class="mini-thumb" title="Foto ${escapeHtml(ownLabel)}" onclick="openLightbox('${escapeAttrJs(ownCached.objectUrl)}', 'Foto ${escapeAttrJs(ownLabel)}')" />`;
-    }
-    const seen = new Set([ownUrl]);
-    (peerThumbs || []).forEach(p => {
-      if (seen.has(p.url)) return;
-      seen.add(p.url);
-      const c = globalImageCache.get(p.url);
-      if (c && c.ok && c.objectUrl) {
-        html += `<img src="${c.objectUrl}" class="mini-thumb" title="Pembanding: ${escapeHtml(p.label)}" onclick="openLightbox('${escapeAttrJs(c.objectUrl)}', 'Pembanding: ${escapeAttrJs(p.label)}')" />`;
+      const entry = mapW.get(wKey);
+      entry.allOrders.push(r);
+      if (r.hasGeoAnomaly || r.hasPhotoAnomaly) {
+        entry.temuanOrders.push(r);
       }
     });
-    html += `</div>`;
-    html += `<button type="button" class="btn-xs" onclick="jumpToGalleryOrder('${escapeAttrJs(noOrder)}', ${preferIdentical ? "true" : "false"})">Bandingkan Side-by-Side</button>`;
-    return html;
-  }
 
-  function renderPreviewTable() {
-    const filter = document.getElementById("filterView").value;
-    const keyword = document.getElementById("searchBox").value.trim().toLowerCase();
-    const tbody = document.getElementById("resultTbody");
-    tbody.innerHTML = "";
-
-    const filtered = auditedResults.filter(r => {
-      if (filter === "ANOMALY" && !r.hasGeoAnomaly && !r.hasPhotoAnomaly) return false;
-      if (filter === "GEO_CLOSE" && !r.hasGeoAnomaly) return false;
-      if (filter === "PHOTO_SIM" && !r.hasPhotoAnomaly) return false;
-      if (filter === "HAS_VERTICAL" && r.vCount === 0) return false;
-      if (filter === "HAS_HORIZONTAL" && r.hCount === 0) return false;
-
-      if (keyword) {
-        const hay = `${r.noOrder} ${r.nama} ${r.geoStatus} ${r.p1Status} ${r.p2Status} ${r.p3Status}`.toLowerCase();
-        if (!hay.includes(keyword)) return false;
+    anomalyPairs.forEach(p => {
+      const wKey = p.wilayah || "TANPA_WILAYAH";
+      if (mapW.has(wKey)) {
+        mapW.get(wKey).pairs.push(p);
       }
-      return true;
     });
 
-    filtered.forEach((r) => {
-      const tr = document.createElement("tr");
-
-      let geoCellHtml = "";
-      if (r.hasGeoAnomaly) {
-        const bestOwn = getBestDisplayPhotoForOrder(r, r.coordPhotoCol);
-        const ownGeoUrl = bestOwn ? bestOwn.url : "";
-        geoCellHtml = `<span class="badge badge-danger">${escapeHtml(r.geoStatus)}</span>` +
-          buildMiniThumbsHtml(ownGeoUrl, `${r.noOrder} - ${r.nama}`, r.closeGeoThumbs, r.noOrder, false);
-      } else if (r.coord) {
-        geoCellHtml = `<span class="badge badge-ok">${escapeHtml(r.geoStatus)}</span>`;
-      } else {
-        geoCellHtml = `<span class="badge badge-warn">${escapeHtml(r.geoStatus)}</span>`;
-      }
-
-      const p1CellHtml = r.p1Status.startsWith("TERINDIKASI")
-        ? `<span class="badge badge-danger">${escapeHtml(r.p1Status)}</span>` +
-          buildMiniThumbsHtml(r.links.PENDUKUNG_1, `${r.noOrder} (Pendukung 1)`, r.simThumbs.PENDUKUNG_1, r.noOrder, true)
-        : `<span class="badge badge-ok">${escapeHtml(r.p1Status)}</span>`;
-
-      const p2CellHtml = r.p2Status.startsWith("TERINDIKASI")
-        ? `<span class="badge badge-danger">${escapeHtml(r.p2Status)}</span>` +
-          buildMiniThumbsHtml(r.links.PENDUKUNG_2, `${r.noOrder} (Pendukung 2)`, r.simThumbs.PENDUKUNG_2, r.noOrder, true)
-        : `<span class="badge badge-ok">${escapeHtml(r.p2Status)}</span>`;
-
-      const p3CellHtml = r.p3Status.startsWith("TERINDIKASI")
-        ? `<span class="badge badge-danger">${escapeHtml(r.p3Status)}</span>` +
-          buildMiniThumbsHtml(r.links.PENDUKUNG_3, `${r.noOrder} (Pendukung 3)`, r.simThumbs.PENDUKUNG_3, r.noOrder, true)
-        : `<span class="badge badge-ok">${escapeHtml(r.p3Status)}</span>`;
-
-      const orientBadge = r.orientFlag.startsWith("PERINGATAN")
-        ? `<span class="badge badge-warn">${escapeHtml(r.orientSummary)}</span><div style="font-size:0.72rem;color:#475569;margin-top:4px;">${escapeHtml(r.orientDetailsText)}</div>`
-        : `<span class="badge badge-info">${escapeHtml(r.orientSummary)}</span><div style="font-size:0.72rem;color:#475569;margin-top:4px;">${escapeHtml(r.orientDetailsText)}</div>`;
-
-      tr.innerHTML = `
-        <td>${r.rowIndex}</td>
-        <td><strong>${escapeHtml(r.noOrder)}</strong></td>
-        <td>${escapeHtml(r.nama)}</td>
-        <td>${escapeHtml(r.tglBooking)}</td>
-        <td>${escapeHtml(r.coordText)}<br><small style="color:#64748B;">${escapeHtml(r.coordSource)}</small></td>
-        <td>${escapeHtml(r.nearestKmText)}</td>
-        <td>${geoCellHtml}</td>
-        <td>${p1CellHtml}</td>
-        <td>${p2CellHtml}</td>
-        <td>${p3CellHtml}</td>
-        <td>${orientBadge}</td>
-        <td>${escapeHtml(r.linkStatus)}</td>
-      `;
-      tbody.appendChild(tr);
-    });
+    wilayahSummaryList = Array.from(mapW.values()).sort((a, b) => b.temuanOrders.length - a.temuanOrders.length);
   }
 
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function escapeAttrJs(str) {
-    return String(str || "")
-      .replace(/\\/g, "\\\\")
-      .replace(/'/g, "\\'")
-      .replace(/"/g, "&quot;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/\r?\n/g, " ");
-  }
-
-  // =========================================================================
-  // EKSPOR HASIL EXCEL LENGKAP (3 SHEET + STYLING WARNA ANOMALI)
-  // =========================================================================
-  btnDownloadExcel.addEventListener("click", () => {
-    if (!auditedResults.length) return;
-
+  function createWorkbookForWilayah(wObj) {
     const wb = XLSX.utils.book_new();
 
-    const sheet1Data = auditedResults.map((r) => ({
-      "No_order": r.noOrder,
-      "Nama_anggota": r.nama,
-      "TANGGAL_BOOKING": r.tglBooking,
-      "LINK FOTO PENDUKUNG 1": r.links.PENDUKUNG_1,
-      "LINK FOTO PENDUKUNG 2": r.links.PENDUKUNG_2,
-      "LINK FOTO PENDUKUNG 3": r.links.PENDUKUNG_3,
-      "GEOTAGGING": r.links.GEOTAGGING,
-      "FOTO CA DENGAN UNIT": r.links.CA_UNIT,
-      "FOTO CA DENGAN MF": r.links.CA_MF,
-      "KOORDINAT_GEOTAGGING": r.coordText,
-      "SUMBER_KOORDINAT": r.coordSource,
-      "JARAK_TERDEKAT_KM": r.nearestKmNum !== null ? r.nearestKmNum : "",
-      "KETERANGAN_JARAK_TERDEKAT": r.nearestKmText,
-      "STATUS_GEOTAGGING_50M": r.geoStatus,
-      "HASIL_CEK_PENDUKUNG_1": r.p1Status,
-      "HASIL_CEK_PENDUKUNG_2": r.p2Status,
-      "HASIL_CEK_PENDUKUNG_3": r.p3Status,
-      "RINGKASAN_VERTIKAL_HORIZONTAL": r.orientSummary,
-      "STATUS_ATURAN_ORIENTASI": r.orientFlag,
-      "DETAIL_ORIENTASI_SEMUA_FOTO": r.orientDetailsText,
-      "STATUS_VALIDASI_LINK": r.linkStatus
-    }));
+    // SHEET 1: Hasil_Audit_Lengkap (Hanya berisi order bermasalah/temuan saja)
+    const sheet1Rows = wObj.temuanOrders.map(r => {
+      const rowObj = {
+        "Wilayah": r.wilayah,
+        "Kode cabang": r.kodeCabang,
+        "Nama cabang": r.namaCabang,
+        "No_order": r.noOrder,
+        "Nama_anggota": r.nama,
+        "TANGGAL_BOOKING": r.tglBooking,
+        "GEOTAGGING": r.links.GEOTAGGING,
+        "FOTO CA DENGAN UNIT": r.links.CA_UNIT,
+        "FOTO CA DENGAN MF": r.links.CA_MF,
+        "KOORDINAT_GEOTAGGING": r.coordText,
+        "JARAK_TERDEKAT_KM": r.nearestKmNum !== null ? r.nearestKmNum : "",
+        "KETERANGAN_JARAK_TERDEKAT": r.nearestKmText,
+        "STATUS_GEOTAGGING_50M": r.geoStatus,
+        "HASIL_CEK_FOTO_UNIT": r.unitStatus,
+        "HASIL_CEK_FOTO_MF": r.mfStatus
+      };
+      if (r.extraSimText) {
+        rowObj["HASIL_CEK_FOTO_PENDUKUNG"] = r.extraSimText;
+      }
+      return rowObj;
+    });
 
-    const ws1 = XLSX.utils.json_to_sheet(sheet1Data);
-    styleWorksheet(ws1, sheet1Data.length, Object.keys(sheet1Data[0]).length, (rowIdx, colIdx, val) => {
+    const dataS1 = sheet1Rows.length > 0
+      ? sheet1Rows
+      : [{ "Keterangan": `Tidak ada temuan anomali pada Wilayah ${wObj.wilayah}` }];
+
+    const ws1 = XLSX.utils.json_to_sheet(dataS1);
+    styleWorksheet(ws1, dataS1.length, Object.keys(dataS1[0]).length, (rIdx, cIdx, val) => {
       const text = String(val || "");
       if (text.includes("LOKASI SANGAT DEKAT") || text.startsWith("TERINDIKASI SAMA")) {
         return {
@@ -2889,87 +2492,58 @@
           alignment: { wrapText: true, vertical: "top" }
         };
       }
-      if (text.startsWith("PERINGATAN:")) {
-        return {
-          fill: { fgColor: { rgb: "FEF3C7" } },
-          font: { color: { rgb: "92400E" }, bold: true, sz: 10 },
-          alignment: { wrapText: true, vertical: "top" }
-        };
-      }
       return {
         font: { sz: 10 },
         alignment: { wrapText: true, vertical: "top" }
       };
     });
+
     ws1["!cols"] = [
-      { wch: 20 }, { wch: 24 }, { wch: 16 },
-      { wch: 28 }, { wch: 28 }, { wch: 28 }, { wch: 28 }, { wch: 28 }, { wch: 28 },
-      { wch: 22 }, { wch: 24 }, { wch: 18 }, { wch: 36 },
-      { wch: 48 }, { wch: 48 }, { wch: 48 }, { wch: 48 },
-      { wch: 36 }, { wch: 32 }, { wch: 52 }, { wch: 28 }
+      { wch: 18 }, { wch: 14 }, { wch: 22 }, { wch: 20 }, { wch: 24 }, { wch: 15 },
+      { wch: 26 }, { wch: 32 }, { wch: 32 }, { wch: 22 }, { wch: 18 }, { wch: 36 },
+      { wch: 48 }, { wch: 46 }, { wch: 46 }, { wch: 40 }
     ];
     XLSX.utils.book_append_sheet(wb, ws1, "Hasil_Audit_Lengkap");
 
-    const sheet2Data = anomalyPairs.length > 0
-      ? anomalyPairs.map((p, i) => ({
-          "No": i + 1,
-          "Jenis_Temuan": p.jenis,
-          "No_order_1": p.order1,
-          "Nama_anggota_1": p.nama1,
-          "No_order_2": p.order2,
-          "Nama_anggota_2": p.nama2,
-          "Detail_Jarak_&_Kemiripan": p.detail
-        }))
-      : [{ "Keterangan": "Tidak ditemukan pasangan anomali jarak <= 50m maupun foto identik/mirip." }];
+    // SHEET 2: PENJELASAN TERKAIT TEMUAN
+    const sheet2Rows = wObj.pairs.length > 0
+      ? wObj.pairs.map((p, idx) => {
+          const penjelasan = p.typeCategory === "GEO"
+            ? `Titik geotagging order ${p.order1} (${p.nama1}) dan ${p.order2} (${p.nama2}) di cabang ${p.namaCabang} berjarak sangat dekat (${p.detail}). Perlu konfirmasi lapangan apakah kedua anggota tinggal serumah/bersebelahan atau terdapat pengambilan titik lokasi secara kolektif.`
+            : `Foto pada kolom ${p.colLabel} antara order ${p.order1} (${p.nama1}) dan ${p.order2} (${p.nama2}) di cabang ${p.namaCabang} terdeteksi memiliki kesamaan visual/latar (${p.detail}). Perlu verifikasi keaslian dokumentasi kunjungan lapangan.`;
 
-    const ws2 = XLSX.utils.json_to_sheet(sheet2Data);
-    styleWorksheet(ws2, sheet2Data.length, Object.keys(sheet2Data[0]).length, () => ({
+          return {
+            "No": idx + 1,
+            "Wilayah": p.wilayah,
+            "Kode_Cabang": p.kodeCabang,
+            "Nama_Cabang": p.namaCabang,
+            "Jenis_Temuan": p.jenis,
+            "No_order_1": p.order1,
+            "Nama_anggota_1": p.nama1,
+            "Tgl_Booking_1": p.tgl1,
+            "No_order_2": p.order2,
+            "Nama_anggota_2": p.nama2,
+            "Tgl_Booking_2": p.tgl2,
+            "Detail_Jarak_&_Kemiripan": p.detail,
+            "Penjelasan_&_Tindak_Lanjut": penjelasan
+          };
+        })
+      : [{ "Keterangan": `Nihil temuan pada Wilayah ${wObj.wilayah}` }];
+
+    const ws2 = XLSX.utils.json_to_sheet(sheet2Rows);
+    styleWorksheet(ws2, sheet2Rows.length, Object.keys(sheet2Rows[0]).length, () => ({
       font: { sz: 10 },
       alignment: { wrapText: true, vertical: "top" }
     }));
-    ws2["!cols"] = [{ wch: 6 }, { wch: 36 }, { wch: 20 }, { wch: 24 }, { wch: 20 }, { wch: 24 }, { wch: 54 }];
-    XLSX.utils.book_append_sheet(wb, ws2, "Pasangan_Anomali");
-
-    const sheet3Data = auditedResults.map((r) => ({
-      "No_order": r.noOrder,
-      "Nama_anggota": r.nama,
-      "TANGGAL_BOOKING": r.tglBooking,
-      "Jumlah_Horizontal": r.hCount,
-      "Jumlah_Vertikal": r.vCount,
-      "Orientasi_PENDUKUNG_1": r.orientPerCol.PENDUKUNG_1,
-      "Orientasi_PENDUKUNG_2": r.orientPerCol.PENDUKUNG_2,
-      "Orientasi_PENDUKUNG_3": r.orientPerCol.PENDUKUNG_3,
-      "Orientasi_GEOTAGGING": r.orientPerCol.GEOTAGGING,
-      "Orientasi_CA_DENGAN_UNIT": r.orientPerCol.CA_UNIT,
-      "Orientasi_CA_DENGAN_MF": r.orientPerCol.CA_MF
-    }));
-
-    const ws3 = XLSX.utils.json_to_sheet(sheet3Data);
-    styleWorksheet(ws3, sheet3Data.length, Object.keys(sheet3Data[0]).length, (rIdx, cIdx, val) => {
-      const t = String(val || "");
-      if (t.startsWith("Vertikal")) {
-        return {
-          fill: { fgColor: { rgb: "FEF3C7" } },
-          font: { color: { rgb: "92400E" }, bold: true, sz: 10 }
-        };
-      }
-      if (t.startsWith("Horizontal")) {
-        return {
-          fill: { fgColor: { rgb: "E0F2FE" } },
-          font: { color: { rgb: "075985" }, sz: 10 }
-        };
-      }
-      return { font: { sz: 10 } };
-    });
-    ws3["!cols"] = [
-      { wch: 20 }, { wch: 24 }, { wch: 16 }, { wch: 18 }, { wch: 16 },
-      { wch: 24 }, { wch: 24 }, { wch: 24 }, { wch: 24 }, { wch: 24 }, { wch: 24 }
+    ws2["!cols"] = [
+      { wch: 6 }, { wch: 18 }, { wch: 14 }, { wch: 22 }, { wch: 34 },
+      { wch: 20 }, { wch: 22 }, { wch: 15 }, { wch: 20 }, { wch: 22 }, { wch: 15 },
+      { wch: 44 }, { wch: 60 }
     ];
-    XLSX.utils.book_append_sheet(wb, ws3, "Cek_Vertikal_Horizontal");
+    XLSX.utils.book_append_sheet(wb, ws2, "PENJELASAN TERKAIT TEMUAN");
 
-    const stamp = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(wb, `Hasil_Audit_Foto_Geotagging_${stamp}.xlsx`);
-  });
+    return wb;
+  }
 
   function styleWorksheet(ws, rowCount, colCount, cellStyleFn) {
     for (let c = 0; c < colCount; c++) {
@@ -2990,6 +2564,947 @@
         }
       }
     }
+  }
+
+  function sanitizeFileNamePart(str) {
+    return String(str || "WILAYAH").replace(/[^a-zA-Z0-9_-]/g, "_").replace(/_+/g, "_");
+  }
+
+  function downloadSingleWilayahExcel(wilayahName) {
+    const wObj = wilayahSummaryList.find(w => w.wilayah === wilayahName);
+    if (!wObj) return;
+    if (wObj.temuanOrders.length === 0) {
+      alert(`Wilayah ${wilayahName} tidak memiliki order temuan (0 temuan).`);
+      return;
+    }
+    const wb = createWorkbookForWilayah(wObj);
+    const stamp = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `HASIL_REPORT_${sanitizeFileNamePart(wObj.wilayah)}_${stamp}.xlsx`);
+  }
+
+  btnDownloadZipWilayah.addEventListener("click", async () => {
+    const targets = wilayahSummaryList.filter(w => w.temuanOrders.length > 0);
+    if (targets.length === 0) {
+      alert("Tidak ada wilayah yang memiliki order temuan.");
+      return;
+    }
+
+    const zip = new JSZip();
+    const stamp = new Date().toISOString().slice(0, 10);
+
+    targets.forEach(wObj => {
+      const wb = createWorkbookForWilayah(wObj);
+      const wbArray = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+      zip.file(`HASIL_REPORT_${sanitizeFileNamePart(wObj.wilayah)}_${stamp}.xlsx`, wbArray);
+    });
+
+    const content = await zip.generateAsync({ type: "blob" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(content);
+    a.download = `HASIL_REPORT_PER_WILAYAH_${stamp}.zip`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  // =========================================================================
+  // PENGIRIMAN EMAIL OTOMATIS PER WILAYAH (SKIP JIKA 0 TEMUAN)
+  // =========================================================================
+  function getEmailConfigForWilayah(wilayahName) {
+    const target = normalizeKey(wilayahName);
+    return emailMasterRows.find(r => normalizeKey(r.wilayah) === target) || null;
+  }
+
+  function applyEmailPlaceholders(templateStr, wObj) {
+    const stamp = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+    const cabangList = Array.from(new Set(wObj.temuanOrders.map(o => `${o.kodeCabang} - ${o.namaCabang}`))).join(", ");
+    return String(templateStr || "")
+      .replace(/\{\{WILAYAH\}\}/gi, wObj.wilayah)
+      .replace(/\{\{TOTAL_ORDER\}\}/gi, String(wObj.allOrders.length))
+      .replace(/\{\{TOTAL_TEMUAN\}\}/gi, String(wObj.temuanOrders.length))
+      .replace(/\{\{DAFTAR_CABANG\}\}/gi, cabangList || "-")
+      .replace(/\{\{TANGGAL_AUDIT\}\}/gi, stamp);
+  }
+
+  async function sendEmailForWilayahObj(wObj) {
+    const gasUrl = gasUrlInput.value.trim();
+    if (!gasUrl) {
+      alert("URL Google Apps Script belum diisi.");
+      return false;
+    }
+
+    // Jika 0 temuan, otomatis dilewati (tidak dikirim)
+    if (wObj.temuanOrders.length === 0) {
+      wObj.emailStatus = "Dilewati (0 Temuan)";
+      renderWilayahTable();
+      return true;
+    }
+
+    const cfg = getEmailConfigForWilayah(wObj.wilayah);
+    if (!cfg || !cfg.to) {
+      wObj.emailStatus = "Gagal: Email tujuan belum diatur";
+      renderWilayahTable();
+      return false;
+    }
+
+    if (cfg.aktif === "TIDAK" || cfg.aktif === "NO") {
+      wObj.emailStatus = "Dilewati (Status Non-Aktif)";
+      renderWilayahTable();
+      return true;
+    }
+
+    wObj.emailStatus = "Mengirim email...";
+    renderWilayahTable();
+
+    const wb = createWorkbookForWilayah(wObj);
+    const xlsxBase64 = XLSX.write(wb, { bookType: "xlsx", type: "base64" });
+    const stamp = new Date().toISOString().slice(0, 10);
+    const fileName = `HASIL_REPORT_${sanitizeFileNamePart(wObj.wilayah)}_${stamp}.xlsx`;
+
+    const subject = applyEmailPlaceholders(
+      cfg.subject || `[AUDIT ACQ] Temuan Geotagging & Foto Identik - Wilayah {{WILAYAH}} ({{TANGGAL_AUDIT}})`,
+      wObj
+    );
+    const body = applyEmailPlaceholders(
+      cfg.body || `Yth. Tim Wilayah {{WILAYAH}},\n\nTerlampir laporan hasil audit ({{TOTAL_TEMUAN}} order temuan dari {{TOTAL_ORDER}} order diperiksa).`,
+      wObj
+    );
+
+    try {
+      const res = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "sendWilayahReportEmail",
+          wilayah: wObj.wilayah,
+          totalOrder: wObj.allOrders.length,
+          totalTemuan: wObj.temuanOrders.length,
+          to: cfg.to,
+          cc: cfg.cc,
+          subject,
+          body,
+          xlsxBase64,
+          fileName
+        })
+      });
+      const json = await res.json();
+      if (json.success) {
+        wObj.emailStatus = json.skipped
+          ? "Dilewati (0 Temuan)"
+          : `Terkirim ke ${cfg.to}`;
+        renderWilayahTable();
+        return true;
+      } else {
+        wObj.emailStatus = `Error: ${json.error}`;
+        renderWilayahTable();
+        return false;
+      }
+    } catch (err) {
+      wObj.emailStatus = `Error jaringan: ${err.message}`;
+      renderWilayahTable();
+      return false;
+    }
+  }
+
+  async function sendSingleWilayahEmailClick(wilayahName) {
+    const wObj = wilayahSummaryList.find(w => w.wilayah === wilayahName);
+    if (!wObj) return;
+    await sendEmailForWilayahObj(wObj);
+  }
+
+  btnSendAllWilayahEmails.addEventListener("click", async () => {
+    if (emailMasterRows.length === 0) {
+      await fetchEmailMasterFromServer(true);
+    }
+
+    const activeTargets = wilayahSummaryList.filter(w => w.temuanOrders.length > 0);
+    const skippedCount = wilayahSummaryList.length - activeTargets.length;
+
+    if (activeTargets.length === 0) {
+      alert("Tidak ada wilayah dengan temuan. Semua pengiriman email otomatis dibatalkan.");
+      return;
+    }
+
+    const ok = confirm(
+      `Sistem akan mengirim email laporan Excel ke ${activeTargets.length} Wilayah yang memiliki temuan.\n` +
+      `(${skippedCount} Wilayah dengan 0 temuan otomatis dilewati).\n\nLanjutkan kirim email sekarang?`
+    );
+    if (!ok) return;
+
+    btnSendAllWilayahEmails.disabled = true;
+    let sentOk = 0;
+    for (let i = 0; i < wilayahSummaryList.length; i++) {
+      const wObj = wilayahSummaryList[i];
+      if (wObj.temuanOrders.length === 0) {
+        wObj.emailStatus = "Dilewati (0 Temuan)";
+        renderWilayahTable();
+        continue;
+      }
+      statusText.textContent = `Mengirim email Wilayah ${wObj.wilayah} (${i + 1}/${wilayahSummaryList.length})...`;
+      const res = await sendEmailForWilayahObj(wObj);
+      if (res) sentOk++;
+      await sleepMs(400);
+    }
+    btnSendAllWilayahEmails.disabled = false;
+    statusText.textContent = `Proses pengiriman email selesai (${sentOk} wilayah berhasil diproses).`;
+  });
+
+  // =========================================================================
+  // MODAL MASTER EMAIL WILAYAH (UPLOAD EXCEL + EDIT + SIMPAN KE SHEETS)
+  // =========================================================================
+  document.getElementById("btnOpenEmailMasterModal").addEventListener("click", openEmailMasterModal);
+
+  async function openEmailMasterModal() {
+    document.getElementById("emailMasterModal").classList.add("open");
+    await fetchEmailMasterFromServer(false);
+  }
+
+  async function fetchEmailMasterFromServer(silent) {
+    const gasUrl = gasUrlInput.value.trim();
+    if (!gasUrl) return;
+    const st = document.getElementById("emailMasterStatusText");
+    if (!silent && st) st.textContent = "Memuat data dari Google Sheets...";
+
+    try {
+      const res = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "getEmailMaster" })
+      });
+      const json = await res.json();
+      if (json.success) {
+        emailMasterRows = json.rows || [];
+        if (json.spreadsheetUrl) updateSpreadsheetLinks(json.spreadsheetUrl);
+        if (!silent) {
+          renderEmailMasterEditor();
+          if (st) st.textContent = `Tersinkron (${emailMasterRows.length} wilayah).`;
+        }
+        if (wilayahSummaryList.length > 0) renderWilayahTable();
+      }
+    } catch (err) {
+      if (!silent && st) st.textContent = "Gagal memuat: " + err.message;
+    }
+  }
+
+  function renderEmailMasterEditor() {
+    const tbody = document.getElementById("emailMasterTbody");
+    tbody.innerHTML = "";
+
+    // Otomatis tambahkan wilayah dari Excel yang baru diupload jika belum ada di master
+    wilayahSummaryList.forEach(w => {
+      if (!emailMasterRows.some(r => normalizeKey(r.wilayah) === normalizeKey(w.wilayah))) {
+        emailMasterRows.push({
+          wilayah: w.wilayah,
+          to: "",
+          cc: "",
+          subject: "[AUDIT ACQ] Temuan Geotagging & Foto Identik - Wilayah {{WILAYAH}} ({{TANGGAL_AUDIT}})",
+          body: "Yth. Pimpinan Wilayah {{WILAYAH}},\n\nTerlampir laporan hasil pengecekan kualitas foto dan geotagging ({{TOTAL_TEMUAN}} order temuan dari {{TOTAL_ORDER}} order diperiksa).\nCabang terkait: {{DAFTAR_CABANG}}.\n\nTerima kasih,\nAcquisition Quality Control",
+          aktif: "YA"
+        });
+      }
+    });
+
+    emailMasterRows.forEach((row, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" class="email-edit-input" value="${escapeHtml(row.wilayah)}" onchange="emailMasterRows[${idx}].wilayah=this.value" /></td>
+        <td><input type="text" class="email-edit-input" placeholder="email1@sehati.co.id" value="${escapeHtml(row.to)}" onchange="emailMasterRows[${idx}].to=this.value" /></td>
+        <td><input type="text" class="email-edit-input" placeholder="cc@sehati.co.id" value="${escapeHtml(row.cc)}" onchange="emailMasterRows[${idx}].cc=this.value" /></td>
+        <td><input type="text" class="email-edit-input" value="${escapeHtml(row.subject)}" onchange="emailMasterRows[${idx}].subject=this.value" /></td>
+        <td><textarea class="email-edit-input" rows="2" onchange="emailMasterRows[${idx}].body=this.value">${escapeHtml(row.body)}</textarea></td>
+        <td>
+          <select class="email-edit-input" onchange="emailMasterRows[${idx}].aktif=this.value">
+            <option value="YA" ${row.aktif !== "TIDAK" ? "selected" : ""}>YA</option>
+            <option value="TIDAK" ${row.aktif === "TIDAK" ? "selected" : ""}>TIDAK</option>
+          </select>
+        </td>
+        <td><button type="button" class="btn btn-danger btn-xs" onclick="emailMasterRows.splice(${idx},1); renderEmailMasterEditor();">Hapus</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function addEmptyEmailMasterRow() {
+    emailMasterRows.push({
+      wilayah: "",
+      to: "",
+      cc: "",
+      subject: "[AUDIT ACQ] Temuan Geotagging & Foto Identik - Wilayah {{WILAYAH}} ({{TANGGAL_AUDIT}})",
+      body: "Yth. Pimpinan Wilayah {{WILAYAH}},\n\nTerlampir hasil audit kualitas foto & geotagging ({{TOTAL_TEMUAN}} order temuan).\n\nTerima kasih.",
+      aktif: "YA"
+    });
+    renderEmailMasterEditor();
+  }
+
+  function downloadEmailMasterTemplate() {
+    const rows = [
+      {
+        "Wilayah": "BANTEN",
+        "To": "am.banten@sehati.co.id",
+        "CC": "qa.acq@sehati.co.id",
+        "Subject": "[AUDIT ACQ] Temuan Geotagging & Foto Identik - Wilayah {{WILAYAH}} ({{TANGGAL_AUDIT}})",
+        "Body_Email": "Yth. Pimpinan Wilayah {{WILAYAH}},\n\nTerlampir laporan hasil audit ({{TOTAL_TEMUAN}} order temuan dari {{TOTAL_ORDER}} order).\nCabang terkait: {{DAFTAR_CABANG}}.\n\nTerima kasih,\nAcquisition Quality Control",
+        "Aktif": "YA"
+      }
+    ];
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Master_Email_Wilayah");
+    XLSX.writeFile(wb, "Template_Master_Email_Wilayah.xlsx");
+  }
+
+  document.getElementById("emailMasterFileInput").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+        emailMasterRows = rows.map(r => ({
+          wilayah: findColumnValue(r, ["WILAYAH", "REGION"]),
+          to: findColumnValue(r, ["TO", "EMAIL TO", "PENERIMA"]),
+          cc: findColumnValue(r, ["CC", "EMAIL CC"]),
+          subject: findColumnValue(r, ["SUBJECT", "JUDUL"]),
+          body: findColumnValue(r, ["BODY_EMAIL", "BODY EMAIL", "BODY", "ISI"]),
+          aktif: findColumnValue(r, ["AKTIF", "STATUS"]) || "YA"
+        })).filter(x => x.wilayah);
+        renderEmailMasterEditor();
+        document.getElementById("emailMasterStatusText").textContent =
+          `Berhasil membaca ${emailMasterRows.length} baris dari Excel. Klik "Simpan ke Google Sheets" untuk menyimpan.`;
+      } catch (err) {
+        alert("Gagal membaca file Excel Master Email: " + err.message);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+
+  async function saveEmailMasterToServer() {
+    const gasUrl = gasUrlInput.value.trim();
+    if (!gasUrl) {
+      alert("Isi URL Web App Google Apps Script terlebih dahulu.");
+      return;
+    }
+    const btn = document.getElementById("btnSaveEmailMasterToSheet");
+    const st = document.getElementById("emailMasterStatusText");
+    btn.disabled = true;
+    st.textContent = "Menyimpan ke Google Sheets...";
+
+    try {
+      const res = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "saveEmailMaster",
+          rows: emailMasterRows
+        })
+      });
+      const json = await res.json();
+      if (json.success) {
+        st.textContent = `Tersimpan ${json.savedCount} wilayah ke Google Sheets!`;
+        if (json.spreadsheetUrl) updateSpreadsheetLinks(json.spreadsheetUrl);
+        if (wilayahSummaryList.length > 0) renderWilayahTable();
+      } else {
+        st.textContent = "Gagal: " + json.error;
+      }
+    } catch (err) {
+      st.textContent = "Error: " + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // =========================================================================
+  // RENDER TAB 1: REKAP PER WILAYAH
+  // =========================================================================
+  function renderWilayahTable() {
+    const tbody = document.getElementById("wilayahTbody");
+    tbody.innerHTML = "";
+
+    wilayahSummaryList.forEach((w, idx) => {
+      const hasTemuan = w.temuanOrders.length > 0;
+      const cfg = getEmailConfigForWilayah(w.wilayah);
+      const emailDisplay = cfg && cfg.to
+        ? `<strong>To:</strong> ${escapeHtml(cfg.to)}${cfg.cc ? `<br/><small>CC: ${escapeHtml(cfg.cc)}</small>` : ""}`
+        : `<span style="color:#DC2626; font-size:0.76rem;">Belum diatur di Master Email</span>`;
+
+      const statusBadge = hasTemuan
+        ? `<span class="badge badge-danger">ADA TEMUAN (${w.temuanOrders.length} Order)</span>`
+        : `<span class="badge badge-ok">NIHIL / AMAN (0 Temuan)</span>`;
+
+      const actionBtns = hasTemuan
+        ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">
+             <button type="button" class="btn btn-cyan btn-xs" onclick="downloadSingleWilayahExcel('${escapeAttrJs(w.wilayah)}')">Download Excel</button>
+             <button type="button" class="btn btn-warn btn-xs" onclick="sendSingleWilayahEmailClick('${escapeAttrJs(w.wilayah)}')">Kirim Email</button>
+           </div>`
+        : `<span style="font-size:0.75rem; color:var(--text-muted);">Otomatis Skip Email</span>`;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td><strong>${escapeHtml(w.wilayah)}</strong></td>
+        <td>${w.allOrders.length.toLocaleString("id-ID")}</td>
+        <td><strong>${w.temuanOrders.length.toLocaleString("id-ID")}</strong></td>
+        <td>${statusBadge}</td>
+        <td>${emailDisplay}</td>
+        <td><span class="badge badge-info">${escapeHtml(w.emailStatus)}</span></td>
+        <td>${actionBtns}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // =========================================================================
+  // RENDER TAB 2 & 3: GALERI BUKTI FOTO IDENTIK & SEMUA ANOMALI
+  // =========================================================================
+  document.getElementById("identicalSearchBox").addEventListener("input", renderIdenticalTab);
+  document.getElementById("galleryFilterType").addEventListener("change", renderVisualGallery);
+  document.getElementById("gallerySearchBox").addEventListener("input", renderVisualGallery);
+
+  function renderPhotoFrameHtml(url, cachedVis, orderNo, nama, detail, mapLink) {
+    if (cachedVis && cachedVis.ok && cachedVis.objectUrl) {
+      return `<img src="${cachedVis.objectUrl}" alt="Foto ${escapeHtml(orderNo)}" onclick="openLightbox('${escapeAttrJs(cachedVis.objectUrl)}', 'Order ${escapeAttrJs(orderNo)} - ${escapeAttrJs(nama)} | ${escapeAttrJs(detail)}')" />`;
+    }
+    const feat = featureCache.get(url);
+    const reason = (cachedVis && cachedVis.error) || (feat && feat.error) || "URL foto kosong / gagal dimuat";
+    const directLinkHtml = url && url.startsWith("http")
+      ? `<br/><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Buka Link Foto Asli di Tab Baru</a>`
+      : mapLink
+        ? `<br/><a href="${escapeHtml(mapLink)}" target="_blank" rel="noopener noreferrer">Buka Lokasi di Google Maps</a>`
+        : "";
+    return `<div class="photo-missing">Foto tidak tersedia (${escapeHtml(reason)})${directLinkHtml}</div>`;
+  }
+
+  function renderPairCardElement(p, idx) {
+    const vis1 = visualBlobCache.get(p.url1);
+    const vis2 = visualBlobCache.get(p.url2);
+    const feat1 = featureCache.get(p.url1);
+    const feat2 = featureCache.get(p.url2);
+
+    const img1Html = renderPhotoFrameHtml(p.url1, vis1, p.order1, p.nama1, p.detail, p.mapLink1);
+    const img2Html = renderPhotoFrameHtml(p.url2, vis2, p.order2, p.nama2, p.detail, p.mapLink2);
+
+    const f1 = (vis1 && vis1.features) || (feat1 && feat1.features);
+    const f2 = (vis2 && vis2.features) || (feat2 && feat2.features);
+
+    const dim1 = f1 ? `${f1.orientation} (${f1.width}x${f1.height})` : "-";
+    const dim2 = f2 ? `${f2.orientation} (${f2.width}x${f2.height})` : "-";
+
+    const mapBtn1 = p.mapLink1 ? ` &bull; <a class="link-ext" href="${escapeHtml(p.mapLink1)}" target="_blank" rel="noopener noreferrer">Buka Maps</a>` : "";
+    const mapBtn2 = p.mapLink2 ? ` &bull; <a class="link-ext" href="${escapeHtml(p.mapLink2)}" target="_blank" rel="noopener noreferrer">Buka Maps</a>` : "";
+
+    const headerClass = p.typeCategory === "GEO" ? "geo" : "photo";
+    const card = document.createElement("div");
+    card.className = "pair-card";
+    card.innerHTML = `
+      <div class="pair-card-header ${headerClass}">
+        <div class="pair-title">#${idx + 1} &bull; [${escapeHtml(p.wilayah)} - ${escapeHtml(p.namaCabang)}] &bull; ${escapeHtml(p.jenis)}</div>
+        <div class="pair-detail-pill">${escapeHtml(p.detail)}</div>
+      </div>
+      <div class="pair-body">
+        <div class="photo-box">
+          <div class="photo-box-meta">
+            <strong>Order 1: ${escapeHtml(p.order1)} &mdash; ${escapeHtml(p.nama1)}</strong><br/>
+            Kolom: <strong>${escapeHtml(p.colLabel)}</strong> &bull; Tgl Booking: ${escapeHtml(p.tgl1)}<br/>
+            Koordinat: ${escapeHtml(p.coord1)}${mapBtn1}
+          </div>
+          <div class="photo-frame">${img1Html}</div>
+          <div class="photo-caption-bar">
+            <span>Orientasi: <strong>${escapeHtml(dim1)}</strong></span>
+            <span>Klik foto untuk zoom</span>
+          </div>
+        </div>
+
+        <div class="photo-box">
+          <div class="photo-box-meta">
+            <strong>Order 2: ${escapeHtml(p.order2)} &mdash; ${escapeHtml(p.nama2)}</strong><br/>
+            Kolom: <strong>${escapeHtml(p.colLabel)}</strong> &bull; Tgl Booking: ${escapeHtml(p.tgl2)}<br/>
+            Koordinat: ${escapeHtml(p.coord2)}${mapBtn2}
+          </div>
+          <div class="photo-frame">${img2Html}</div>
+          <div class="photo-caption-bar">
+            <span>Orientasi: <strong>${escapeHtml(dim2)}</strong></span>
+            <span>Klik foto untuk zoom</span>
+          </div>
+        </div>
+      </div>
+    `;
+    return card;
+  }
+
+  function renderIdenticalTab() {
+    const keyword = document.getElementById("identicalSearchBox").value.trim().toLowerCase();
+    const container = document.getElementById("identicalContainer");
+    container.innerHTML = "";
+
+    const identicalPairs = anomalyPairs.filter(p => {
+      if (p.typeCategory !== "PHOTO") return false;
+      if (keyword) {
+        const hay = `${p.wilayah} ${p.kodeCabang} ${p.namaCabang} ${p.order1} ${p.nama1} ${p.order2} ${p.nama2} ${p.detail}`.toLowerCase();
+        if (!hay.includes(keyword)) return false;
+      }
+      return true;
+    });
+
+    if (identicalPairs.length === 0) {
+      container.innerHTML = `<div style="padding:32px; text-align:center; color:var(--text-muted); background:#F8FAFC; border-radius:10px; border:1px dashed var(--border-soft);">
+        Tidak ditemukan pasangan foto identik / tekstur mirip pada cabang &amp; radius Geotagging yang ditentukan.
+      </div>`;
+      return;
+    }
+
+    identicalPairs.slice(0, 150).forEach((p, idx) => {
+      container.appendChild(renderPairCardElement(p, idx));
+    });
+  }
+
+  function renderVisualGallery() {
+    const typeFilter = document.getElementById("galleryFilterType").value;
+    const keyword = document.getElementById("gallerySearchBox").value.trim().toLowerCase();
+    const container = document.getElementById("galleryContainer");
+    container.innerHTML = "";
+
+    const filteredPairs = anomalyPairs.filter(p => {
+      if (typeFilter !== "ALL" && p.typeCategory !== typeFilter) return false;
+      if (keyword) {
+        const hay = `${p.wilayah} ${p.kodeCabang} ${p.namaCabang} ${p.order1} ${p.nama1} ${p.order2} ${p.nama2} ${p.jenis} ${p.detail}`.toLowerCase();
+        if (!hay.includes(keyword)) return false;
+      }
+      return true;
+    });
+
+    if (filteredPairs.length === 0) {
+      container.innerHTML = `<div style="padding:28px; text-align:center; color:var(--text-muted); background:#F8FAFC; border-radius:10px; border:1px dashed var(--border-soft);">
+        Tidak ada pasangan anomali yang cocok dengan filter saat ini.
+      </div>`;
+      return;
+    }
+
+    filteredPairs.slice(0, 150).forEach((p, idx) => {
+      container.appendChild(renderPairCardElement(p, idx));
+    });
+  }
+
+  // =========================================================================
+  // RENDER TAB 4: TABEL ORDER TEMUAN
+  // =========================================================================
+  document.getElementById("filterView").addEventListener("change", renderPreviewTable);
+  document.getElementById("filterWilayahSelect").addEventListener("change", renderPreviewTable);
+  document.getElementById("searchBox").addEventListener("input", renderPreviewTable);
+
+  function populateWilayahFilterDropdown() {
+    const sel = document.getElementById("filterWilayahSelect");
+    sel.innerHTML = `<option value="ALL">Semua Wilayah (${wilayahSummaryList.length})</option>`;
+    wilayahSummaryList.forEach(w => {
+      const opt = document.createElement("option");
+      opt.value = w.wilayah;
+      opt.textContent = `${w.wilayah} (${w.temuanOrders.length} temuan)`;
+      sel.appendChild(opt);
+    });
+  }
+
+  function buildMiniThumbsHtml(ownUrl, ownLabel, peerThumbs, noOrder, preferIdentical) {
+    let html = `<div class="mini-thumb-row">`;
+    const ownVis = visualBlobCache.get(ownUrl);
+    if (ownVis && ownVis.ok && ownVis.objectUrl) {
+      html += `<img src="${ownVis.objectUrl}" class="mini-thumb" title="Foto ${escapeHtml(ownLabel)}" onclick="openLightbox('${escapeAttrJs(ownVis.objectUrl)}', 'Foto ${escapeAttrJs(ownLabel)}')" />`;
+    }
+    const seen = new Set([ownUrl]);
+    (peerThumbs || []).forEach(p => {
+      if (seen.has(p.url)) return;
+      seen.add(p.url);
+      const c = visualBlobCache.get(p.url);
+      if (c && c.ok && c.objectUrl) {
+        html += `<img src="${c.objectUrl}" class="mini-thumb" title="Pembanding: ${escapeHtml(p.label)}" onclick="openLightbox('${escapeAttrJs(c.objectUrl)}', 'Pembanding: ${escapeAttrJs(p.label)}')" />`;
+      }
+    });
+    html += `</div>`;
+    html += `<button type="button" class="btn-xs" onclick="jumpToGalleryOrder('${escapeAttrJs(noOrder)}', ${preferIdentical ? "true" : "false"})">Bandingkan Side-by-Side</button>`;
+    return html;
+  }
+
+  function renderPreviewTable() {
+    const filter = document.getElementById("filterView").value;
+    const wilFilter = document.getElementById("filterWilayahSelect").value;
+    const keyword = document.getElementById("searchBox").value.trim().toLowerCase();
+    const tbody = document.getElementById("resultTbody");
+    tbody.innerHTML = "";
+
+    const filtered = auditedResults.filter(r => {
+      if (filter === "ANOMALY" && !r.hasGeoAnomaly && !r.hasPhotoAnomaly) return false;
+      if (filter === "GEO_CLOSE" && !r.hasGeoAnomaly) return false;
+      if (filter === "PHOTO_SIM" && !r.hasPhotoAnomaly) return false;
+      if (wilFilter !== "ALL" && r.wilayah !== wilFilter) return false;
+
+      if (keyword) {
+        const hay = `${r.wilayah} ${r.kodeCabang} ${r.namaCabang} ${r.noOrder} ${r.nama} ${r.geoStatus} ${r.unitStatus} ${r.mfStatus}`.toLowerCase();
+        if (!hay.includes(keyword)) return false;
+      }
+      return true;
+    });
+
+    filtered.slice(0, 300).forEach((r) => {
+      const tr = document.createElement("tr");
+
+      let geoCellHtml = "";
+      if (r.hasGeoAnomaly) {
+        const bestOwn = getBestDisplayPhotoForOrder(r, r.coordPhotoCol);
+        const ownGeoUrl = bestOwn ? bestOwn.url : "";
+        geoCellHtml = `<span class="badge badge-danger">${escapeHtml(r.geoStatus)}</span>` +
+          buildMiniThumbsHtml(ownGeoUrl, `${r.noOrder} - ${r.nama}`, r.closeGeoThumbs, r.noOrder, false);
+      } else if (r.coord) {
+        geoCellHtml = `<span class="badge badge-ok">${escapeHtml(r.geoStatus)}</span>`;
+      } else {
+        geoCellHtml = `<span class="badge badge-warn">${escapeHtml(r.geoStatus)}</span>`;
+      }
+
+      const unitCellHtml = r.unitStatus.startsWith("TERINDIKASI")
+        ? `<span class="badge badge-danger">${escapeHtml(r.unitStatus)}</span>` +
+          buildMiniThumbsHtml(r.links.CA_UNIT, `${r.noOrder} (CA Unit)`, r.simThumbs.CA_UNIT, r.noOrder, true)
+        : `<span class="badge badge-ok">${escapeHtml(r.unitStatus)}</span>`;
+
+      const mfCellHtml = r.mfStatus.startsWith("TERINDIKASI")
+        ? `<span class="badge badge-danger">${escapeHtml(r.mfStatus)}</span>` +
+          buildMiniThumbsHtml(r.links.CA_MF, `${r.noOrder} (CA MF)`, r.simThumbs.CA_MF, r.noOrder, true)
+        : `<span class="badge badge-ok">${escapeHtml(r.mfStatus)}</span>`;
+
+      tr.innerHTML = `
+        <td>${r.rowIndex}</td>
+        <td><strong>${escapeHtml(r.wilayah)}</strong></td>
+        <td><strong>${escapeHtml(r.kodeCabang)}</strong><br><small style="color:#64748B;">${escapeHtml(r.namaCabang)}</small></td>
+        <td><strong>${escapeHtml(r.noOrder)}</strong></td>
+        <td>${escapeHtml(r.nama)}</td>
+        <td>${escapeHtml(r.tglBooking)}</td>
+        <td>${escapeHtml(r.coordText)}<br><small style="color:#64748B;">${escapeHtml(r.coordSource)}</small></td>
+        <td>${escapeHtml(r.nearestKmText)}</td>
+        <td>${geoCellHtml}</td>
+        <td>${unitCellHtml}</td>
+        <td>${mfCellHtml}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // =========================================================================
+  // CLOUD SAVE, SHARE LINK & RIWAYAT CLOUD
+  // =========================================================================
+  function buildShareableUrl(reportId, tabParam) {
+    const base = window.location.origin + window.location.pathname;
+    const url = new URL(base);
+    url.searchParams.set("report", reportId);
+    if (tabParam) url.searchParams.set("tab", tabParam);
+    return url.toString();
+  }
+
+  function compressImageForCloud(objectUrl, maxDim = 460, quality = 0.72) {
+    return new Promise((resolve) => {
+      if (!objectUrl) return resolve("");
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        const cw = Math.max(1, Math.round(w * scale));
+        const ch = Math.max(1, Math.round(h * scale));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, cw, ch);
+        try {
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        } catch (_) {
+          resolve("");
+        }
+      };
+      img.onerror = () => resolve("");
+      img.src = objectUrl;
+    });
+  }
+
+  async function saveCurrentReportToCloud(openInNewTabAfterSave) {
+    const gasUrl = gasUrlInput.value.trim();
+    if (!gasUrl || !auditedResults.length) return null;
+
+    btnSaveCloud.disabled = true;
+    statusText.textContent = "Menyiapkan foto bukti & menyimpan ke Cloud...";
+    updateProgress("Mengemas foto bukti temuan & menyimpan ke Cloud...", 50);
+
+    try {
+      const neededUrls = new Set();
+      anomalyPairs.forEach((p) => {
+        if (p.url1) neededUrls.add(p.url1);
+        if (p.url2) neededUrls.add(p.url2);
+      });
+
+      const cloudSnapshots = {};
+      for (const u of neededUrls) {
+        const vis = visualBlobCache.get(u);
+        if (vis && vis.ok && vis.objectUrl) {
+          const dataUrl = await compressImageForCloud(vis.objectUrl, 460, 0.72);
+          if (dataUrl) {
+            cloudSnapshots[u] = {
+              dataUrl,
+              orientation: vis.features ? vis.features.orientation : "-",
+              width: vis.features ? vis.features.width : 0,
+              height: vis.features ? vis.features.height : 0
+            };
+          }
+        }
+      }
+
+      // Simpan hanya order temuan untuk hemat ruang Cloud
+      const temuanOnly = auditedResults.filter(r => r.hasGeoAnomaly || r.hasPhotoAnomaly).map(r => ({
+        rowIndex: r.rowIndex,
+        wilayah: r.wilayah,
+        kodeCabang: r.kodeCabang,
+        namaCabang: r.namaCabang,
+        noOrder: r.noOrder,
+        nama: r.nama,
+        tglBooking: r.tglBooking,
+        links: r.links,
+        coord: r.coord,
+        coordSource: r.coordSource,
+        coordPhotoCol: r.coordPhotoCol,
+        coordText: r.coordText,
+        nearestKmNum: r.nearestKmNum,
+        nearestKmText: r.nearestKmText,
+        geoStatus: r.geoStatus,
+        closeGeoThumbs: r.closeGeoThumbs,
+        unitStatus: r.unitStatus,
+        mfStatus: r.mfStatus,
+        extraSimText: r.extraSimText,
+        simThumbs: r.simThumbs,
+        hasGeoAnomaly: r.hasGeoAnomaly,
+        hasPhotoAnomaly: r.hasPhotoAnomaly
+      }));
+
+      const identicalCount = anomalyPairs.filter(p => p.typeCategory === "PHOTO").length;
+      const geoCount = anomalyPairs.filter(p => p.typeCategory === "GEO").length;
+      const reportTitle = currentUploadedFileName
+        ? `Audit ${currentUploadedFileName}`
+        : `Audit Foto & Geotagging (${auditedResults.length} Order)`;
+
+      const response = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "saveCloudReport",
+          title: reportTitle,
+          totalOrder: auditedResults.length,
+          totalIdentik: identicalCount,
+          totalGeo: geoCount,
+          reportData: {
+            kpi: {
+              totalOrder: document.getElementById("kpiTotalOrder").textContent,
+              totalLinksText: document.getElementById("kpiTotalLinks").textContent,
+              totalTemuan: document.getElementById("kpiTotalTemuan").textContent,
+              wilayahTemuanText: document.getElementById("kpiWilayahTemuan").textContent,
+              distLimit: document.getElementById("distThreshold").value || "50",
+              closeGeoCount: document.getElementById("kpiCloseGeo").textContent,
+              geoDetectedText: document.getElementById("kpiGeoDetected").textContent,
+              similarPhotoCount: document.getElementById("kpiSimilarPhoto").textContent
+            },
+            anomalyPairs,
+            auditedResults: temuanOnly,
+            cloudSnapshots
+          }
+        })
+      });
+
+      const resJson = await response.json();
+      if (!resJson.success) throw new Error(resJson.error || "Gagal menyimpan ke Cloud.");
+
+      updateProgress("Laporan tersimpan di Cloud!", 100);
+      const shareUrl = buildShareableUrl(resJson.reportId, "IDENTICAL");
+      lastSavedReportUrl = shareUrl;
+      if (resJson.spreadsheetUrl) updateSpreadsheetLinks(resJson.spreadsheetUrl);
+
+      document.getElementById("cloudShareBox").style.display = "block";
+      document.getElementById("cloudShareUrlInput").value = shareUrl;
+      document.getElementById("btnOpenNewTabReport").href = shareUrl;
+      statusText.textContent = `Tersimpan di Cloud (ID: ${resJson.reportId})`;
+
+      if (openInNewTabAfterSave) {
+        window.open(shareUrl, "_blank", "noopener,noreferrer");
+      }
+      return shareUrl;
+    } catch (err) {
+      alert("Gagal menyimpan ke Cloud: " + err.message);
+      return null;
+    } finally {
+      btnSaveCloud.disabled = false;
+    }
+  }
+
+  btnSaveCloud.addEventListener("click", () => saveCurrentReportToCloud(false));
+  document.getElementById("btnOpenIdenticalNewTab").addEventListener("click", async () => {
+    if (lastSavedReportUrl) {
+      window.open(lastSavedReportUrl, "_blank", "noopener,noreferrer");
+    } else {
+      await saveCurrentReportToCloud(true);
+    }
+  });
+
+  function copyShareInputUrl() {
+    const inp = document.getElementById("cloudShareUrlInput");
+    inp.select();
+    navigator.clipboard.writeText(inp.value);
+    alert("Link laporan berhasil disalin!");
+  }
+
+  function copyCurrentShareUrl() {
+    navigator.clipboard.writeText(window.location.href);
+    alert("Link laporan berhasil disalin!");
+  }
+
+  function exitCloudViewerMode() {
+    window.location.href = window.location.origin + window.location.pathname;
+  }
+
+  async function loadCloudReportMode(reportId, defaultTab) {
+    const gasUrl = gasUrlInput.value.trim() || DEFAULT_GAS_URL;
+    document.getElementById("uploadConfigCard").style.display = "none";
+    const banner = document.getElementById("cloudViewerBanner");
+    banner.style.display = "flex";
+    document.getElementById("cloudBannerTitle").textContent = `Memuat Laporan Cloud (${reportId})...`;
+
+    try {
+      const response = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "getCloudReport", reportId })
+      });
+      const json = await response.json();
+      if (!json.success) throw new Error(json.error || "Laporan tidak ditemukan.");
+
+      const meta = json.meta;
+      const rData = json.reportData;
+      const tglLocal = meta.createdAt
+        ? new Date(meta.createdAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
+        : "-";
+
+      document.getElementById("cloudBannerTitle").textContent = `${meta.title} (${meta.reportId})`;
+      document.getElementById("cloudBannerMeta").textContent =
+        `Disimpan: ${tglLocal} • Total Order: ${meta.totalOrder} • Foto Identik: ${meta.totalIdentik} • Geotagging Dekat: ${meta.totalGeo}`;
+
+      visualBlobCache.clear();
+      const snaps = rData.cloudSnapshots || {};
+      Object.keys(snaps).forEach((urlKey) => {
+        const s = snaps[urlKey];
+        if (s && s.dataUrl) {
+          visualBlobCache.set(urlKey, {
+            ok: true,
+            objectUrl: s.dataUrl,
+            features: { orientation: s.orientation || "-", width: s.width || 0, height: s.height || 0 }
+          });
+        }
+      });
+
+      auditedResults = rData.auditedResults || [];
+      anomalyPairs = rData.anomalyPairs || [];
+      buildWilayahSummary();
+
+      const kpi = rData.kpi || {};
+      document.getElementById("kpiSection").style.display = "grid";
+      document.getElementById("resultCard").style.display = "block";
+      btnDownloadZipWilayah.disabled = false;
+
+      document.getElementById("kpiTotalOrder").textContent = kpi.totalOrder || auditedResults.length;
+      document.getElementById("kpiTotalLinks").textContent = kpi.totalLinksText || "Data dari Cloud";
+      document.getElementById("kpiTotalTemuan").textContent = kpi.totalTemuan || auditedResults.length;
+      document.getElementById("kpiWilayahTemuan").textContent = kpi.wilayahTemuanText || "-";
+      document.getElementById("kpiDistLabel").textContent = kpi.distLimit || "50";
+      document.getElementById("kpiCloseGeo").textContent = kpi.closeGeoCount || "0";
+      document.getElementById("kpiGeoDetected").textContent = kpi.geoDetectedText || "-";
+      document.getElementById("kpiSimilarPhoto").textContent = kpi.similarPhotoCount || "0";
+
+      document.getElementById("wilayahCountBadge").textContent = wilayahSummaryList.length;
+      document.getElementById("identicalCountBadge").textContent = anomalyPairs.filter(p => p.typeCategory === "PHOTO").length;
+      document.getElementById("galleryCountBadge").textContent = anomalyPairs.length;
+
+      populateWilayahFilterDropdown();
+      renderWilayahTable();
+      renderIdenticalTab();
+      renderVisualGallery();
+      renderPreviewTable();
+
+      if (defaultTab === "GALLERY") switchReportTab("GALLERY");
+      else if (defaultTab === "TABLE") switchReportTab("TABLE");
+      else if (defaultTab === "WILAYAH") switchReportTab("WILAYAH");
+      else switchReportTab("IDENTICAL");
+    } catch (err) {
+      document.getElementById("cloudBannerTitle").textContent = "Gagal Memuat Laporan Cloud";
+      document.getElementById("cloudBannerMeta").textContent = err.message;
+    }
+  }
+
+  document.getElementById("btnOpenCloudHistory").addEventListener("click", async () => {
+    const gasUrl = gasUrlInput.value.trim() || DEFAULT_GAS_URL;
+    const modal = document.getElementById("historyModal");
+    const container = document.getElementById("historyListContainer");
+    modal.classList.add("open");
+    container.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted);">Memuat daftar laporan cloud...</div>`;
+
+    try {
+      const response = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "listCloudReports" })
+      });
+      const json = await response.json();
+      if (!json.success) throw new Error(json.error || "Gagal memuat daftar.");
+
+      if (!json.reports || json.reports.length === 0) {
+        container.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted);">Belum ada laporan yang disimpan ke Cloud.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      json.reports.forEach((rep) => {
+        const shareLink = buildShareableUrl(rep.reportId, "IDENTICAL");
+        const tglStr = rep.createdAt
+          ? new Date(rep.createdAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
+          : "-";
+
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.innerHTML = `
+          <div>
+            <strong style="color:var(--navy-deep); font-size:0.9rem;">${escapeHtml(rep.title)}</strong>
+            <div style="font-size:0.78rem; color:var(--steel-blue); margin-top:2px;">
+              ID: <strong>${escapeHtml(rep.reportId)}</strong> &bull; ${escapeHtml(tglStr)}<br/>
+              Order: ${rep.totalOrder} &bull; Foto Identik: <strong>${rep.totalIdentik}</strong> &bull; Geotagging Dekat: <strong>${rep.totalGeo}</strong>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a href="${escapeHtml(shareLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Buka Laporan</a>
+            <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${escapeAttrJs(shareLink)}'); alert('Link disalin!');">Salin Link</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    } catch (err) {
+      container.innerHTML = `<div style="padding:20px; text-align:center; color:var(--danger-text);">Error: ${escapeHtml(err.message)}</div>`;
+    }
+  });
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeAttrJs(str) {
+    return String(str || "")
+      .replace(/\\/g, "\\\\")
+      .replace(/'/g, "\\'")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\r?\n/g, " ");
   }
 </script>
 </body>
