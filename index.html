@@ -970,7 +970,7 @@
       <div class="form-group">
         <label for="simThreshold">Sensitivitas Kemiripan Foto &amp; Tekstur (%)</label>
         <input type="number" id="simThreshold" class="form-control" value="82" min="60" max="99" />
-        <div class="hint-text">Dicek per Kode Cabang yang sama pada kolom FOTO CA DENGAN UNIT &amp; FOTO CA DENGAN MF.</div>
+        <div class="hint-text">Dicek antar No_order berbeda dalam 1 Kode Cabang yang sama.</div>
       </div>
 
       <div class="form-group">
@@ -1040,7 +1040,7 @@
     <div class="kpi-card cyan">
       <div class="kpi-label">Foto Identik / Mirip</div>
       <div class="kpi-value" id="kpiSimilarPhoto">0</div>
-      <div class="kpi-sub">CA Unit &amp; CA MF dalam 1 cabang</div>
+      <div class="kpi-sub">Antar order berbeda dalam 1 cabang</div>
     </div>
   </div>
 
@@ -1110,8 +1110,8 @@
     <div id="panelIdentical" style="display:none;">
       <div class="identical-header-strip">
         <div>
-          <h3>Laporan Bukti Foto Identik &amp; Tekstur Serupa (Dalam 1 Kode Cabang &amp; Geotagging &lt;= Batas Meter)</h3>
-          <p>Menampilkan pasangan foto CA dengan Unit / CA dengan MF yang terdeteksi duplikat, rotasi, atau memiliki tekstur/latar identik.</p>
+          <h3>Laporan Bukti Foto Identik &amp; Tekstur Serupa (Antar No_order Berbeda dalam 1 Kode Cabang &amp; Geotagging &lt;= Batas Meter)</h3>
+          <p>Menampilkan pasangan foto CA dengan Unit / CA dengan MF antar order berbeda yang terdeteksi duplikat, rotasi, atau memiliki tekstur/latar identik.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <input type="text" id="identicalSearchBox" class="form-control" style="width:240px; background:#FFFFFF;" placeholder="Cari Wilayah / Cabang / No_order..." />
@@ -1563,7 +1563,7 @@
   }
 
   // =========================================================================
-  // TES KONEKSI & UPLOAD FILE EXCEL DATA ORDER
+  // TES KONEKSI & UPLOAD FILE EXCEL DATA ORDER (DEDUPLIKASI NO_ORDER GANDA)
   // =========================================================================
   btnTestGas.addEventListener("click", async () => {
     const url = gasUrlInput.value.trim();
@@ -1657,12 +1657,15 @@
         currentUploadedFileName = file.name.replace(/\.[^/.]+$/, "");
         const uniqueCabang = new Set();
         const uniqueWilayah = new Set();
+        const orderMap = new Map();
+        let mergedDuplicateCount = 0;
 
-        rawOrders = jsonRows.map((row, idx) => {
+        jsonRows.forEach((row, idx) => {
           const wilayah = findColumnValue(row, ["WILAYAH", "REGION", "AREA"]) || "TANPA_WILAYAH";
           const kodeCabang = findColumnValue(row, ["KODE CABANG", "KODE_CABANG", "CABANG ID", "BRANCH CODE", "KODE"]) || "CABANG_UMUM";
           const namaCabang = findColumnValue(row, ["NAMA CABANG", "NAMA_CABANG", "CABANG", "BRANCH NAME"]) || kodeCabang;
-          const noOrder = findColumnValue(row, ["NO_ORDER", "NO ORDER", "NO KONTRAK"]) || `ROW_${idx + 1}`;
+          const rawNoOrder = findColumnValue(row, ["NO_ORDER", "NO ORDER", "NO KONTRAK"]);
+          const noOrder = rawNoOrder || `ROW_${idx + 1}`;
           const nama = findColumnValue(row, ["NAMA_ANGGOTA", "NAMA ANGGOTA", "NAMA NASABAH", "NAMA"]);
           const tglRaw = row["TANGGAL_BOOKING"] !== undefined ? row["TANGGAL_BOOKING"] : findColumnValue(row, ["TANGGAL_BOOKING", "TANGGAL BOOKING", "TGL BOOKING"]);
           const tglBooking = formatExcelDate(tglRaw);
@@ -1675,21 +1678,41 @@
             links[col.key] = findColumnValue(row, col.headers);
           });
 
-          return {
-            rowIndex: idx + 1,
-            wilayah,
-            kodeCabang,
-            namaCabang,
-            noOrder,
-            nama,
-            tglBooking,
-            links
-          };
+          // Gabungkan baris jika No_order & Kode cabang sama agar tidak pernah dibanding dengan dirinya sendiri
+          const dedupKey = rawNoOrder
+            ? `${normalizeKey(kodeCabang)}||${normalizeKey(rawNoOrder)}`
+            : `ROW_${idx + 1}`;
+
+          if (orderMap.has(dedupKey)) {
+            mergedDuplicateCount++;
+            const existing = orderMap.get(dedupKey);
+            if (!existing.nama && nama) existing.nama = nama;
+            if (!existing.tglBooking && tglBooking) existing.tglBooking = tglBooking;
+            ALL_PHOTO_COLS.forEach(col => {
+              if (!existing.links[col.key] && links[col.key]) {
+                existing.links[col.key] = links[col.key];
+              }
+            });
+          } else {
+            orderMap.set(dedupKey, {
+              rowIndex: orderMap.size + 1,
+              wilayah,
+              kodeCabang,
+              namaCabang,
+              noOrder,
+              nama,
+              tglBooking,
+              links
+            });
+          }
         });
 
+        rawOrders = Array.from(orderMap.values());
+
+        const dupInfo = mergedDuplicateCount > 0 ? ` • ${mergedDuplicateCount} baris No_order ganda digabung` : "";
         document.getElementById("fileLabel").textContent =
-          `File dimuat: ${file.name} (${rawOrders.length.toLocaleString("id-ID")} order | ${uniqueCabang.size} cabang | ${uniqueWilayah.size} wilayah)`;
-        statusText.textContent = `Siap memproses ${rawOrders.length.toLocaleString("id-ID")} order.`;
+          `File dimuat: ${file.name} (${rawOrders.length.toLocaleString("id-ID")} order unik | ${uniqueCabang.size} cabang | ${uniqueWilayah.size} wilayah${dupInfo})`;
+        statusText.textContent = `Siap memproses ${rawOrders.length.toLocaleString("id-ID")} order unik.`;
         btnStartAudit.disabled = false;
         btnDownloadZipWilayah.disabled = true;
         btnSendAllWilayahEmails.disabled = true;
@@ -2369,8 +2392,8 @@
         ord.coordPhotoCol = coordPhotoCol;
       });
 
-      // 3. Grouping Per Kode Cabang
-      updateProgress("Membandingkan jarak Geotagging & kemiripan foto per Kode Cabang...", 88);
+      // 3. Grouping Per Kode Cabang (Hanya Bandingkan No_order Berbeda)
+      updateProgress("Membandingkan jarak Geotagging & kemiripan foto antar No_order per Kode Cabang...", 88);
       anomalyPairs = [];
       const orderComparisons = rawOrders.map(() => ({
         nearestKm: null,
@@ -2392,13 +2415,32 @@
         rawOrders.some(o => Boolean(o.links[col.key]))
       );
 
-      branchGroups.forEach((indices) => {
+      const comparedOrderPairs = new Set();
+
+      branchGroups.forEach((indices, branchKey) => {
         for (let a = 0; a < indices.length; a++) {
           const i = indices[a];
           const ordA = rawOrders[i];
+          const normOrderA = normalizeKey(ordA.noOrder);
+
           for (let b = a + 1; b < indices.length; b++) {
             const j = indices[b];
             const ordB = rawOrders[j];
+            const normOrderB = normalizeKey(ordB.noOrder);
+
+            // Jangan pernah bandingkan No_order yang sama dengan dirinya sendiri
+            if (normOrderA && normOrderB && normOrderA === normOrderB) {
+              continue;
+            }
+
+            // Pastikan pasangan No_order yang sama dalam 1 cabang tidak terhitung ganda
+            const pairKey = normOrderA < normOrderB
+              ? `${branchKey}||${normOrderA}||${normOrderB}`
+              : `${branchKey}||${normOrderB}||${normOrderA}`;
+            if (comparedOrderPairs.has(pairKey)) {
+              continue;
+            }
+            comparedOrderPairs.add(pairKey);
 
             let pairDistM = null;
             let pairDistKm = null;
@@ -3282,7 +3324,7 @@
 
     if (identicalPairs.length === 0) {
       container.innerHTML = `<div style="padding:32px; text-align:center; color:var(--text-muted); background:#F8FAFC; border-radius:10px; border:1px dashed var(--border-soft);">
-        Tidak ditemukan pasangan foto identik / tekstur mirip pada cabang &amp; radius Geotagging yang ditentukan.
+        Tidak ditemukan pasangan foto identik / tekstur mirip antar No_order berbeda pada cabang &amp; radius Geotagging yang ditentukan.
       </div>`;
       return;
     }
