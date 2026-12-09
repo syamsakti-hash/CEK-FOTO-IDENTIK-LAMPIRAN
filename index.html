@@ -412,6 +412,13 @@
       border: 1px solid var(--border-soft);
       border-radius: 8px;
       padding: 14px;
+      transition: all 0.25s ease;
+    }
+
+    .progress-box.offline-paused {
+      background: #FFFBEB;
+      border-color: #F59E0B;
+      border-left: 5px solid #D97706;
     }
 
     .progress-top {
@@ -423,6 +430,10 @@
       margin-bottom: 8px;
       flex-wrap: wrap;
       gap: 8px;
+    }
+
+    .progress-box.offline-paused .progress-top {
+      color: #92400E;
     }
 
     .progress-track {
@@ -438,6 +449,10 @@
       width: 0%;
       background: linear-gradient(90deg, var(--tech-blue), var(--cyan-vibrant));
       transition: width 0.25s ease;
+    }
+
+    .progress-box.offline-paused .progress-fill {
+      background: linear-gradient(90deg, #D97706, #F59E0B);
     }
 
     .kpi-grid {
@@ -778,7 +793,6 @@
       gap: 4px;
     }
 
-    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -903,7 +917,7 @@
 <header>
   <div class="brand-title">
     <h1>Sistem Audit Foto, Tekstur & Geotagging Per Cabang / Wilayah</h1>
-    <p>Kapasitas &gt; 20.000 Link &bull; Isolasi Cek Per Kode Cabang &bull; Report Excel &amp; Auto-Email Per Wilayah</p>
+    <p>Mode Paralel Cepat &bull; Auto-Resume Jaringan &bull; Report Excel &amp; Auto-Email Per Wilayah</p>
   </div>
   <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
     <button type="button" class="btn btn-warn btn-sm" id="btnOpenEmailMasterModal">Master Email Wilayah</button>
@@ -935,6 +949,7 @@
       <h2>1. Konfigurasi Koneksi, Parameter Jarak &amp; Upload Data</h2>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <a id="btnOpenConnectedSheet" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="display:none;">Buka Google Sheets Database</a>
+        <button type="button" class="btn btn-outline btn-sm" id="btnClearLocalCache" title="Hapus cache fitur foto lokal di browser">Reset Cache Foto (<span id="localCacheCountBadge">0</span>)</button>
         <button type="button" class="btn btn-outline btn-sm" id="btnTestGas">Tes Koneksi Apps Script</button>
       </div>
     </div>
@@ -943,7 +958,7 @@
       <div class="form-group">
         <label for="gasUrl">URL Web App Google Apps Script (Proxy, Sheets &amp; Email)</label>
         <input type="url" id="gasUrl" class="form-control" placeholder="https://script.google.com/macros/s/...../exec" />
-        <div class="hint-text">Menghubungkan proxy foto, database Google Sheets, dan pengiriman email wilayah.</div>
+        <div class="hint-text">Menghubungkan proxy foto paralel, database Google Sheets, dan pengiriman email wilayah.</div>
       </div>
 
       <div class="form-group">
@@ -961,11 +976,11 @@
       <div class="form-group">
         <label for="concurrencyInput">Kecepatan Paralel (Worker Batch)</label>
         <select id="concurrencyInput" class="form-control">
-          <option value="2">2 Worker (Stabil untuk Koneksi Lambat)</option>
-          <option value="3" selected>3 Worker (Optimal untuk &gt; 20.000 Link)</option>
-          <option value="4">4 Worker (Cepat - Koneksi Stabil)</option>
+          <option value="3">3 Worker (Stabil — Koneksi Standar)</option>
+          <option value="4" selected>4 Worker (Cepat — Rekomendasi fetchAll)</option>
+          <option value="6">6 Worker (Turbo — Koneksi Fiber Cepat)</option>
         </select>
-        <div class="hint-text">Setiap worker menarik 10 link per request dengan mode hemat RAM (Extract-and-Discard).</div>
+        <div class="hint-text">Dilengkapi Auto-Pause/Resume saat internet putus &amp; Checkpoint IndexedDB.</div>
       </div>
     </div>
 
@@ -1058,7 +1073,7 @@
       </button>
     </div>
 
-    <!-- PANEL TAB 1: REKAP PER WILAYAH, DOWNLOAD EXCEL WILAYAH & KIRIM EMAIL -->
+    <!-- PANEL TAB 1: REKAP PER WILAYAH -->
     <div id="panelWilayah">
       <div class="wilayah-banner-strip">
         <div>
@@ -1168,14 +1183,14 @@
   <div id="lightboxCaption" class="lightbox-caption"></div>
 </div>
 
-<!-- Modal Master Email Wilayah (Upload Excel & Edit Langsung ke Google Sheets) -->
+<!-- Modal Master Email Wilayah -->
 <div class="modal-backdrop" id="emailMasterModal" onclick="if(event.target===this) closeEmailMasterModal()">
   <div class="dialog-box">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-soft); padding-bottom:10px; flex-wrap:wrap; gap:8px;">
       <div>
         <h3 style="font-size:1.05rem; color:var(--navy-deep);">Master Email Per Wilayah (Sinkronisasi Google Sheets)</h3>
         <p style="font-size:0.78rem; color:var(--text-muted);">
-          Placeholder yang didukung di Subject/Body: <code>{{WILAYAH}}</code>, <code>{{TOTAL_ORDER}}</code>, <code>{{TOTAL_TEMUAN}}</code>, <code>{{DAFTAR_CABANG}}</code>, <code>{{TANGGAL_AUDIT}}</code>
+          Placeholder: <code>{{WILAYAH}}</code>, <code>{{TOTAL_ORDER}}</code>, <code>{{TOTAL_TEMUAN}}</code>, <code>{{DAFTAR_CABANG}}</code>, <code>{{TANGGAL_AUDIT}}</code>
         </p>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1263,7 +1278,6 @@
   // =========================================================================
   const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyWySEiVuyhihfZzvPvprt35LoBgOeCc97csLSiMjiOIzi9QMzmwNs30lHyhUhHZ6I8/exec";
 
-  // Kolom foto yang akan dicek kemiripan visualnya dalam 1 Kode Cabang
   const SIMILARITY_PHOTO_COLS = [
     { key: "CA_UNIT",     label: "FOTO CA DENGAN UNIT", headers: ["FOTO CA DENGAN UNIT", "LINK FOTO CA DENGAN UNIT", "FOTO_CA_DENGAN_UNIT"] },
     { key: "CA_MF",       label: "FOTO CA DENGAN MF",   headers: ["FOTO CA DENGAN MF", "LINK FOTO CA DENGAN MF", "FOTO_CA_DENGAN_MF"] },
@@ -1283,9 +1297,6 @@
   let wilayahSummaryList = [];
   let emailMasterRows = [];
 
-  // Cache 2 lapis agar hemat RAM untuk > 20.000 link:
-  // 1. featureCache: hanya menyimpan vektor numerik & EXIF GPS (~1.2 KB/foto)
-  // 2. visualBlobCache: hanya menyimpan blob/objectUrl untuk foto yang masuk temuan saja
   let featureCache = new Map();
   let visualBlobCache = new Map();
 
@@ -1310,7 +1321,182 @@
     localStorage.setItem("sehati_gas_proxy_url", gasUrlInput.value.trim());
   });
 
+  // =========================================================================
+  // INDEXEDDB CHECKPOINT CACHE (RESUME OTOMATIS JIKA REFRESH / CRASH)
+  // =========================================================================
+  const IDB_NAME = "ASP_Audit_FeatureCache_DB";
+  const IDB_STORE = "url_features";
+  const IDB_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function openFeatureDB() {
+    return new Promise((resolve) => {
+      if (!window.indexedDB) return resolve(null);
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE, { keyPath: "url" });
+        }
+      };
+      req.onsuccess = (e) => resolve(e.target.result);
+      req.onerror = () => resolve(null);
+    });
+  }
+
+  async function saveFeaturesBatchToIDB(entriesArray) {
+    if (!entriesArray || entriesArray.length === 0) return;
+    try {
+      const db = await openFeatureDB();
+      if (!db) return;
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      const store = tx.objectStore(IDB_STORE);
+      const now = Date.now();
+      for (const item of entriesArray) {
+        if (item.data && item.data.ok) {
+          store.put({ url: item.url, savedAt: now, data: item.data });
+        }
+      }
+      await new Promise((res) => {
+        tx.oncomplete = res;
+        tx.onerror = res;
+      });
+      db.close();
+    } catch (_) {}
+  }
+
+  async function loadCachedFeaturesFromIDB(targetUrlSet) {
+    const loadedMap = new Map();
+    try {
+      const db = await openFeatureDB();
+      if (!db) return loadedMap;
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const store = tx.objectStore(IDB_STORE);
+      const now = Date.now();
+
+      await new Promise((resolve) => {
+        const cursorReq = store.openCursor();
+        cursorReq.onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            const val = cursor.value;
+            if (val && val.url && targetUrlSet.has(val.url) && (now - (val.savedAt || 0)) <= IDB_TTL_MS) {
+              loadedMap.set(val.url, val.data);
+            }
+            cursor.continue();
+          } else {
+            resolve();
+          }
+        };
+        cursorReq.onerror = () => resolve();
+      });
+      db.close();
+    } catch (_) {}
+    return loadedMap;
+  }
+
+  async function refreshIDBCountBadge() {
+    try {
+      const db = await openFeatureDB();
+      if (!db) return;
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const countReq = tx.objectStore(IDB_STORE).count();
+      countReq.onsuccess = () => {
+        const badge = document.getElementById("localCacheCountBadge");
+        if (badge) badge.textContent = (countReq.result || 0).toLocaleString("id-ID");
+      };
+      db.close();
+    } catch (_) {}
+  }
+
+  document.getElementById("btnClearLocalCache").addEventListener("click", async () => {
+    const ok = confirm("Hapus semua cache fitur foto di browser ini? (Gunakan jika ingin mengunduh ulang seluruh foto dari awal)");
+    if (!ok) return;
+    try {
+      const db = await openFeatureDB();
+      if (db) {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).clear();
+        await new Promise((res) => { tx.oncomplete = res; tx.onerror = res; });
+        db.close();
+      }
+      featureCache.clear();
+      await refreshIDBCountBadge();
+      alert("Cache fitur foto berhasil dibersihkan.");
+    } catch (_) {}
+  });
+
+  // =========================================================================
+  // DETEKSI KONEKSI INTERNET & AUTO-PAUSE / AUTO-RESUME
+  // =========================================================================
+  let networkPausePromise = null;
+
+  function setProgressOfflineVisual(isOffline, msgText) {
+    const box = document.getElementById("progressBox");
+    const stageEl = document.getElementById("progressStage");
+    if (!box || !stageEl) return;
+    if (isOffline) {
+      box.classList.add("offline-paused");
+      stageEl.textContent = msgText || "Koneksi internet terputus! Menunggu internet tersambung kembali (otomatis lanjut)...";
+    } else {
+      box.classList.remove("offline-paused");
+    }
+  }
+
+  async function checkRealInternetAlive() {
+    if (!navigator.onLine) return false;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4500);
+    try {
+      await fetch("https://www.gstatic.com/generate_204?t=" + Date.now(), {
+        method: "GET",
+        mode: "no-cors",
+        cache: "no-store",
+        signal: ctrl.signal
+      });
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function waitForInternetRestored() {
+    if (networkPausePromise) return networkPausePromise;
+
+    networkPausePromise = (async () => {
+      setProgressOfflineVisual(true, "Koneksi internet terputus! Proses dijeda sementara & otomatis lanjut saat online...");
+      while (!abortAuditFlag) {
+        const alive = await checkRealInternetAlive();
+        if (alive) {
+          setProgressOfflineVisual(false);
+          break;
+        }
+        await new Promise((resolve) => {
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            window.removeEventListener("online", finish);
+            resolve();
+          };
+          window.addEventListener("online", finish);
+          setTimeout(finish, 3500);
+        });
+      }
+      networkPausePromise = null;
+    })();
+
+    return networkPausePromise;
+  }
+
+  window.addEventListener("offline", () => {
+    if (!btnStartAudit.disabled) return;
+    setProgressOfflineVisual(true, "Koneksi internet terputus! Menunggu internet tersambung kembali (otomatis lanjut)...");
+  });
+
   window.addEventListener("DOMContentLoaded", () => {
+    refreshIDBCountBadge();
     const params = new URLSearchParams(window.location.search);
     const reportId = params.get("report");
     const defaultTab = params.get("tab");
@@ -1841,40 +2027,74 @@
   }
 
   // =========================================================================
-  // PIPELINE SKALA BESAR (> 20.000 LINK): PARALLEL WORKER + EXTRACT & DISCARD
+  // PIPELINE SKALA BESAR (> 20.000 LINK): AUTO-RESUME JARINGAN + INDEXEDDB
   // =========================================================================
   const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   function updateProgress(stage, pct) {
     const box = document.getElementById("progressBox");
     box.style.display = "block";
-    document.getElementById("progressStage").textContent = stage;
+    if (!box.classList.contains("offline-paused")) {
+      document.getElementById("progressStage").textContent = stage;
+    }
     document.getElementById("progressPercent").textContent = `${Math.round(pct)}%`;
     document.getElementById("progressFill").style.width = `${Math.min(100, Math.round(pct))}%`;
   }
 
-  async function postFetchBatchOnce(gasUrl, urlsBatch) {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 50000);
-    try {
-      const response = await fetch(gasUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "fetchImages", urls: urlsBatch }),
-        signal: controller.signal
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      if (!data.success) throw new Error(data.error || "Gagal mengambil batch gambar.");
-      return data.results || [];
-    } finally {
-      clearTimeout(timeoutId);
+  async function postFetchBatchWithAutoResume(gasUrl, urlsBatch) {
+    let serverRetryCount = 0;
+
+    while (!abortAuditFlag) {
+      if (!navigator.onLine) {
+        await waitForInternetRestored();
+        continue;
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 50000);
+
+      try {
+        const response = await fetch(gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "fetchImages", urls: urlsBatch }),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          throw new Error(`HTTP_SERVER_${response.status}`);
+        }
+        const data = await response.json();
+        if (!data.success) {
+          throw new Error(data.error || "SERVER_ERROR");
+        }
+        return data.results || [];
+      } catch (err) {
+        clearTimeout(timeoutId);
+        if (abortAuditFlag) throw err;
+
+        const isAlive = await checkRealInternetAlive();
+        if (!isAlive) {
+          await waitForInternetRestored();
+          continue;
+        }
+
+        serverRetryCount++;
+        if (serverRetryCount <= 2) {
+          await sleepMs(1200 * serverRetryCount);
+          continue;
+        }
+        throw err;
+      }
     }
+    return [];
   }
 
-  // Ekstrak vektor fitur & EXIF lalu langsung buang Blob dari RAM
   async function extractFeaturesOnlyAndDiscardBlob(items, targetFeatureMap, ocrWorkerRef, geoImageUrlSet) {
     const failedUrls = [];
+    const newlyExtractedForIDB = [];
+
     for (const item of items) {
       if (!item.ok || !item.base64) {
         targetFeatureMap.set(item.url, { ok: false, status: item.status, error: item.error || "Gagal dimuat" });
@@ -1905,31 +2125,38 @@
         const img = await loadImageFromBlob(blob);
         const features = computeVisualFeatures(img);
 
-        // Simpan HANYA vektor fitur ringan (~1.2 KB), Blob otomatis ter-GC dari RAM
-        targetFeatureMap.set(item.url, {
+        const featRecord = {
           ok: true,
           status: item.status,
           exifGps: exifGps || ocrCoord,
           features
-        });
+        };
+
+        targetFeatureMap.set(item.url, featRecord);
+        newlyExtractedForIDB.push({ url: item.url, data: featRecord });
       } catch (decodeErr) {
         targetFeatureMap.set(item.url, { ok: false, status: item.status, error: "File gambar rusak / gagal dekode" });
       }
     }
+
+    if (newlyExtractedForIDB.length > 0) {
+      await saveFeaturesBatchToIDB(newlyExtractedForIDB);
+    }
+
     return failedUrls;
   }
 
-  // Penarikan khusus gambar yang benar-benar masuk daftar temuan (untuk galeri visual)
   async function fetchVisualBlobsForAnomalies(gasUrl, neededUrls) {
     const toFetch = Array.from(neededUrls).filter(u => u && u.startsWith("http") && !isMapUrl(u) && !visualBlobCache.has(u));
     if (toFetch.length === 0) return;
 
-    const BATCH_VIS = 8;
+    const BATCH_VIS = 10;
     for (let i = 0; i < toFetch.length; i += BATCH_VIS) {
+      if (abortAuditFlag) break;
       const chunk = toFetch.slice(i, i + BATCH_VIS);
       updateProgress(`Mengunduh foto bukti temuan (${Math.min(i + BATCH_VIS, toFetch.length)}/${toFetch.length})...`, 92);
       try {
-        const items = await postFetchBatchOnce(gasUrl, chunk);
+        const items = await postFetchBatchWithAutoResume(gasUrl, chunk);
         for (const item of items) {
           if (item.ok && item.base64) {
             const blob = base64ToBlob(item.base64, item.mimeType);
@@ -1945,10 +2172,9 @@
           }
         }
       } catch (_) {
-        // Fallback per 1 URL jika batch bukti gagal
         for (const u of chunk) {
           try {
-            const single = await postFetchBatchOnce(gasUrl, [u]);
+            const single = await postFetchBatchWithAutoResume(gasUrl, [u]);
             if (single[0] && single[0].ok && single[0].base64) {
               const blob = base64ToBlob(single[0].base64, single[0].mimeType);
               const objectUrl = URL.createObjectURL(blob);
@@ -1963,7 +2189,8 @@
 
   btnStopAudit.addEventListener("click", () => {
     abortAuditFlag = true;
-    statusText.textContent = "Menghentikan proses setelah batch berjalan selesai...";
+    setProgressOfflineVisual(false);
+    statusText.textContent = "Menghentikan proses... (Progres foto sudah tersimpan otomatis di cache browser)";
   });
 
   btnStartAudit.addEventListener("click", async () => {
@@ -1979,12 +2206,13 @@
 
     localStorage.setItem("sehati_gas_proxy_url", gasUrl);
     abortAuditFlag = false;
+    setProgressOfflineVisual(false);
     btnStartAudit.disabled = true;
     btnStopAudit.style.display = "inline-flex";
     btnDownloadZipWilayah.disabled = true;
     btnSendAllWilayahEmails.disabled = true;
     btnSaveCloud.disabled = true;
-    statusText.textContent = "Memulai analisis skala besar...";
+    statusText.textContent = "Memeriksa cache lokal & memulai analisis paralel...";
 
     visualBlobCache.forEach((val) => {
       if (val && val.objectUrl && val.objectUrl.startsWith("blob:")) {
@@ -1996,11 +2224,9 @@
 
     const distLimitMeters = parseFloat(document.getElementById("distThreshold").value) || 50;
     const simLimitPct = parseFloat(document.getElementById("simThreshold").value) || 82;
-    const concurrency = parseInt(document.getElementById("concurrencyInput").value, 10) || 3;
+    const concurrency = parseInt(document.getElementById("concurrencyInput").value, 10) || 4;
 
     try {
-      // 1. Kumpulkan URL unik yang benar-benar perlu di-fetch sebagai gambar
-      // (Kolom GEOTAGGING yang sudah berupa teks koordinat dilewati agar hemat request)
       const urlSet = new Set();
       const geoImageUrlSet = new Set();
 
@@ -2019,16 +2245,22 @@
       });
 
       const uniqueUrls = Array.from(urlSet);
+
+      updateProgress("Memuat checkpoint cache dari browser...", 2);
+      const restoredFromIDB = await loadCachedFeaturesFromIDB(urlSet);
+      restoredFromIDB.forEach((val, key) => featureCache.set(key, val));
+
+      const urlsToDownload = uniqueUrls.filter(u => !featureCache.has(u));
       const allFailedUrls = [];
       const ocrWorkerRef = { worker: null };
 
-      const BATCH_SIZE = 10;
+      const BATCH_SIZE = 12;
       const batches = [];
-      for (let i = 0; i < uniqueUrls.length; i += BATCH_SIZE) {
-        batches.push(uniqueUrls.slice(i, i + BATCH_SIZE));
+      for (let i = 0; i < urlsToDownload.length; i += BATCH_SIZE) {
+        batches.push(urlsToDownload.slice(i, i + BATCH_SIZE));
       }
 
-      let processedUrls = 0;
+      let processedNewUrls = 0;
       let nextBatchIdx = 0;
       const startTime = Date.now();
 
@@ -2039,25 +2271,28 @@
           const batch = batches[myIdx];
 
           try {
-            const items = await postFetchBatchOnce(gasUrl, batch);
+            const items = await postFetchBatchWithAutoResume(gasUrl, batch);
+            if (abortAuditFlag) break;
             const failed = await extractFeaturesOnlyAndDiscardBlob(items, featureCache, ocrWorkerRef, geoImageUrlSet);
             allFailedUrls.push(...failed);
           } catch (batchErr) {
-            allFailedUrls.push(...batch);
+            if (!abortAuditFlag) allFailedUrls.push(...batch);
           }
 
-          processedUrls += batch.length;
+          processedNewUrls += batch.length;
+          const totalDone = restoredFromIDB.size + Math.min(processedNewUrls, urlsToDownload.length);
           const elapsedSec = Math.max(1, (Date.now() - startTime) / 1000);
-          const rate = processedUrls / elapsedSec;
-          const etaSec = Math.round((uniqueUrls.length - processedUrls) / Math.max(0.1, rate));
+          const rate = processedNewUrls / elapsedSec;
+          const etaSec = Math.round((urlsToDownload.length - processedNewUrls) / Math.max(0.1, rate));
           const etaMin = Math.floor(etaSec / 60);
           const etaRemSec = etaSec % 60;
+          const cacheNote = restoredFromIDB.size > 0 ? ` (${restoredFromIDB.size.toLocaleString("id-ID")} dari cache)` : "";
 
           updateProgress(
-            `Ekstraksi fitur foto (${Math.min(processedUrls, uniqueUrls.length).toLocaleString("id-ID")}/${uniqueUrls.length.toLocaleString("id-ID")} link) • Estimasi sisa: ${etaMin}m ${etaRemSec}d`,
-            (processedUrls / Math.max(1, uniqueUrls.length)) * 78
+            `Ekstraksi fitur (${totalDone.toLocaleString("id-ID")}/${uniqueUrls.length.toLocaleString("id-ID")} link)${cacheNote} • Sisa: ${etaMin}m ${etaRemSec}d`,
+            (totalDone / Math.max(1, uniqueUrls.length)) * 78
           );
-          await sleepMs(120);
+          await sleepMs(60);
         }
       }
 
@@ -2068,36 +2303,38 @@
       await Promise.all(workers);
 
       if (abortAuditFlag) {
+        await refreshIDBCountBadge();
         throw new Error("Proses dihentikan oleh pengguna.");
       }
 
-      // Retry batch kecil untuk URL yang gagal pada gelombang pertama
       if (allFailedUrls.length > 0) {
         const uniqueFailed = Array.from(new Set(allFailedUrls));
         updateProgress(`Mencoba ulang ${uniqueFailed.length} link yang tertunda...`, 80);
-        for (let i = 0; i < uniqueFailed.length; i += 3) {
+        for (let i = 0; i < uniqueFailed.length; i += 4) {
           if (abortAuditFlag) break;
-          const retryChunk = uniqueFailed.slice(i, i + 3);
+          const retryChunk = uniqueFailed.slice(i, i + 4);
           try {
-            const items = await postFetchBatchOnce(gasUrl, retryChunk);
+            const items = await postFetchBatchWithAutoResume(gasUrl, retryChunk);
             await extractFeaturesOnlyAndDiscardBlob(items, featureCache, ocrWorkerRef, geoImageUrlSet);
           } catch (_) {
             for (const singleU of retryChunk) {
               try {
-                const sItem = await postFetchBatchOnce(gasUrl, [singleU]);
+                const sItem = await postFetchBatchWithAutoResume(gasUrl, [singleU]);
                 await extractFeaturesOnlyAndDiscardBlob(sItem, featureCache, ocrWorkerRef, geoImageUrlSet);
               } catch (__) {
                 featureCache.set(singleU, { ok: false, status: 0, error: "Gagal dimuat / Timeout" });
               }
             }
           }
-          await sleepMs(200);
+          await sleepMs(100);
         }
       }
 
       if (ocrWorkerRef.worker) {
         await ocrWorkerRef.worker.terminate();
       }
+
+      await refreshIDBCountBadge();
 
       // 2. Resolusi Koordinat Tiap Order
       updateProgress("Memetakan koordinat Geotagging & mengelompokkan per Kode Cabang...", 84);
@@ -2132,7 +2369,7 @@
         ord.coordPhotoCol = coordPhotoCol;
       });
 
-      // 3. Grouping Per Kode Cabang (Hanya membandingkan order dalam cabang yang sama)
+      // 3. Grouping Per Kode Cabang
       updateProgress("Membandingkan jarak Geotagging & kemiripan foto per Kode Cabang...", 88);
       anomalyPairs = [];
       const orderComparisons = rawOrders.map(() => ({
@@ -2223,7 +2460,6 @@
               }
             }
 
-            // Cek Kemiripan Foto (wajib jarak geotagging <= distLimitMeters)
             activeSimCols.forEach((col) => {
               const urlA = ordA.links[col.key];
               const urlB = ordB.links[col.key];
@@ -2410,10 +2646,13 @@
       if (!abortAuditFlag) {
         alert("Terjadi kesalahan saat proses audit: " + err.message);
       }
-      statusText.textContent = abortAuditFlag ? "Proses dihentikan." : "Proses terhenti karena error.";
+      statusText.textContent = abortAuditFlag
+        ? "Proses dihentikan (progres tersimpan di cache browser)."
+        : "Proses terhenti karena error.";
     } finally {
       btnStartAudit.disabled = false;
       btnStopAudit.style.display = "none";
+      setProgressOfflineVisual(false);
     }
   });
 
@@ -2453,7 +2692,6 @@
   function createWorkbookForWilayah(wObj) {
     const wb = XLSX.utils.book_new();
 
-    // SHEET 1: Hasil_Audit_Lengkap (Hanya berisi order bermasalah/temuan saja)
     const sheet1Rows = wObj.temuanOrders.map(r => {
       const rowObj = {
         "Wilayah": r.wilayah,
@@ -2505,7 +2743,6 @@
     ];
     XLSX.utils.book_append_sheet(wb, ws1, "Hasil_Audit_Lengkap");
 
-    // SHEET 2: PENJELASAN TERKAIT TEMUAN
     const sheet2Rows = wObj.pairs.length > 0
       ? wObj.pairs.map((p, idx) => {
           const penjelasan = p.typeCategory === "GEO"
@@ -2632,7 +2869,6 @@
       return false;
     }
 
-    // Jika 0 temuan, otomatis dilewati (tidak dikirim)
     if (wObj.temuanOrders.length === 0) {
       wObj.emailStatus = "Dilewati (0 Temuan)";
       renderWilayahTable();
@@ -2749,7 +2985,7 @@
   });
 
   // =========================================================================
-  // MODAL MASTER EMAIL WILAYAH (UPLOAD EXCEL + EDIT + SIMPAN KE SHEETS)
+  // MODAL MASTER EMAIL WILAYAH
   // =========================================================================
   document.getElementById("btnOpenEmailMasterModal").addEventListener("click", openEmailMasterModal);
 
@@ -2789,7 +3025,6 @@
     const tbody = document.getElementById("emailMasterTbody");
     tbody.innerHTML = "";
 
-    // Otomatis tambahkan wilayah dari Excel yang baru diupload jika belum ada di master
     wilayahSummaryList.forEach(w => {
       if (!emailMasterRows.some(r => normalizeKey(r.wilayah) === normalizeKey(w.wilayah))) {
         emailMasterRows.push({
@@ -3253,7 +3488,6 @@
         }
       }
 
-      // Simpan hanya order temuan untuk hemat ruang Cloud
       const temuanOnly = auditedResults.filter(r => r.hasGeoAnomaly || r.hasPhotoAnomaly).map(r => ({
         rowIndex: r.rowIndex,
         wilayah: r.wilayah,
