@@ -1125,7 +1125,7 @@
           <option value="4" selected>4 Worker (Cepat — Rekomendasi fetchAll)</option>
           <option value="6">6 Worker (Turbo — Koneksi Fiber Cepat)</option>
         </select>
-        <div class="hint-text">Dilengkapi Auto-Pause/Resume saat internet putus &amp; Checkpoint IndexedDB.</div>
+        <div class="hint-text">Cache IndexedDB aktif 35 hari (aman untuk rekap 1 bulan penuh tgl 1–30).</div>
       </div>
     </div>
 
@@ -1257,7 +1257,7 @@
       <div class="identical-header-strip">
         <div>
           <h3>Laporan Bukti Foto Identik &amp; Tekstur Serupa (Antar No_order Berbeda dalam 1 Kode Cabang &amp; Geotagging &lt;= Batas Meter)</h3>
-          <p>Menampilkan pasangan foto CA dengan Unit / CA dengan MF antar order berbeda yang terdeteksi duplikat, rotasi, atau memiliki tekstur/latar identik.</p>
+          <p>Menampilkan pasangan foto CA dengan Unit / CA dengan MF antar order berbeda yang terdeteksi duplikat, rotasi, atau memiliki tekstur/latar identik (foto otomatis dimuat saat di-scroll).</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <input type="text" id="identicalSearchBox" class="form-control" style="width:240px; background:#FFFFFF;" placeholder="Cari Wilayah / Cabang / No_order..." />
@@ -1277,7 +1277,7 @@
           <option value="PHOTO">Hanya Foto Sama / Tekstur Identik</option>
         </select>
         <input type="text" id="gallerySearchBox" class="form-control" style="width:260px;" placeholder="Cari Wilayah / Cabang / No_order..." />
-        <span style="font-size:0.78rem; color:var(--text-muted);">Klik pada foto untuk memperbesar tampilan penuh.</span>
+        <span style="font-size:0.78rem; color:var(--text-muted);">Klik pada foto untuk memperbesar tampilan penuh (foto otomatis dimuat saat di-scroll).</span>
       </div>
 
       <div class="gallery-grid" id="galleryContainer"></div>
@@ -1609,11 +1609,11 @@
   }
 
   // =========================================================================
-  // INDEXEDDB CHECKPOINT CACHE (RESUME OTOMATIS JIKA REFRESH / CRASH)
+  // INDEXEDDB CHECKPOINT CACHE (MASA BERLAKU 35 HARI UNTUK AUDIT 1 BULAN)
   // =========================================================================
   const IDB_NAME = "ASP_Audit_FeatureCache_DB";
   const IDB_STORE = "url_features";
-  const IDB_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+  const IDB_TTL_MS = 35 * 24 * 60 * 60 * 1000;
 
   function openFeatureDB() {
     return new Promise((resolve) => {
@@ -2347,7 +2347,6 @@
     const ctx = canvas.getContext("2d");
     ctx.drawImage(img, 0, 0, w, h);
 
-    // Antre OCR agar 1 worker WASM tidak dipanggil paralel bersamaan
     const runTask = async () => {
       const res1 = await withTimeout(worker.recognize(canvas), 7500, "OCR_PASS_TIMEOUT");
       const coord1 = extractCoordinatesFromText(res1 && res1.data ? res1.data.text : "");
@@ -2373,7 +2372,7 @@
   }
 
   // =========================================================================
-  // PIPELINE SKALA BESAR: AUTO-RESUME JARINGAN + INDEXEDDB + ANTI-HANG
+  // PIPELINE SKALA BESAR: AUTO-RESUME JARINGAN + INDEXEDDB + LAZY-LOAD GALERI
   // =========================================================================
   const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -2490,12 +2489,26 @@
     return failedUrls;
   }
 
-  async function fetchVisualBlobsForAnomalies(gasUrl, neededUrls) {
-    // Batasi pra-unduh visual maksimal 120 foto bukti agar tidak hang jika temuan ratusan; sisanya tetap bisa dibuka via link asli
-    const toFetch = Array.from(neededUrls)
-      .filter(u => u && u.startsWith("http") && !isMapUrl(u) && !visualBlobCache.has(u))
-      .slice(0, 120);
+  // Pra-unduh 120 foto bukti pertama dengan prioritas Foto Identik/Mirip lebih dulu
+  async function fetchVisualBlobsForAnomalies(gasUrl, pairsList) {
+    const orderedUrls = [];
+    const seen = new Set();
 
+    const sortedPairs = [...pairsList].sort((a, b) => {
+      if (a.typeCategory === b.typeCategory) return 0;
+      return a.typeCategory === "PHOTO" ? -1 : 1;
+    });
+
+    sortedPairs.forEach(p => {
+      [p.url1, p.url2].forEach(u => {
+        if (u && u.startsWith("http") && !isMapUrl(u) && !visualBlobCache.has(u) && !seen.has(u)) {
+          seen.add(u);
+          orderedUrls.push(u);
+        }
+      });
+    });
+
+    const toFetch = orderedUrls.slice(0, 120);
     if (toFetch.length === 0) return;
 
     const BATCH_VIS = 8;
@@ -2523,13 +2536,86 @@
           }
         }
       } catch (_) {
-        chunk.forEach(u => {
-          if (!visualBlobCache.has(u)) {
-            visualBlobCache.set(u, { ok: false, error: "Timeout unduh preview" });
+        // Biarkan kosong agar otomatis dimuat via Lazy-Loader saat kartu di-scroll
+      }
+    }
+  }
+
+  // Auto Lazy-Loader untuk foto yang belum terunduh saat kartu masuk ke layar
+  const lazyUrlQueue = new Set();
+  let lazyFetchRunning = false;
+
+  async function processLazyUrlQueue() {
+    if (lazyFetchRunning || lazyUrlQueue.size === 0) return;
+    const gasUrl = gasUrlInput.value.trim();
+    if (!gasUrl) return;
+
+    lazyFetchRunning = true;
+    try {
+      while (lazyUrlQueue.size > 0) {
+        const batch = Array.from(lazyUrlQueue).slice(0, 4);
+        batch.forEach(u => lazyUrlQueue.delete(u));
+
+        try {
+          const items = await postFetchBatchWithAutoResume(gasUrl, batch, 20000, 0);
+          for (const item of items) {
+            if (item.ok && item.base64) {
+              const blob = base64ToBlob(item.base64, item.mimeType);
+              const objectUrl = URL.createObjectURL(blob);
+              const feat = featureCache.get(item.url);
+              visualBlobCache.set(item.url, {
+                ok: true,
+                objectUrl,
+                features: feat ? feat.features : null
+              });
+            } else {
+              visualBlobCache.set(item.url, { ok: false, error: item.error || "Gagal dimuat" });
+            }
+          }
+        } catch (_) {
+          batch.forEach(u => visualBlobCache.set(u, { ok: false, error: "Timeout memuat preview" }));
+        }
+
+        document.querySelectorAll(".photo-frame[data-lazy-url]").forEach(frame => {
+          const u = frame.getAttribute("data-lazy-url");
+          const vis = visualBlobCache.get(u);
+          if (!vis) return;
+          frame.removeAttribute("data-lazy-url");
+          const orderNo = frame.getAttribute("data-order") || "";
+          const nama = frame.getAttribute("data-nama") || "";
+          const detail = frame.getAttribute("data-detail") || "";
+          if (vis.ok && vis.objectUrl) {
+            frame.innerHTML = `<img src="${vis.objectUrl}" alt="Foto ${escapeHtml(orderNo)}" onclick="openLightbox('${escapeAttrJs(vis.objectUrl)}', 'Order ${escapeAttrJs(orderNo)} - ${escapeAttrJs(nama)} | ${escapeAttrJs(detail)}')" />`;
+          } else {
+            frame.innerHTML = `<div class="photo-missing">Foto gagal dimuat (${escapeHtml(vis.error || "Error")})<br/><a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">Buka Link Foto Asli di Tab Baru</a></div>`;
           }
         });
       }
+    } finally {
+      lazyFetchRunning = false;
     }
+  }
+
+  const photoLazyObserver = new IntersectionObserver((entries) => {
+    let added = false;
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const frame = entry.target;
+      const u = frame.getAttribute("data-lazy-url");
+      if (u && !visualBlobCache.has(u)) {
+        lazyUrlQueue.add(u);
+        added = true;
+      }
+      photoLazyObserver.unobserve(frame);
+    });
+    if (added) processLazyUrlQueue();
+  }, { rootMargin: "350px" });
+
+  function attachLazyObservers(containerEl) {
+    if (!containerEl) return;
+    containerEl.querySelectorAll(".photo-frame[data-lazy-url]").forEach(frame => {
+      photoLazyObserver.observe(frame);
+    });
   }
 
   btnStopAudit.addEventListener("click", () => {
@@ -2559,6 +2645,7 @@
     btnSaveCloud.disabled = true;
     statusText.textContent = "Memeriksa cache lokal & memulai analisis paralel...";
 
+    lazyUrlQueue.clear();
     visualBlobCache.forEach((val) => {
       if (val && val.objectUrl && val.objectUrl.startsWith("blob:")) {
         URL.revokeObjectURL(val.objectUrl);
@@ -2653,7 +2740,6 @@
         throw new Error("Proses dihentikan oleh pengguna.");
       }
 
-      // Fast-Retry terbatas (maks 40 link tertunda, paralel 4 batch, tanpa loop 1-by-1 50s yang bikin nyangkut)
       if (allFailedUrls.length > 0) {
         const uniqueFailed = Array.from(new Set(allFailedUrls)).filter(u => !featureCache.has(u) || !featureCache.get(u).ok);
         const retryTargets = uniqueFailed.slice(0, 40);
@@ -2727,7 +2813,7 @@
         ord.coordPhotoCol = coordPhotoCol;
       });
 
-      // 3. Grouping Per Kode Cabang (Non-blocking agar UI tidak freeze pada cabang besar)
+      // 3. Grouping Per Kode Cabang
       updateProgress("Membandingkan jarak Geotagging & kemiripan foto antar No_order per Kode Cabang...", 87);
       await sleepMs(10);
 
@@ -2920,13 +3006,8 @@
         throw new Error("Proses dihentikan oleh pengguna.");
       }
 
-      // 4. Tarik Foto Asli KHUSUS untuk Pasangan yang Terdeteksi Anomali
-      const neededVisualUrls = new Set();
-      anomalyPairs.forEach(p => {
-        if (p.url1) neededVisualUrls.add(p.url1);
-        if (p.url2) neededVisualUrls.add(p.url2);
-      });
-      await fetchVisualBlobsForAnomalies(gasUrl, neededVisualUrls);
+      // 4. Pra-unduh foto bukti temuan (prioritas Foto Identik lebih dulu, sisanya otomatis lazy-load saat scroll)
+      await fetchVisualBlobsForAnomalies(gasUrl, anomalyPairs);
 
       // 5. Susun Hasil Per Order & Rekap Per Wilayah
       updateProgress("Menyusun laporan akhir per wilayah...", 98);
@@ -4182,7 +4263,7 @@
   }
 
   // =========================================================================
-  // RENDER TAB 2 & 3: GALERI BUKTI FOTO IDENTIK & SEMUA ANOMALI
+  // RENDER TAB 2 & 3: GALERI BUKTI FOTO IDENTIK & SEMUA ANOMALI (AUTO LAZY-LOAD)
   // =========================================================================
   document.getElementById("identicalSearchBox").addEventListener("input", renderIdenticalTab);
   document.getElementById("galleryFilterType").addEventListener("change", renderVisualGallery);
@@ -4193,7 +4274,10 @@
       return `<img src="${cachedVis.objectUrl}" alt="Foto ${escapeHtml(orderNo)}" onclick="openLightbox('${escapeAttrJs(cachedVis.objectUrl)}', 'Order ${escapeAttrJs(orderNo)} - ${escapeAttrJs(nama)} | ${escapeAttrJs(detail)}')" />`;
     }
     const feat = featureCache.get(url);
-    const reason = (cachedVis && cachedVis.error) || (feat && feat.error) || "Preview belum diunduh / link asli";
+    if (!cachedVis && url && url.startsWith("http") && !isMapUrl(url) && !(feat && feat.ok === false)) {
+      return `<div class="photo-missing">Memuat preview foto otomatis...<br/><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Buka Link Foto Asli di Tab Baru</a></div>`;
+    }
+    const reason = (cachedVis && cachedVis.error) || (feat && feat.error) || "Link tidak tersedia";
     const directLinkHtml = url && url.startsWith("http")
       ? `<br/><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Buka Link Foto Asli di Tab Baru</a>`
       : mapLink
@@ -4210,6 +4294,16 @@
 
     const img1Html = renderPhotoFrameHtml(p.url1, vis1, p.order1, p.nama1, p.detail, p.mapLink1);
     const img2Html = renderPhotoFrameHtml(p.url2, vis2, p.order2, p.nama2, p.detail, p.mapLink2);
+
+    const canLazy1 = !vis1 && p.url1 && p.url1.startsWith("http") && !isMapUrl(p.url1) && !(feat1 && feat1.ok === false);
+    const canLazy2 = !vis2 && p.url2 && p.url2.startsWith("http") && !isMapUrl(p.url2) && !(feat2 && feat2.ok === false);
+
+    const lazyAttr1 = canLazy1
+      ? `data-lazy-url="${escapeHtml(p.url1)}" data-order="${escapeHtml(p.order1)}" data-nama="${escapeHtml(p.nama1)}" data-detail="${escapeHtml(p.detail)}"`
+      : "";
+    const lazyAttr2 = canLazy2
+      ? `data-lazy-url="${escapeHtml(p.url2)}" data-order="${escapeHtml(p.order2)}" data-nama="${escapeHtml(p.nama2)}" data-detail="${escapeHtml(p.detail)}"`
+      : "";
 
     const f1 = (vis1 && vis1.features) || (feat1 && feat1.features);
     const f2 = (vis2 && vis2.features) || (feat2 && feat2.features);
@@ -4235,7 +4329,7 @@
             Kolom: <strong>${escapeHtml(p.colLabel)}</strong> &bull; Tgl Booking: ${escapeHtml(p.tgl1)}<br/>
             Koordinat: ${escapeHtml(p.coord1)}${mapBtn1}
           </div>
-          <div class="photo-frame">${img1Html}</div>
+          <div class="photo-frame" ${lazyAttr1}>${img1Html}</div>
           <div class="photo-caption-bar">
             <span>Orientasi: <strong>${escapeHtml(dim1)}</strong></span>
             <span>Klik foto untuk zoom</span>
@@ -4248,7 +4342,7 @@
             Kolom: <strong>${escapeHtml(p.colLabel)}</strong> &bull; Tgl Booking: ${escapeHtml(p.tgl2)}<br/>
             Koordinat: ${escapeHtml(p.coord2)}${mapBtn2}
           </div>
-          <div class="photo-frame">${img2Html}</div>
+          <div class="photo-frame" ${lazyAttr2}>${img2Html}</div>
           <div class="photo-caption-bar">
             <span>Orientasi: <strong>${escapeHtml(dim2)}</strong></span>
             <span>Klik foto untuk zoom</span>
@@ -4283,6 +4377,7 @@
     identicalPairs.slice(0, 150).forEach((p, idx) => {
       container.appendChild(renderPairCardElement(p, idx));
     });
+    attachLazyObservers(container);
   }
 
   function renderVisualGallery() {
@@ -4310,6 +4405,7 @@
     filteredPairs.slice(0, 150).forEach((p, idx) => {
       container.appendChild(renderPairCardElement(p, idx));
     });
+    attachLazyObservers(container);
   }
 
   // =========================================================================
