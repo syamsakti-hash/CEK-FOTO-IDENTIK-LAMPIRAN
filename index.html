@@ -14,6 +14,9 @@
   <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
   <!-- Tesseract OCR for Coordinate Watermark Extraction -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <!-- Chart.js & DataLabels for Interactive Trend & Breakdown Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 
   <style>
     :root {
@@ -589,6 +592,14 @@
       background: #F8FBFF;
     }
 
+    tfoot td {
+      padding: 10px 11px;
+      background: #F1F5F9;
+      font-weight: 700;
+      border-top: 2px solid var(--border-soft);
+      color: var(--navy-deep);
+    }
+
     .badge {
       display: inline-block;
       padding: 3px 8px;
@@ -848,7 +859,7 @@
       background: #FFFFFF;
       width: 100%;
       max-width: 1050px;
-      max-height: 88vh;
+      max-height: 90vh;
       border-radius: 12px;
       padding: 22px;
       display: flex;
@@ -858,12 +869,144 @@
       overflow: hidden;
     }
 
+    .dialog-box.report-modal-box {
+      max-width: 1360px;
+    }
+
     .dialog-scroll {
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
       padding-right: 4px;
+    }
+
+    .report-filter-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      background: #F8FAFC;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .report-filter-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 220px;
+    }
+
+    .report-filter-item label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--steel-blue);
+      text-transform: uppercase;
+    }
+
+    .report-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+    }
+
+    .report-kpi-box {
+      background: #F8FBFF;
+      border: 1px solid #BFDBFE;
+      border-left: 4px solid var(--tech-blue);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .report-kpi-box.danger {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      border-left-color: #DC2626;
+    }
+
+    .report-kpi-box.warn {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+      border-left-color: #D97706;
+    }
+
+    .report-kpi-box.ok {
+      background: #F0FDF4;
+      border-color: #BBF7D0;
+      border-left-color: #16A34A;
+    }
+
+    .report-kpi-box .rk-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .report-kpi-box .rk-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      margin-top: 2px;
+    }
+
+    .report-kpi-box .rk-sub {
+      font-size: 0.72rem;
+      color: var(--steel-blue);
+      margin-top: 1px;
+    }
+
+    .charts-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .chart-card-full {
+      grid-column: span 12;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .chart-card-half {
+      grid-column: span 6;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    @media (max-width: 960px) {
+      .chart-card-half {
+        grid-column: span 12;
+      }
+    }
+
+    .chart-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      margin-bottom: 2px;
+    }
+
+    .chart-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+
+    .chart-canvas-wrap.tall {
+      height: 310px;
     }
 
     .history-item {
@@ -916,11 +1059,12 @@
 
 <header>
   <div class="brand-title">
-    <h1>Sistem Audit Foto, Tekstur & Geotagging Per Cabang / Wilayah</h1>
+    <h1>Sistem Audit Foto, Tekstur &amp; Geotagging Per Cabang / Wilayah</h1>
     <p>Mode Paralel Cepat &bull; Auto-Resume Jaringan &bull; Report Excel &amp; Auto-Email Per Wilayah</p>
   </div>
   <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
     <button type="button" class="btn btn-warn btn-sm" id="btnOpenEmailMasterModal">Master Email Wilayah</button>
+    <button type="button" class="btn btn-cyan btn-sm" id="btnOpenReportAnalyticsModal">Report &amp; Grafik</button>
     <button type="button" class="btn btn-outline btn-sm" id="btnOpenCloudHistory">Riwayat Cloud</button>
     <div class="watermark-header">
       <img src="logo-asp.jpg" alt="Logo ASP" onerror="this.style.display='none'" />
@@ -938,6 +1082,7 @@
       <p id="cloudBannerMeta">Memuat data laporan dari cloud...</p>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-cyan btn-sm" onclick="openReportAnalyticsModal()">Lihat Report &amp; Grafik</button>
       <button type="button" class="btn btn-outline btn-sm" onclick="copyCurrentShareUrl()">Salin Link Laporan</button>
       <button type="button" class="btn btn-primary btn-sm" onclick="exitCloudViewerMode()">Buat Audit Baru</button>
     </div>
@@ -1049,6 +1194,7 @@
     <div class="card-header">
       <h2>2. Laporan Hasil Audit Per Wilayah, Bukti Foto &amp; Pengiriman Email</h2>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-navy btn-sm" onclick="openReportAnalyticsModal()">Buka Report &amp; Grafik Harian</button>
         <button type="button" class="btn btn-cyan btn-sm" onclick="document.getElementById('btnDownloadZipWilayah').click()">Download Semua Wilayah (.ZIP)</button>
         <button type="button" class="btn btn-warn btn-sm" onclick="document.getElementById('btnSendAllWilayahEmails').click()">Kirim Email Per Wilayah</button>
       </div>
@@ -1079,7 +1225,7 @@
         <div>
           <h3 style="font-size:0.95rem; color:var(--navy-deep); font-weight:700;">Distribusi Report Excel &amp; Email Otomatis Per Wilayah</h3>
           <p style="font-size:0.79rem; color:var(--steel-blue); margin-top:2px;">
-            Setiap file Excel Wilayah hanya berisi <strong>order yang bermasalah/temuan saja</strong> (Sheet 1: <code>Hasil_Audit_Lengkap</code>, Sheet 2: <code>PENJELASAN TERKAIT TEMUAN</code>). Wilayah dengan <strong>0 temuan</strong> otomatis tidak dikirimi email.
+            Setiap file Excel Wilayah hanya berisi <strong>order yang bermasalah/temuan saja</strong> (Sheet 1: <code>Hasil_Audit_Lengkap</code> — kolom aman dikosongkan sehingga hanya temuan merah yang tampil; Sheet 2: <code>PENJELASAN TERKAIT TEMUAN</code>). Wilayah dengan <strong>0 temuan</strong> otomatis tidak dikirimi email.
           </p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1229,6 +1375,125 @@
   </div>
 </div>
 
+<!-- Modal Report & Grafik Tren Harian Per Wilayah / Cabang -->
+<div class="modal-backdrop" id="reportAnalyticsModal" onclick="if(event.target===this) closeReportAnalyticsModal()">
+  <div class="dialog-box report-modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-soft); padding-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <div>
+        <h3 style="font-size:1.08rem; color:var(--navy-deep);">Report &amp; Grafik Tren Temuan Harian Per Wilayah / Nama Cabang</h3>
+        <p style="font-size:0.78rem; color:var(--text-muted);">
+          Filter Wilayah dan Nama Cabang mempengaruhi seluruh grafik, KPI rata-rata/hari, serta tabel persentase kenaikan/penurunan harian.
+        </p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success btn-sm" id="btnExportReportTrenExcel" onclick="exportReportAnalyticsToExcel()">Download Tabel Tren (.XLSX)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeReportAnalyticsModal()">Tutup (ESC)</button>
+      </div>
+    </div>
+
+    <!-- Filter Wilayah & Nama Cabang -->
+    <div class="report-filter-bar">
+      <div class="report-filter-item">
+        <label for="repFilterWilayah">Filter Wilayah</label>
+        <select id="repFilterWilayah" class="form-control">
+          <option value="ALL">Semua Wilayah</option>
+        </select>
+      </div>
+      <div class="report-filter-item" style="min-width:270px;">
+        <label for="repFilterCabang">Filter Nama Cabang</label>
+        <select id="repFilterCabang" class="form-control">
+          <option value="ALL">Semua Nama Cabang</option>
+        </select>
+      </div>
+      <div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="resetReportAnalyticsFilters()">Reset Filter</button>
+      </div>
+      <div style="margin-left:auto; font-size:0.78rem; color:var(--steel-blue); font-weight:600;" id="repActiveScopeLabel">
+        Cakupan Aktif: Semua Wilayah &bull; Semua Cabang
+      </div>
+    </div>
+
+    <div class="dialog-scroll" id="reportAnalyticsBody">
+      <!-- Ringkasan Angka & Rata-Rata -->
+      <div class="report-kpi-row">
+        <div class="report-kpi-box">
+          <div class="rk-label">Total Booking Diperiksa</div>
+          <div class="rk-val" id="repKpiTotalBooking">0</div>
+          <div class="rk-sub" id="repKpiDaysCount">0 hari booking aktif</div>
+        </div>
+        <div class="report-kpi-box danger">
+          <div class="rk-label">Total Order Temuan</div>
+          <div class="rk-val" id="repKpiTotalTemuan">0</div>
+          <div class="rk-sub" id="repKpiRasioPct">Rasio 0,0% dari total booking</div>
+        </div>
+        <div class="report-kpi-box warn">
+          <div class="rk-label">Rata-Rata Temuan / Hari</div>
+          <div class="rk-val" id="repKpiAvgPerDay">0,0</div>
+          <div class="rk-sub">Total temuan &divide; jumlah hari</div>
+        </div>
+        <div class="report-kpi-box ok">
+          <div class="rk-label">Tren Hari Terakhir vs Kemarin</div>
+          <div class="rk-val" id="repKpiLastDelta">-</div>
+          <div class="rk-sub" id="repKpiPeakDay">Puncak temuan: -</div>
+        </div>
+      </div>
+
+      <!-- 3 Grafik Interaktif -->
+      <div class="charts-grid-3">
+        <div class="chart-card-full">
+          <div class="chart-title">1. Grafik Garis Tren Penurunan / Kenaikan Temuan Bermasalah Tiap Hari</div>
+          <div class="chart-subtitle">Menampilkan jumlah order temuan per tanggal booking beserta garis putus-putus rata-rata temuan per hari.</div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chartDailyLine"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card-half">
+          <div class="chart-title">2. Komposisi Jenis Temuan Per Hari</div>
+          <div class="chart-subtitle">Rincian harian antara Geotagging &lt;= Batas Meter, Foto CA Unit Mirip, dan Foto CA MF Mirip.</div>
+          <div class="chart-canvas-wrap tall">
+            <canvas id="chartDailyBreakdown"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card-half">
+          <div class="chart-title" id="chart3Title">3. Peringkat Temuan Per Wilayah</div>
+          <div class="chart-subtitle" id="chart3Subtitle">Otomatis beralih ke peringkat Nama Cabang saat 1 Wilayah dipilih pada filter.</div>
+          <div class="chart-canvas-wrap tall">
+            <canvas id="chartEntityRank"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Angka & Persentase Harian -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <h4 style="font-size:0.92rem; color:var(--navy-deep);">Rincian Angka Harian, Persentase Naik/Turun Antar Hari &amp; Rasio Temuan</h4>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Rumus % Harian: ((Temuan Hari Ini - Temuan Kemarin) &divide; Temuan Kemarin) &times; 100%</span>
+        </div>
+        <div class="table-wrap" style="max-height:360px;">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Tanggal Booking</th>
+                <th>Total Booking</th>
+                <th>Order Temuan</th>
+                <th>Selisih vs Kemarin</th>
+                <th>% Naik / Turun Harian</th>
+                <th>% Rasio Temuan vs Booking</th>
+                <th>Keterangan Tren</th>
+              </tr>
+            </thead>
+            <tbody id="repDailyTbody"></tbody>
+            <tfoot id="repDailyTfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Riwayat Laporan Cloud -->
 <div class="modal-backdrop" id="historyModal" onclick="if(event.target===this) closeHistoryModal()">
   <div class="dialog-box" style="max-width:780px;">
@@ -1263,6 +1528,7 @@
       closeLightbox();
       closeHistoryModal();
       closeEmailMasterModal();
+      closeReportAnalyticsModal();
     }
     if (
       e.key === 'F12' ||
@@ -1272,6 +1538,11 @@
       e.preventDefault();
     }
   });
+
+  if (window.Chart && window.ChartDataLabels) {
+    Chart.register(ChartDataLabels);
+    Chart.defaults.plugins.datalabels.display = false;
+  }
 
   // =========================================================================
   // KONFIGURASI DEFAULT
@@ -1296,6 +1567,7 @@
   let anomalyPairs = [];
   let wilayahSummaryList = [];
   let emailMasterRows = [];
+  let cloudDailyBookingRows = [];
 
   let featureCache = new Map();
   let visualBlobCache = new Map();
@@ -1304,6 +1576,11 @@
   let lastSavedReportUrl = "";
   let currentUploadedFileName = "";
   let connectedSpreadsheetUrl = "";
+
+  let chartDailyLineInstance = null;
+  let chartDailyBreakdownInstance = null;
+  let chartEntityRankInstance = null;
+  let lastRenderedDailyReportRows = [];
 
   const gasUrlInput = document.getElementById("gasUrl");
   const excelInput = document.getElementById("excelFile");
@@ -1320,6 +1597,16 @@
   gasUrlInput.addEventListener("change", () => {
     localStorage.setItem("sehati_gas_proxy_url", gasUrlInput.value.trim());
   });
+
+  function withTimeout(promise, ms, label = "TIMEOUT") {
+    let timer;
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(label)), ms);
+      })
+    ]).finally(() => clearTimeout(timer));
+  }
 
   // =========================================================================
   // INDEXEDDB CHECKPOINT CACHE (RESUME OTOMATIS JIKA REFRESH / CRASH)
@@ -1445,7 +1732,7 @@
   async function checkRealInternetAlive() {
     if (!navigator.onLine) return false;
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4500);
+    const timer = setTimeout(() => ctrl.abort(), 4000);
     try {
       await fetch("https://www.gstatic.com/generate_204?t=" + Date.now(), {
         method: "GET",
@@ -1481,7 +1768,7 @@
             resolve();
           };
           window.addEventListener("online", finish);
-          setTimeout(finish, 3500);
+          setTimeout(finish, 3000);
         });
       }
       networkPausePromise = null;
@@ -1549,6 +1836,10 @@
 
   function closeEmailMasterModal() {
     document.getElementById("emailMasterModal").classList.remove("open");
+  }
+
+  function closeReportAnalyticsModal() {
+    document.getElementById("reportAnalyticsModal").classList.remove("open");
   }
 
   function updateSpreadsheetLinks(url) {
@@ -1678,7 +1969,6 @@
             links[col.key] = findColumnValue(row, col.headers);
           });
 
-          // Gabungkan baris jika No_order & Kode cabang sama agar tidak pernah dibanding dengan dirinya sendiri
           const dedupKey = rawNoOrder
             ? `${normalizeKey(kodeCabang)}||${normalizeKey(rawNoOrder)}`
             : `ROW_${idx + 1}`;
@@ -1708,6 +1998,7 @@
         });
 
         rawOrders = Array.from(orderMap.values());
+        cloudDailyBookingRows = [];
 
         const dupInfo = mergedDuplicateCount > 0 ? ` • ${mergedDuplicateCount} baris No_order ganda digabung` : "";
         document.getElementById("fileLabel").textContent =
@@ -2020,11 +2311,35 @@
     };
   }
 
-  async function extractCoordViaOCR(ocrWorker, blob) {
-    const img = await loadImageFromBlob(blob);
-    const scale = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
-    const w = Math.round(img.naturalWidth * scale);
-    const h = Math.round(img.naturalHeight * scale);
+  // Singleton OCR Worker dengan Lock & Timeout agar tidak bentrok antar worker paralel
+  async function getSharedOcrWorker(ocrWorkerRef) {
+    if (ocrWorkerRef.disabled) return null;
+    if (ocrWorkerRef.worker) return ocrWorkerRef.worker;
+    if (!ocrWorkerRef.initPromise) {
+      ocrWorkerRef.initPromise = withTimeout(
+        Tesseract.createWorker("eng"),
+        18000,
+        "OCR_INIT_TIMEOUT"
+      )
+        .then((w) => {
+          ocrWorkerRef.worker = w;
+          return w;
+        })
+        .catch(() => {
+          ocrWorkerRef.disabled = true;
+          return null;
+        });
+    }
+    return ocrWorkerRef.initPromise;
+  }
+
+  async function extractCoordViaOCR(ocrWorkerRef, img) {
+    const worker = await getSharedOcrWorker(ocrWorkerRef);
+    if (!worker) return null;
+
+    const scale = Math.min(1, 840 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
 
     const canvas = document.createElement("canvas");
     canvas.width = w;
@@ -2032,25 +2347,33 @@
     const ctx = canvas.getContext("2d");
     ctx.drawImage(img, 0, 0, w, h);
 
-    const res1 = await ocrWorker.recognize(canvas);
-    let coord = extractCoordinatesFromText(res1.data.text);
-    if (coord) return coord;
+    // Antre OCR agar 1 worker WASM tidak dipanggil paralel bersamaan
+    const runTask = async () => {
+      const res1 = await withTimeout(worker.recognize(canvas), 7500, "OCR_PASS_TIMEOUT");
+      const coord1 = extractCoordinatesFromText(res1 && res1.data ? res1.data.text : "");
+      if (coord1) return coord1;
 
-    const cropH = Math.round(h * 0.42);
-    const cropY = h - cropH;
-    const cropCanvas = document.createElement("canvas");
-    cropCanvas.width = w * 1.5;
-    cropCanvas.height = cropH * 1.5;
-    const cropCtx = cropCanvas.getContext("2d");
-    cropCtx.filter = "contrast(145%) grayscale(100%)";
-    cropCtx.drawImage(canvas, 0, cropY, w, cropH, 0, 0, cropCanvas.width, cropCanvas.height);
+      const cropH = Math.max(1, Math.round(h * 0.38));
+      const cropY = h - cropH;
+      const cropCanvas = document.createElement("canvas");
+      cropCanvas.width = w;
+      cropCanvas.height = cropH;
+      const cropCtx = cropCanvas.getContext("2d");
+      cropCtx.filter = "contrast(140%) grayscale(100%)";
+      cropCtx.drawImage(canvas, 0, cropY, w, cropH, 0, 0, w, cropH);
 
-    const res2 = await ocrWorker.recognize(cropCanvas);
-    return extractCoordinatesFromText(res2.data.text);
+      const res2 = await withTimeout(worker.recognize(cropCanvas), 6500, "OCR_CROP_TIMEOUT");
+      return extractCoordinatesFromText(res2 && res2.data ? res2.data.text : "");
+    };
+
+    const prevChain = ocrWorkerRef.queue || Promise.resolve();
+    const nextChain = prevChain.then(runTask, runTask).catch(() => null);
+    ocrWorkerRef.queue = nextChain.then(() => {}, () => {});
+    return nextChain;
   }
 
   // =========================================================================
-  // PIPELINE SKALA BESAR (> 20.000 LINK): AUTO-RESUME JARINGAN + INDEXEDDB
+  // PIPELINE SKALA BESAR: AUTO-RESUME JARINGAN + INDEXEDDB + ANTI-HANG
   // =========================================================================
   const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -2064,7 +2387,7 @@
     document.getElementById("progressFill").style.width = `${Math.min(100, Math.round(pct))}%`;
   }
 
-  async function postFetchBatchWithAutoResume(gasUrl, urlsBatch) {
+  async function postFetchBatchWithAutoResume(gasUrl, urlsBatch, timeoutMs = 30000, maxServerRetries = 1) {
     let serverRetryCount = 0;
 
     while (!abortAuditFlag) {
@@ -2074,7 +2397,7 @@
       }
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 50000);
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
       try {
         const response = await fetch(gasUrl, {
@@ -2104,8 +2427,8 @@
         }
 
         serverRetryCount++;
-        if (serverRetryCount <= 2) {
-          await sleepMs(1200 * serverRetryCount);
+        if (serverRetryCount <= maxServerRetries) {
+          await sleepMs(800 * serverRetryCount);
           continue;
         }
         throw err;
@@ -2119,6 +2442,7 @@
     const newlyExtractedForIDB = [];
 
     for (const item of items) {
+      if (abortAuditFlag) break;
       if (!item.ok || !item.base64) {
         targetFeatureMap.set(item.url, { ok: false, status: item.status, error: item.error || "Gagal dimuat" });
         failedUrls.push(item.url);
@@ -2137,16 +2461,13 @@
           }
         } catch (_) {}
 
+        const img = await withTimeout(loadImageFromBlob(blob), 6000, "IMG_DECODE_TIMEOUT");
+        const features = computeVisualFeatures(img);
+
         let ocrCoord = null;
         if (!exifGps && geoImageUrlSet && geoImageUrlSet.has(item.url)) {
-          if (!ocrWorkerRef.worker) {
-            ocrWorkerRef.worker = await Tesseract.createWorker("eng");
-          }
-          ocrCoord = await extractCoordViaOCR(ocrWorkerRef.worker, blob);
+          ocrCoord = await extractCoordViaOCR(ocrWorkerRef, img);
         }
-
-        const img = await loadImageFromBlob(blob);
-        const features = computeVisualFeatures(img);
 
         const featRecord = {
           ok: true,
@@ -2158,7 +2479,7 @@
         targetFeatureMap.set(item.url, featRecord);
         newlyExtractedForIDB.push({ url: item.url, data: featRecord });
       } catch (decodeErr) {
-        targetFeatureMap.set(item.url, { ok: false, status: item.status, error: "File gambar rusak / gagal dekode" });
+        targetFeatureMap.set(item.url, { ok: false, status: item.status, error: "File gambar rusak / timeout dekode" });
       }
     }
 
@@ -2170,16 +2491,23 @@
   }
 
   async function fetchVisualBlobsForAnomalies(gasUrl, neededUrls) {
-    const toFetch = Array.from(neededUrls).filter(u => u && u.startsWith("http") && !isMapUrl(u) && !visualBlobCache.has(u));
+    // Batasi pra-unduh visual maksimal 120 foto bukti agar tidak hang jika temuan ratusan; sisanya tetap bisa dibuka via link asli
+    const toFetch = Array.from(neededUrls)
+      .filter(u => u && u.startsWith("http") && !isMapUrl(u) && !visualBlobCache.has(u))
+      .slice(0, 120);
+
     if (toFetch.length === 0) return;
 
-    const BATCH_VIS = 10;
+    const BATCH_VIS = 8;
     for (let i = 0; i < toFetch.length; i += BATCH_VIS) {
       if (abortAuditFlag) break;
       const chunk = toFetch.slice(i, i + BATCH_VIS);
-      updateProgress(`Mengunduh foto bukti temuan (${Math.min(i + BATCH_VIS, toFetch.length)}/${toFetch.length})...`, 92);
+      const doneCount = Math.min(i + BATCH_VIS, toFetch.length);
+      const pct = 91 + (doneCount / toFetch.length) * 6;
+      updateProgress(`Mengunduh foto bukti temuan (${doneCount}/${toFetch.length})...`, pct);
+
       try {
-        const items = await postFetchBatchWithAutoResume(gasUrl, chunk);
+        const items = await postFetchBatchWithAutoResume(gasUrl, chunk, 22000, 0);
         for (const item of items) {
           if (item.ok && item.base64) {
             const blob = base64ToBlob(item.base64, item.mimeType);
@@ -2195,17 +2523,11 @@
           }
         }
       } catch (_) {
-        for (const u of chunk) {
-          try {
-            const single = await postFetchBatchWithAutoResume(gasUrl, [u]);
-            if (single[0] && single[0].ok && single[0].base64) {
-              const blob = base64ToBlob(single[0].base64, single[0].mimeType);
-              const objectUrl = URL.createObjectURL(blob);
-              const feat = featureCache.get(u);
-              visualBlobCache.set(u, { ok: true, objectUrl, features: feat ? feat.features : null });
-            }
-          } catch (__) {}
-        }
+        chunk.forEach(u => {
+          if (!visualBlobCache.has(u)) {
+            visualBlobCache.set(u, { ok: false, error: "Timeout unduh preview" });
+          }
+        });
       }
     }
   }
@@ -2249,6 +2571,8 @@
     const simLimitPct = parseFloat(document.getElementById("simThreshold").value) || 82;
     const concurrency = parseInt(document.getElementById("concurrencyInput").value, 10) || 4;
 
+    const ocrWorkerRef = { worker: null, initPromise: null, queue: Promise.resolve(), disabled: false };
+
     try {
       const urlSet = new Set();
       const geoImageUrlSet = new Set();
@@ -2275,9 +2599,8 @@
 
       const urlsToDownload = uniqueUrls.filter(u => !featureCache.has(u));
       const allFailedUrls = [];
-      const ocrWorkerRef = { worker: null };
 
-      const BATCH_SIZE = 12;
+      const BATCH_SIZE = 8;
       const batches = [];
       for (let i = 0; i < urlsToDownload.length; i += BATCH_SIZE) {
         batches.push(urlsToDownload.slice(i, i + BATCH_SIZE));
@@ -2294,7 +2617,7 @@
           const batch = batches[myIdx];
 
           try {
-            const items = await postFetchBatchWithAutoResume(gasUrl, batch);
+            const items = await postFetchBatchWithAutoResume(gasUrl, batch, 30000, 1);
             if (abortAuditFlag) break;
             const failed = await extractFeaturesOnlyAndDiscardBlob(items, featureCache, ocrWorkerRef, geoImageUrlSet);
             allFailedUrls.push(...failed);
@@ -2309,13 +2632,13 @@
           const etaSec = Math.round((urlsToDownload.length - processedNewUrls) / Math.max(0.1, rate));
           const etaMin = Math.floor(etaSec / 60);
           const etaRemSec = etaSec % 60;
-          const cacheNote = restoredFromIDB.size > 0 ? ` (${restoredFromIDB.size.toLocaleString("id-ID")} dari cache)` : "";
+          const cacheNote = restoredFromIDB.size > 0 ? ` (${restoredFromIDB.size.toLocaleString("id-ID")} cache)` : "";
 
           updateProgress(
             `Ekstraksi fitur (${totalDone.toLocaleString("id-ID")}/${uniqueUrls.length.toLocaleString("id-ID")} link)${cacheNote} • Sisa: ${etaMin}m ${etaRemSec}d`,
             (totalDone / Math.max(1, uniqueUrls.length)) * 78
           );
-          await sleepMs(60);
+          await sleepMs(40);
         }
       }
 
@@ -2330,37 +2653,49 @@
         throw new Error("Proses dihentikan oleh pengguna.");
       }
 
+      // Fast-Retry terbatas (maks 40 link tertunda, paralel 4 batch, tanpa loop 1-by-1 50s yang bikin nyangkut)
       if (allFailedUrls.length > 0) {
-        const uniqueFailed = Array.from(new Set(allFailedUrls));
-        updateProgress(`Mencoba ulang ${uniqueFailed.length} link yang tertunda...`, 80);
-        for (let i = 0; i < uniqueFailed.length; i += 4) {
+        const uniqueFailed = Array.from(new Set(allFailedUrls)).filter(u => !featureCache.has(u) || !featureCache.get(u).ok);
+        const retryTargets = uniqueFailed.slice(0, 40);
+
+        for (let i = 0; i < retryTargets.length; i += 5) {
           if (abortAuditFlag) break;
-          const retryChunk = uniqueFailed.slice(i, i + 4);
+          const retryChunk = retryTargets.slice(i, i + 5);
+          const doneRetry = Math.min(i + 5, retryTargets.length);
+          updateProgress(
+            `Mencoba ulang link tertunda (${doneRetry}/${retryTargets.length}${uniqueFailed.length > 40 ? `, ${uniqueFailed.length - 40} link mati dilewati` : ""})...`,
+            79 + (doneRetry / Math.max(1, retryTargets.length)) * 4
+          );
           try {
-            const items = await postFetchBatchWithAutoResume(gasUrl, retryChunk);
+            const items = await postFetchBatchWithAutoResume(gasUrl, retryChunk, 18000, 0);
             await extractFeaturesOnlyAndDiscardBlob(items, featureCache, ocrWorkerRef, geoImageUrlSet);
           } catch (_) {
-            for (const singleU of retryChunk) {
-              try {
-                const sItem = await postFetchBatchWithAutoResume(gasUrl, [singleU]);
-                await extractFeaturesOnlyAndDiscardBlob(sItem, featureCache, ocrWorkerRef, geoImageUrlSet);
-              } catch (__) {
-                featureCache.set(singleU, { ok: false, status: 0, error: "Gagal dimuat / Timeout" });
+            retryChunk.forEach(u => {
+              if (!featureCache.has(u)) {
+                featureCache.set(u, { ok: false, status: 0, error: "Gagal dimuat / Timeout" });
               }
-            }
+            });
           }
-          await sleepMs(100);
+          await sleepMs(50);
         }
+
+        uniqueFailed.forEach(u => {
+          if (!featureCache.has(u)) {
+            featureCache.set(u, { ok: false, status: 0, error: "Link tidak dapat diakses" });
+          }
+        });
       }
 
       if (ocrWorkerRef.worker) {
-        await ocrWorkerRef.worker.terminate();
+        try { await ocrWorkerRef.worker.terminate(); } catch (_) {}
       }
 
       await refreshIDBCountBadge();
 
       // 2. Resolusi Koordinat Tiap Order
       updateProgress("Memetakan koordinat Geotagging & mengelompokkan per Kode Cabang...", 84);
+      await sleepMs(10);
+
       rawOrders.forEach(ord => {
         let foundCoord = null;
         let coordSource = "Tidak Terdeteksi";
@@ -2392,8 +2727,10 @@
         ord.coordPhotoCol = coordPhotoCol;
       });
 
-      // 3. Grouping Per Kode Cabang (Hanya Bandingkan No_order Berbeda)
-      updateProgress("Membandingkan jarak Geotagging & kemiripan foto antar No_order per Kode Cabang...", 88);
+      // 3. Grouping Per Kode Cabang (Non-blocking agar UI tidak freeze pada cabang besar)
+      updateProgress("Membandingkan jarak Geotagging & kemiripan foto antar No_order per Kode Cabang...", 87);
+      await sleepMs(10);
+
       anomalyPairs = [];
       const orderComparisons = rawOrders.map(() => ({
         nearestKm: null,
@@ -2416,24 +2753,30 @@
       );
 
       const comparedOrderPairs = new Set();
+      let pairTick = 0;
 
-      branchGroups.forEach((indices, branchKey) => {
+      for (const [branchKey, indices] of branchGroups.entries()) {
+        if (abortAuditFlag) break;
+
         for (let a = 0; a < indices.length; a++) {
           const i = indices[a];
           const ordA = rawOrders[i];
           const normOrderA = normalizeKey(ordA.noOrder);
 
           for (let b = a + 1; b < indices.length; b++) {
+            pairTick++;
+            if (pairTick % 3000 === 0) {
+              await sleepMs(0);
+            }
+
             const j = indices[b];
             const ordB = rawOrders[j];
             const normOrderB = normalizeKey(ordB.noOrder);
 
-            // Jangan pernah bandingkan No_order yang sama dengan dirinya sendiri
             if (normOrderA && normOrderB && normOrderA === normOrderB) {
               continue;
             }
 
-            // Pastikan pasangan No_order yang sama dalam 1 cabang tidak terhitung ganda
             const pairKey = normOrderA < normOrderB
               ? `${branchKey}||${normOrderA}||${normOrderB}`
               : `${branchKey}||${normOrderB}||${normOrderA}`;
@@ -2571,7 +2914,11 @@
             });
           }
         }
-      });
+      }
+
+      if (abortAuditFlag) {
+        throw new Error("Proses dihentikan oleh pengguna.");
+      }
 
       // 4. Tarik Foto Asli KHUSUS untuk Pasangan yang Terdeteksi Anomali
       const neededVisualUrls = new Set();
@@ -2582,6 +2929,7 @@
       await fetchVisualBlobsForAnomalies(gasUrl, neededVisualUrls);
 
       // 5. Susun Hasil Per Order & Rekap Per Wilayah
+      updateProgress("Menyusun laporan akhir per wilayah...", 98);
       auditedResults = rawOrders.map((ord, idx) => {
         const comp = orderComparisons[idx];
         const linkIssues = [];
@@ -2624,10 +2972,9 @@
         });
 
         const hasGeoAnomaly = comp.closeGeoList.length > 0;
-        const hasPhotoAnomaly =
-          comp.simMatches.CA_UNIT.length > 0 ||
-          comp.simMatches.CA_MF.length > 0 ||
-          extraSim.length > 0;
+        const hasUnitAnomaly = comp.simMatches.CA_UNIT.length > 0;
+        const hasMfAnomaly = comp.simMatches.CA_MF.length > 0;
+        const hasPhotoAnomaly = hasUnitAnomaly || hasMfAnomaly || extraSim.length > 0;
 
         return {
           ...ord,
@@ -2645,6 +2992,8 @@
           orientDetailsText: orientDetails.join(" | "),
           linkStatus: linkIssues.length === 0 ? "Valid" : linkIssues.join(" | "),
           hasGeoAnomaly,
+          hasUnitAnomaly,
+          hasMfAnomaly,
           hasPhotoAnomaly
         };
       });
@@ -2685,6 +3034,9 @@
       statusText.textContent = `Selesai! Ditemukan ${totalTemuanOrders.length} order temuan di ${wilayahWithTemuan.length} wilayah.`;
     } catch (err) {
       console.error(err);
+      if (ocrWorkerRef.worker) {
+        try { await ocrWorkerRef.worker.terminate(); } catch (_) {}
+      }
       if (!abortAuditFlag) {
         alert("Terjadi kesalahan saat proses audit: " + err.message);
       }
@@ -2699,7 +3051,7 @@
   });
 
   // =========================================================================
-  // PENGELOMPOKAN PER WILAYAH & PEMBUATAN WORKBOOK EXCEL (2 SHEET)
+  // PENGELOMPOKAN PER WILAYAH & PEMBUATAN WORKBOOK EXCEL (AMAN = BLANK)
   // =========================================================================
   function buildWilayahSummary() {
     const mapW = new Map();
@@ -2733,8 +3085,13 @@
 
   function createWorkbookForWilayah(wObj) {
     const wb = XLSX.utils.book_new();
+    const hasAnyExtraSim = wObj.temuanOrders.some(r => Boolean(r.extraSimText));
 
     const sheet1Rows = wObj.temuanOrders.map(r => {
+      const excelGeoStatus = r.hasGeoAnomaly ? r.geoStatus : "";
+      const excelUnitStatus = r.unitStatus && r.unitStatus.startsWith("TERINDIKASI") ? r.unitStatus : "";
+      const excelMfStatus = r.mfStatus && r.mfStatus.startsWith("TERINDIKASI") ? r.mfStatus : "";
+
       const rowObj = {
         "Wilayah": r.wilayah,
         "Kode cabang": r.kodeCabang,
@@ -2748,12 +3105,12 @@
         "KOORDINAT_GEOTAGGING": r.coordText,
         "JARAK_TERDEKAT_KM": r.nearestKmNum !== null ? r.nearestKmNum : "",
         "KETERANGAN_JARAK_TERDEKAT": r.nearestKmText,
-        "STATUS_GEOTAGGING_50M": r.geoStatus,
-        "HASIL_CEK_FOTO_UNIT": r.unitStatus,
-        "HASIL_CEK_FOTO_MF": r.mfStatus
+        "STATUS_GEOTAGGING_50M": excelGeoStatus,
+        "HASIL_CEK_FOTO_UNIT": excelUnitStatus,
+        "HASIL_CEK_FOTO_MF": excelMfStatus
       };
-      if (r.extraSimText) {
-        rowObj["HASIL_CEK_FOTO_PENDUKUNG"] = r.extraSimText;
+      if (hasAnyExtraSim) {
+        rowObj["HASIL_CEK_FOTO_PENDUKUNG"] = r.extraSimText || "";
       }
       return rowObj;
     });
@@ -2764,8 +3121,8 @@
 
     const ws1 = XLSX.utils.json_to_sheet(dataS1);
     styleWorksheet(ws1, dataS1.length, Object.keys(dataS1[0]).length, (rIdx, cIdx, val) => {
-      const text = String(val || "");
-      if (text.includes("LOKASI SANGAT DEKAT") || text.startsWith("TERINDIKASI SAMA")) {
+      const text = String(val || "").trim();
+      if (text !== "" && (text.includes("LOKASI SANGAT DEKAT") || text.startsWith("TERINDIKASI SAMA"))) {
         return {
           fill: { fgColor: { rgb: "FEE2E2" } },
           font: { color: { rgb: "991B1B" }, bold: true, sz: 10 },
@@ -2884,6 +3241,600 @@
     a.click();
     URL.revokeObjectURL(a.href);
   });
+
+  // =========================================================================
+  // REPORT & GRAFIK TREN HARIAN PER WILAYAH / NAMA CABANG
+  // =========================================================================
+  document.getElementById("btnOpenReportAnalyticsModal").addEventListener("click", openReportAnalyticsModal);
+
+  function parseBookingDateInfo(rawStr) {
+    const clean = String(rawStr || "").trim();
+    if (!clean) {
+      return { sortKey: "9999-99-99", displayLabel: "Tanpa Tanggal", valid: false };
+    }
+
+    const dmy = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+    if (dmy) {
+      const d = String(parseInt(dmy[1], 10)).padStart(2, "0");
+      const m = String(parseInt(dmy[2], 10)).padStart(2, "0");
+      let y = dmy[3];
+      if (y.length === 2) y = "20" + y;
+      return {
+        sortKey: `${y}-${m}-${d}`,
+        displayLabel: `${d}/${m}/${y}`,
+        valid: true
+      };
+    }
+
+    const ymd = clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if (ymd) {
+      const y = ymd[1];
+      const m = String(parseInt(ymd[2], 10)).padStart(2, "0");
+      const d = String(parseInt(ymd[3], 10)).padStart(2, "0");
+      return {
+        sortKey: `${y}-${m}-${d}`,
+        displayLabel: `${d}/${m}/${y}`,
+        valid: true
+      };
+    }
+
+    return { sortKey: "8888-" + clean, displayLabel: clean, valid: false };
+  }
+
+  function getActiveAuditSourceForReport() {
+    if (auditedResults && auditedResults.length > 0) return auditedResults;
+    if (rawOrders && rawOrders.length > 0) {
+      return rawOrders.map(o => ({
+        ...o,
+        hasGeoAnomaly: false,
+        hasUnitAnomaly: false,
+        hasMfAnomaly: false,
+        hasPhotoAnomaly: false
+      }));
+    }
+    return [];
+  }
+
+  function openReportAnalyticsModal() {
+    const sourceData = getActiveAuditSourceForReport();
+    if (sourceData.length === 0) {
+      alert("Belum ada data audit yang dimuat. Silakan jalankan analisis Excel atau buka laporan dari Riwayat Cloud terlebih dahulu.");
+      return;
+    }
+
+    document.getElementById("reportAnalyticsModal").classList.add("open");
+    populateReportAnalyticsFilterOptions(sourceData);
+    renderReportAnalyticsDashboard();
+  }
+
+  function populateReportAnalyticsFilterOptions(sourceData) {
+    const wilSel = document.getElementById("repFilterWilayah");
+    const prevWil = wilSel.value || "ALL";
+
+    const wilSet = new Set();
+    sourceData.forEach(r => wilSet.add(r.wilayah || "TANPA_WILAYAH"));
+    if (cloudDailyBookingRows && cloudDailyBookingRows.length > 0) {
+      cloudDailyBookingRows.forEach(c => wilSet.add(c.wilayah || "TANPA_WILAYAH"));
+    }
+
+    const sortedWil = Array.from(wilSet).sort((a, b) => a.localeCompare(b));
+    wilSel.innerHTML = `<option value="ALL">Semua Wilayah (${sortedWil.length})</option>`;
+    sortedWil.forEach(w => {
+      const opt = document.createElement("option");
+      opt.value = w;
+      opt.textContent = w;
+      wilSel.appendChild(opt);
+    });
+    wilSel.value = sortedWil.includes(prevWil) ? prevWil : "ALL";
+
+    syncReportCabangDropdown(sourceData);
+  }
+
+  function syncReportCabangDropdown(sourceData) {
+    const selectedWil = document.getElementById("repFilterWilayah").value;
+    const cabSel = document.getElementById("repFilterCabang");
+    const prevCab = cabSel.value || "ALL";
+
+    const cabMap = new Map();
+    const collectBranch = (wil, kode, nama) => {
+      if (selectedWil !== "ALL" && (wil || "TANPA_WILAYAH") !== selectedWil) return;
+      const k = String(kode || "CABANG_UMUM").trim();
+      const n = String(nama || k).trim();
+      const key = `${k}||${n}`;
+      if (!cabMap.has(key)) {
+        cabMap.set(key, { key, kode: k, nama: n, label: `${n} (${k})` });
+      }
+    };
+
+    sourceData.forEach(r => collectBranch(r.wilayah, r.kodeCabang, r.namaCabang));
+    if (cloudDailyBookingRows && cloudDailyBookingRows.length > 0) {
+      cloudDailyBookingRows.forEach(c => collectBranch(c.wilayah, c.kodeCabang, c.namaCabang));
+    }
+
+    const sortedCab = Array.from(cabMap.values()).sort((a, b) => a.nama.localeCompare(b.nama));
+    cabSel.innerHTML = `<option value="ALL">Semua Nama Cabang (${sortedCab.length})</option>`;
+    sortedCab.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.key;
+      opt.textContent = c.label;
+      cabSel.appendChild(opt);
+    });
+
+    cabSel.value = cabMap.has(prevCab) ? prevCab : "ALL";
+  }
+
+  document.getElementById("repFilterWilayah").addEventListener("change", () => {
+    const sourceData = getActiveAuditSourceForReport();
+    syncReportCabangDropdown(sourceData);
+    renderReportAnalyticsDashboard();
+  });
+
+  document.getElementById("repFilterCabang").addEventListener("change", () => {
+    renderReportAnalyticsDashboard();
+  });
+
+  function resetReportAnalyticsFilters() {
+    document.getElementById("repFilterWilayah").value = "ALL";
+    syncReportCabangDropdown(getActiveAuditSourceForReport());
+    document.getElementById("repFilterCabang").value = "ALL";
+    renderReportAnalyticsDashboard();
+  }
+
+  function renderReportAnalyticsDashboard() {
+    const sourceData = getActiveAuditSourceForReport();
+    const selectedWil = document.getElementById("repFilterWilayah").value;
+    const selectedCab = document.getElementById("repFilterCabang").value;
+
+    const wilLabel = selectedWil === "ALL" ? "Semua Wilayah" : `Wilayah ${selectedWil}`;
+    const cabLabel = selectedCab === "ALL" ? "Semua Cabang" : `Cabang ${selectedCab.split("||")[1] || selectedCab}`;
+    document.getElementById("repActiveScopeLabel").textContent = `Cakupan Aktif: ${wilLabel} • ${cabLabel}`;
+
+    const matchFilter = (wil, kode, nama) => {
+      if (selectedWil !== "ALL" && (wil || "TANPA_WILAYAH") !== selectedWil) return false;
+      if (selectedCab !== "ALL") {
+        const k = String(kode || "CABANG_UMUM").trim();
+        const n = String(nama || k).trim();
+        if (`${k}||${n}` !== selectedCab) return false;
+      }
+      return true;
+    };
+
+    const filteredOrders = sourceData.filter(r => matchFilter(r.wilayah, r.kodeCabang, r.namaCabang));
+
+    const dailyMap = new Map();
+    const ensureDay = (dateInfo) => {
+      if (!dailyMap.has(dateInfo.sortKey)) {
+        dailyMap.set(dateInfo.sortKey, {
+          sortKey: dateInfo.sortKey,
+          displayLabel: dateInfo.displayLabel,
+          totalBooking: 0,
+          temuanCount: 0,
+          geoCount: 0,
+          unitCount: 0,
+          mfCount: 0
+        });
+      }
+      return dailyMap.get(dateInfo.sortKey);
+    };
+
+    if (cloudDailyBookingRows && cloudDailyBookingRows.length > 0 && rawOrders.length === 0) {
+      cloudDailyBookingRows.forEach(c => {
+        if (!matchFilter(c.wilayah, c.kodeCabang, c.namaCabang)) return;
+        const dInfo = parseBookingDateInfo(c.tglBooking);
+        const dayObj = ensureDay(dInfo);
+        dayObj.totalBooking += Number(c.totalOrders || 0);
+      });
+      filteredOrders.forEach(r => {
+        const dInfo = parseBookingDateInfo(r.tglBooking);
+        const dayObj = ensureDay(dInfo);
+        if (r.hasGeoAnomaly || r.hasPhotoAnomaly) dayObj.temuanCount++;
+        if (r.hasGeoAnomaly) dayObj.geoCount++;
+        if (r.hasUnitAnomaly || (r.unitStatus && r.unitStatus.startsWith("TERINDIKASI"))) dayObj.unitCount++;
+        if (r.hasMfAnomaly || (r.mfStatus && r.mfStatus.startsWith("TERINDIKASI"))) dayObj.mfCount++;
+      });
+    } else {
+      filteredOrders.forEach(r => {
+        const dInfo = parseBookingDateInfo(r.tglBooking);
+        const dayObj = ensureDay(dInfo);
+        dayObj.totalBooking++;
+        if (r.hasGeoAnomaly || r.hasPhotoAnomaly) dayObj.temuanCount++;
+        if (r.hasGeoAnomaly) dayObj.geoCount++;
+        if (r.hasUnitAnomaly || (r.unitStatus && r.unitStatus.startsWith("TERINDIKASI"))) dayObj.unitCount++;
+        if (r.hasMfAnomaly || (r.mfStatus && r.mfStatus.startsWith("TERINDIKASI"))) dayObj.mfCount++;
+      });
+    }
+
+    const dailyList = Array.from(dailyMap.values()).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+
+    let sumBooking = 0;
+    let sumTemuan = 0;
+    let peakDayObj = null;
+
+    dailyList.forEach((d, idx) => {
+      if (d.totalBooking < d.temuanCount) d.totalBooking = d.temuanCount;
+      sumBooking += d.totalBooking;
+      sumTemuan += d.temuanCount;
+
+      if (!peakDayObj || d.temuanCount > peakDayObj.temuanCount) {
+        peakDayObj = d;
+      }
+
+      d.rasioPct = d.totalBooking > 0 ? (d.temuanCount / d.totalBooking) * 100 : 0;
+
+      if (idx === 0) {
+        d.deltaCount = null;
+        d.dodPct = null;
+      } else {
+        const prev = dailyList[idx - 1].temuanCount;
+        d.deltaCount = d.temuanCount - prev;
+        if (prev > 0) {
+          d.dodPct = ((d.temuanCount - prev) / prev) * 100;
+        } else if (d.temuanCount > 0) {
+          d.dodPct = 100;
+        } else {
+          d.dodPct = 0;
+        }
+      }
+    });
+
+    lastRenderedDailyReportRows = dailyList;
+
+    const activeDaysCount = dailyList.length;
+    const avgTemuanPerDay = activeDaysCount > 0 ? (sumTemuan / activeDaysCount) : 0;
+    const overallRasioPct = sumBooking > 0 ? (sumTemuan / sumBooking) * 100 : 0;
+
+    document.getElementById("repKpiTotalBooking").textContent = sumBooking.toLocaleString("id-ID");
+    document.getElementById("repKpiDaysCount").textContent = `${activeDaysCount} hari booking tercatat`;
+    document.getElementById("repKpiTotalTemuan").textContent = sumTemuan.toLocaleString("id-ID");
+    document.getElementById("repKpiRasioPct").textContent = `Rasio ${overallRasioPct.toFixed(1)}% dari total booking`;
+    document.getElementById("repKpiAvgPerDay").textContent = `${avgTemuanPerDay.toFixed(1)} temuan/hari`;
+
+    if (dailyList.length >= 2) {
+      const lastDay = dailyList[dailyList.length - 1];
+      const sign = lastDay.deltaCount > 0 ? "+" : "";
+      const pctStr = lastDay.dodPct !== null ? ` (${sign}${lastDay.dodPct.toFixed(1)}%)` : "";
+      document.getElementById("repKpiLastDelta").textContent = `${sign}${lastDay.deltaCount} order${pctStr}`;
+    } else if (dailyList.length === 1) {
+      document.getElementById("repKpiLastDelta").textContent = `${dailyList[0].temuanCount} order (Hari ke-1)`;
+    } else {
+      document.getElementById("repKpiLastDelta").textContent = "-";
+    }
+
+    document.getElementById("repKpiPeakDay").textContent = peakDayObj
+      ? `Puncak: ${peakDayObj.displayLabel} (${peakDayObj.temuanCount} temuan)`
+      : "Puncak temuan: -";
+
+    renderReportDailyTable(dailyList, sumBooking, sumTemuan, avgTemuanPerDay, overallRasioPct);
+    renderChart1DailyLine(dailyList, avgTemuanPerDay);
+    renderChart2DailyBreakdown(dailyList);
+    renderChart3EntityRank(filteredOrders, selectedWil, selectedCab);
+  }
+
+  function renderReportDailyTable(dailyList, sumBooking, sumTemuan, avgTemuanPerDay, overallRasioPct) {
+    const tbody = document.getElementById("repDailyTbody");
+    const tfoot = document.getElementById("repDailyTfoot");
+    tbody.innerHTML = "";
+    tfoot.innerHTML = "";
+
+    if (dailyList.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--text-muted);">Tidak ada data pada filter Wilayah / Cabang ini.</td></tr>`;
+      return;
+    }
+
+    dailyList.forEach((d, idx) => {
+      let deltaHtml = `<span style="color:var(--text-muted);">- (Hari Awal)</span>`;
+      let dodHtml = `<span style="color:var(--text-muted);">-</span>`;
+      let trendBadge = `<span class="badge badge-info">Baseline Awal</span>`;
+
+      if (d.deltaCount !== null) {
+        const sign = d.deltaCount > 0 ? "+" : "";
+        deltaHtml = `<strong>${sign}${d.deltaCount}</strong> order`;
+        const pctVal = d.dodPct !== null ? `${sign}${d.dodPct.toFixed(1)}%` : "-";
+
+        if (d.deltaCount > 0) {
+          dodHtml = `<span style="color:#DC2626; font-weight:700;">&#9650; ${pctVal}</span>`;
+          trendBadge = `<span class="badge badge-danger">Naik (+${d.deltaCount})</span>`;
+        } else if (d.deltaCount < 0) {
+          dodHtml = `<span style="color:#16A34A; font-weight:700;">&#9660; ${pctVal}</span>`;
+          trendBadge = `<span class="badge badge-ok">Turun (${d.deltaCount})</span>`;
+        } else {
+          dodHtml = `<span style="color:var(--steel-blue); font-weight:600;">0,0%</span>`;
+          trendBadge = `<span class="badge badge-warn">Tetap (0)</span>`;
+        }
+      }
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td><strong>${escapeHtml(d.displayLabel)}</strong></td>
+        <td>${d.totalBooking.toLocaleString("id-ID")}</td>
+        <td><strong>${d.temuanCount.toLocaleString("id-ID")}</strong></td>
+        <td>${deltaHtml}</td>
+        <td>${dodHtml}</td>
+        <td><strong>${d.rasioPct.toFixed(1)}%</strong></td>
+        <td>${trendBadge}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    tfoot.innerHTML = `
+      <tr>
+        <td colspan="2">TOTAL &amp; RATA-RATA PERIODE (${dailyList.length} Hari)</td>
+        <td>${sumBooking.toLocaleString("id-ID")}</td>
+        <td>${sumTemuan.toLocaleString("id-ID")}</td>
+        <td colspan="2">Rata-rata: <strong>${avgTemuanPerDay.toFixed(1)} temuan/hari</strong></td>
+        <td><strong>${overallRasioPct.toFixed(1)}%</strong></td>
+        <td>-</td>
+      </tr>
+    `;
+  }
+
+  function renderChart1DailyLine(dailyList, avgTemuanPerDay) {
+    const ctx = document.getElementById("chartDailyLine").getContext("2d");
+    if (chartDailyLineInstance) chartDailyLineInstance.destroy();
+
+    const labels = dailyList.map(d => d.displayLabel);
+    const values = dailyList.map(d => d.temuanCount);
+    const avgSeries = dailyList.map(() => Number(avgTemuanPerDay.toFixed(2)));
+
+    chartDailyLineInstance = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Order Temuan Bermasalah",
+            data: values,
+            borderColor: "#DC2626",
+            backgroundColor: "rgba(220, 38, 38, 0.12)",
+            borderWidth: 3,
+            pointBackgroundColor: "#DC2626",
+            pointBorderColor: "#FFFFFF",
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            fill: true,
+            tension: 0.25,
+            datalabels: {
+              display: true,
+              align: "top",
+              offset: 4,
+              color: "#991B1B",
+              font: { weight: "bold", size: 11 },
+              formatter: (val) => val
+            }
+          },
+          {
+            label: `Rata-Rata Temuan/Hari (${avgTemuanPerDay.toFixed(1)})`,
+            data: avgSeries,
+            borderColor: "#2776EA",
+            borderWidth: 2,
+            borderDash: [6, 6],
+            pointRadius: 0,
+            fill: false,
+            datalabels: { display: false }
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { position: "top" },
+          tooltip: {
+            callbacks: {
+              afterBody: (items) => {
+                const idx = items[0].dataIndex;
+                const row = dailyList[idx];
+                if (!row) return "";
+                const lines = [`Total Booking: ${row.totalBooking} order`, `Rasio Temuan: ${row.rasioPct.toFixed(1)}%`];
+                if (row.deltaCount !== null) {
+                  const s = row.deltaCount > 0 ? "+" : "";
+                  lines.push(`Perubahan vs Kemarin: ${s}${row.deltaCount} (${s}${row.dodPct.toFixed(1)}%)`);
+                }
+                return lines;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 },
+            title: { display: true, text: "Jumlah Order Temuan" }
+          },
+          x: {
+            title: { display: true, text: "Tanggal Booking" }
+          }
+        }
+      }
+    });
+  }
+
+  function renderChart2DailyBreakdown(dailyList) {
+    const ctx = document.getElementById("chartDailyBreakdown").getContext("2d");
+    if (chartDailyBreakdownInstance) chartDailyBreakdownInstance.destroy();
+
+    const labels = dailyList.map(d => d.displayLabel);
+
+    chartDailyBreakdownInstance = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Geotagging <= Batas Meter",
+            data: dailyList.map(d => d.geoCount),
+            backgroundColor: "#EF4444",
+            borderRadius: 4
+          },
+          {
+            label: "Foto CA Unit Mirip",
+            data: dailyList.map(d => d.unitCount),
+            backgroundColor: "#F59E0B",
+            borderRadius: 4
+          },
+          {
+            label: "Foto CA MF Mirip",
+            data: dailyList.map(d => d.mfCount),
+            backgroundColor: "#2776EA",
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { position: "top" },
+          datalabels: { display: false }
+        },
+        scales: {
+          x: { stacked: true },
+          y: {
+            stacked: true,
+            beginAtZero: true,
+            ticks: { precision: 0 },
+            title: { display: true, text: "Jumlah Indikasi Temuan" }
+          }
+        }
+      }
+    });
+  }
+
+  function renderChart3EntityRank(filteredOrders, selectedWil, selectedCab) {
+    const ctx = document.getElementById("chartEntityRank").getContext("2d");
+    if (chartEntityRankInstance) chartEntityRankInstance.destroy();
+
+    const titleEl = document.getElementById("chart3Title");
+    const subEl = document.getElementById("chart3Subtitle");
+
+    let labels = [];
+    let dataCounts = [];
+    let barColor = "#0598CE";
+
+    if (selectedCab !== "ALL") {
+      titleEl.textContent = "3. Rincian Jenis Temuan pada Cabang Terpilih";
+      subEl.textContent = "Perbandingan jumlah temuan berdasarkan kategori pelanggaran di cabang ini.";
+
+      let geoC = 0, unitC = 0, mfC = 0;
+      filteredOrders.forEach(r => {
+        if (r.hasGeoAnomaly) geoC++;
+        if (r.hasUnitAnomaly || (r.unitStatus && r.unitStatus.startsWith("TERINDIKASI"))) unitC++;
+        if (r.hasMfAnomaly || (r.mfStatus && r.mfStatus.startsWith("TERINDIKASI"))) mfC++;
+      });
+
+      labels = ["Geotagging <= Batas Meter", "Foto CA dengan Unit Mirip", "Foto CA dengan MF Mirip"];
+      dataCounts = [geoC, unitC, mfC];
+      barColor = "#D97706";
+    } else if (selectedWil !== "ALL") {
+      titleEl.textContent = `3. Peringkat Nama Cabang Temuan Terbanyak — Wilayah ${selectedWil}`;
+      subEl.textContent = "Menampilkan cabang-cabang di wilayah terpilih yang memiliki order temuan.";
+
+      const cabAgg = new Map();
+      filteredOrders.forEach(r => {
+        if (!(r.hasGeoAnomaly || r.hasPhotoAnomaly)) return;
+        const label = `${r.namaCabang} (${r.kodeCabang})`;
+        cabAgg.set(label, (cabAgg.get(label) || 0) + 1);
+      });
+
+      const sorted = Array.from(cabAgg.entries()).sort((a, b) => b[1] - a[1]).slice(0, 15);
+      labels = sorted.map(x => x[0]);
+      dataCounts = sorted.map(x => x[1]);
+      barColor = "#2776EA";
+    } else {
+      titleEl.textContent = "3. Peringkat Temuan Per Wilayah";
+      subEl.textContent = "Pilih salah satu Wilayah pada filter di atas untuk melihat rincian per Nama Cabang.";
+
+      const wilAgg = new Map();
+      filteredOrders.forEach(r => {
+        if (!(r.hasGeoAnomaly || r.hasPhotoAnomaly)) return;
+        const w = r.wilayah || "TANPA_WILAYAH";
+        wilAgg.set(w, (wilAgg.get(w) || 0) + 1);
+      });
+
+      const sorted = Array.from(wilAgg.entries()).sort((a, b) => b[1] - a[1]).slice(0, 15);
+      labels = sorted.map(x => x[0]);
+      dataCounts = sorted.map(x => x[1]);
+      barColor = "#0598CE";
+    }
+
+    chartEntityRankInstance = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Order Temuan",
+            data: dataCounts,
+            backgroundColor: barColor,
+            borderRadius: 5,
+            datalabels: {
+              display: true,
+              anchor: "end",
+              align: "right",
+              offset: 4,
+              color: "#102A43",
+              font: { weight: "bold", size: 11 },
+              formatter: (val) => val
+            }
+          }
+        ]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { right: 28 } },
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            ticks: { precision: 0 },
+            title: { display: true, text: "Jumlah Order Temuan" }
+          }
+        }
+      }
+    });
+  }
+
+  function exportReportAnalyticsToExcel() {
+    if (!lastRenderedDailyReportRows || lastRenderedDailyReportRows.length === 0) {
+      alert("Tidak ada data tabel tren untuk diunduh.");
+      return;
+    }
+    const selectedWil = document.getElementById("repFilterWilayah").value;
+    const selectedCab = document.getElementById("repFilterCabang").value;
+
+    const rows = lastRenderedDailyReportRows.map((d, idx) => ({
+      "No": idx + 1,
+      "Wilayah_Filter": selectedWil,
+      "Cabang_Filter": selectedCab === "ALL" ? "SEMUA CABANG" : selectedCab.replace("||", " - "),
+      "Tanggal_Booking": d.displayLabel,
+      "Total_Booking": d.totalBooking,
+      "Order_Temuan": d.temuanCount,
+      "Geotagging_Dekat": d.geoCount,
+      "Foto_Unit_Mirip": d.unitCount,
+      "Foto_MF_Mirip": d.mfCount,
+      "Selisih_vs_Kemarin": d.deltaCount !== null ? d.deltaCount : "",
+      "Persentase_Naik_Turun_Harian": d.dodPct !== null ? Number(d.dodPct.toFixed(2)) : "",
+      "Persentase_Rasio_Temuan": Number(d.rasioPct.toFixed(2))
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    styleWorksheet(ws, rows.length, Object.keys(rows[0]).length, () => ({
+      font: { sz: 10 },
+      alignment: { vertical: "center" }
+    }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Tren_Temuan_Harian");
+    const stamp = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `REPORT_TREN_HARIAN_${sanitizeFileNamePart(selectedWil)}_${stamp}.xlsx`);
+  }
 
   // =========================================================================
   // PENGIRIMAN EMAIL OTOMATIS PER WILAYAH (SKIP JIKA 0 TEMUAN)
@@ -3242,13 +4193,13 @@
       return `<img src="${cachedVis.objectUrl}" alt="Foto ${escapeHtml(orderNo)}" onclick="openLightbox('${escapeAttrJs(cachedVis.objectUrl)}', 'Order ${escapeAttrJs(orderNo)} - ${escapeAttrJs(nama)} | ${escapeAttrJs(detail)}')" />`;
     }
     const feat = featureCache.get(url);
-    const reason = (cachedVis && cachedVis.error) || (feat && feat.error) || "URL foto kosong / gagal dimuat";
+    const reason = (cachedVis && cachedVis.error) || (feat && feat.error) || "Preview belum diunduh / link asli";
     const directLinkHtml = url && url.startsWith("http")
       ? `<br/><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Buka Link Foto Asli di Tab Baru</a>`
       : mapLink
         ? `<br/><a href="${escapeHtml(mapLink)}" target="_blank" rel="noopener noreferrer">Buka Lokasi di Google Maps</a>`
         : "";
-    return `<div class="photo-missing">Foto tidak tersedia (${escapeHtml(reason)})${directLinkHtml}</div>`;
+    return `<div class="photo-missing">Foto tidak tersedia di preview (${escapeHtml(reason)})${directLinkHtml}</div>`;
   }
 
   function renderPairCardElement(p, idx) {
@@ -3472,7 +4423,7 @@
     return url.toString();
   }
 
-  function compressImageForCloud(objectUrl, maxDim = 460, quality = 0.72) {
+  function compressImageForCloud(objectUrl, maxDim = 360, quality = 0.62) {
     return new Promise((resolve) => {
       if (!objectUrl) return resolve("");
       const img = new Image();
@@ -3499,6 +4450,24 @@
     });
   }
 
+  function buildDailyBookingSummaryForCloud() {
+    const aggMap = new Map();
+    auditedResults.forEach(r => {
+      const key = `${r.wilayah}||${r.kodeCabang}||${r.namaCabang}||${r.tglBooking}`;
+      if (!aggMap.has(key)) {
+        aggMap.set(key, {
+          wilayah: r.wilayah,
+          kodeCabang: r.kodeCabang,
+          namaCabang: r.namaCabang,
+          tglBooking: r.tglBooking,
+          totalOrders: 0
+        });
+      }
+      aggMap.get(key).totalOrders++;
+    });
+    return Array.from(aggMap.values());
+  }
+
   async function saveCurrentReportToCloud(openInNewTabAfterSave) {
     const gasUrl = gasUrlInput.value.trim();
     if (!gasUrl || !auditedResults.length) return null;
@@ -3515,11 +4484,14 @@
       });
 
       const cloudSnapshots = {};
+      let snapCount = 0;
       for (const u of neededUrls) {
+        if (snapCount >= 80) break;
         const vis = visualBlobCache.get(u);
         if (vis && vis.ok && vis.objectUrl) {
-          const dataUrl = await compressImageForCloud(vis.objectUrl, 460, 0.72);
+          const dataUrl = await compressImageForCloud(vis.objectUrl, 360, 0.62);
           if (dataUrl) {
+            snapCount++;
             cloudSnapshots[u] = {
               dataUrl,
               orientation: vis.features ? vis.features.orientation : "-",
@@ -3552,9 +4524,12 @@
         extraSimText: r.extraSimText,
         simThumbs: r.simThumbs,
         hasGeoAnomaly: r.hasGeoAnomaly,
+        hasUnitAnomaly: r.hasUnitAnomaly,
+        hasMfAnomaly: r.hasMfAnomaly,
         hasPhotoAnomaly: r.hasPhotoAnomaly
       }));
 
+      const dailyAggregates = buildDailyBookingSummaryForCloud();
       const identicalCount = anomalyPairs.filter(p => p.typeCategory === "PHOTO").length;
       const geoCount = anomalyPairs.filter(p => p.typeCategory === "GEO").length;
       const reportTitle = currentUploadedFileName
@@ -3583,6 +4558,7 @@
             },
             anomalyPairs,
             auditedResults: temuanOnly,
+            dailyAggregates,
             cloudSnapshots
           }
         })
@@ -3677,8 +4653,10 @@
         }
       });
 
+      rawOrders = [];
       auditedResults = rData.auditedResults || [];
       anomalyPairs = rData.anomalyPairs || [];
+      cloudDailyBookingRows = rData.dailyAggregates || [];
       buildWilayahSummary();
 
       const kpi = rData.kpi || {};
