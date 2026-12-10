@@ -1121,7 +1121,7 @@
       <div class="form-group">
         <label for="concurrencyInput">Kecepatan Paralel (Worker Batch)</label>
         <select id="concurrencyInput" class="form-control">
-          <option value="3">3 Worker (Stabil — Koneksi Standar)</option>
+          <option value="3">3 Worker (Stabil — Koneksi Standar / Wi-Fi Kantor)</option>
           <option value="4" selected>4 Worker (Cepat — Rekomendasi fetchAll)</option>
           <option value="6">6 Worker (Turbo — Koneksi Fiber Cepat)</option>
         </select>
@@ -1545,9 +1545,21 @@
   }
 
   // =========================================================================
-  // KONFIGURASI DEFAULT
+  // KONFIGURASI DEFAULT & PENGGABUNGAN ALIAS WILAYAH (JATENG -> JABAR JATENG)
   // =========================================================================
   const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyWySEiVuyhihfZzvPvprt35LoBgOeCc97csLSiMjiOIzi9QMzmwNs30lHyhUhHZ6I8/exec";
+
+  const WILAYAH_ALIAS_MAP = {
+    "JATENG": "JABAR JATENG",
+    "JAWA TENGAH": "JABAR JATENG"
+  };
+
+  function normalizeWilayahAlias(rawWil) {
+    const clean = String(rawWil || "").trim();
+    if (!clean) return "TANPA_WILAYAH";
+    const upper = clean.toUpperCase().replace(/\s+/g, " ");
+    return WILAYAH_ALIAS_MAP[upper] || clean;
+  }
 
   const SIMILARITY_PHOTO_COLS = [
     { key: "CA_UNIT",     label: "FOTO CA DENGAN UNIT", headers: ["FOTO CA DENGAN UNIT", "LINK FOTO CA DENGAN UNIT", "FOTO_CA_DENGAN_UNIT"] },
@@ -1952,7 +1964,7 @@
         let mergedDuplicateCount = 0;
 
         jsonRows.forEach((row, idx) => {
-          const wilayah = findColumnValue(row, ["WILAYAH", "REGION", "AREA"]) || "TANPA_WILAYAH";
+          const wilayah = normalizeWilayahAlias(findColumnValue(row, ["WILAYAH", "REGION", "AREA"]));
           const kodeCabang = findColumnValue(row, ["KODE CABANG", "KODE_CABANG", "CABANG ID", "BRANCH CODE", "KODE"]) || "CABANG_UMUM";
           const namaCabang = findColumnValue(row, ["NAMA CABANG", "NAMA_CABANG", "CABANG", "BRANCH NAME"]) || kodeCabang;
           const rawNoOrder = findColumnValue(row, ["NO_ORDER", "NO ORDER", "NO KONTRAK"]);
@@ -2311,7 +2323,6 @@
     };
   }
 
-  // Singleton OCR Worker dengan Lock & Timeout agar tidak bentrok antar worker paralel
   async function getSharedOcrWorker(ocrWorkerRef) {
     if (ocrWorkerRef.disabled) return null;
     if (ocrWorkerRef.worker) return ocrWorkerRef.worker;
@@ -2372,7 +2383,7 @@
   }
 
   // =========================================================================
-  // PIPELINE SKALA BESAR: AUTO-RESUME JARINGAN + INDEXEDDB + LAZY-LOAD GALERI
+  // PIPELINE SKALA BESAR: AUTO-RESUME JARINGAN + INDEXEDDB + LAZY-LOAD RETRY
   // =========================================================================
   const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -2489,29 +2500,29 @@
     return failedUrls;
   }
 
-  // Pra-unduh 120 foto bukti pertama dengan prioritas Foto Identik/Mirip lebih dulu
+  // Pra-unduh seimbang (90 Foto Identik + 50 Geotagging teratas)
   async function fetchVisualBlobsForAnomalies(gasUrl, pairsList) {
-    const orderedUrls = [];
+    const photoUrls = [];
+    const geoUrls = [];
     const seen = new Set();
 
-    const sortedPairs = [...pairsList].sort((a, b) => {
-      if (a.typeCategory === b.typeCategory) return 0;
-      return a.typeCategory === "PHOTO" ? -1 : 1;
-    });
-
-    sortedPairs.forEach(p => {
+    pairsList.forEach(p => {
+      const targetArr = p.typeCategory === "PHOTO" ? photoUrls : geoUrls;
       [p.url1, p.url2].forEach(u => {
         if (u && u.startsWith("http") && !isMapUrl(u) && !visualBlobCache.has(u) && !seen.has(u)) {
           seen.add(u);
-          orderedUrls.push(u);
+          targetArr.push(u);
         }
       });
     });
 
-    const toFetch = orderedUrls.slice(0, 120);
+    const toFetch = [
+      ...photoUrls.slice(0, 90),
+      ...geoUrls.slice(0, 50)
+    ];
     if (toFetch.length === 0) return;
 
-    const BATCH_VIS = 8;
+    const BATCH_VIS = 6;
     for (let i = 0; i < toFetch.length; i += BATCH_VIS) {
       if (abortAuditFlag) break;
       const chunk = toFetch.slice(i, i + BATCH_VIS);
@@ -2520,7 +2531,7 @@
       updateProgress(`Mengunduh foto bukti temuan (${doneCount}/${toFetch.length})...`, pct);
 
       try {
-        const items = await postFetchBatchWithAutoResume(gasUrl, chunk, 22000, 0);
+        const items = await postFetchBatchWithAutoResume(gasUrl, chunk, 35000, 1);
         for (const item of items) {
           if (item.ok && item.base64) {
             const blob = base64ToBlob(item.base64, item.mimeType);
@@ -2531,17 +2542,69 @@
               objectUrl,
               features: feat ? feat.features : null
             });
-          } else {
-            visualBlobCache.set(item.url, { ok: false, error: item.error || "Gagal dimuat" });
           }
         }
       } catch (_) {
-        // Biarkan kosong agar otomatis dimuat via Lazy-Loader saat kartu di-scroll
+        // Biarkan kosong agar otomatis di-retry oleh Lazy-Loader saat kartu dibuka
       }
     }
   }
 
-  // Auto Lazy-Loader untuk foto yang belum terunduh saat kartu masuk ke layar
+  function tryLoadDirectBrowserImage(url, timeoutMs = 12000) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      let settled = false;
+      const done = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(ok);
+      };
+      const timer = setTimeout(() => done(false), timeoutMs);
+      img.onload = () => done(true);
+      img.onerror = () => done(false);
+      img.src = url;
+    });
+  }
+
+  function applyResolvedVisualToFrames(targetUrl) {
+    const vis = visualBlobCache.get(targetUrl);
+    if (!vis) return;
+
+    document.querySelectorAll(".photo-frame[data-lazy-url]").forEach(frame => {
+      const u = frame.getAttribute("data-lazy-url");
+      if (u !== targetUrl) return;
+      frame.removeAttribute("data-lazy-url");
+
+      const orderNo = frame.getAttribute("data-order") || "";
+      const nama = frame.getAttribute("data-nama") || "";
+      const detail = frame.getAttribute("data-detail") || "";
+
+      if (vis.ok && vis.objectUrl) {
+        frame.innerHTML = `<img src="${vis.objectUrl}" alt="Foto ${escapeHtml(orderNo)}" onclick="openLightbox('${escapeAttrJs(vis.objectUrl)}', 'Order ${escapeAttrJs(orderNo)} - ${escapeAttrJs(nama)} | ${escapeAttrJs(detail)}')" />`;
+      } else {
+        frame.innerHTML = `<div class="photo-missing">Foto gagal dimuat (${escapeHtml(vis.error || "Timeout")})<br/>
+          <button type="button" class="btn-xs" style="margin-top:8px;" onclick="retryLazyFrameManual(this, '${escapeAttrJs(u)}', '${escapeAttrJs(orderNo)}', '${escapeAttrJs(nama)}', '${escapeAttrJs(detail)}')">Muat Ulang Preview</button><br/>
+          <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">Buka Link Foto Asli di Tab Baru</a>
+        </div>`;
+      }
+    });
+  }
+
+  function retryLazyFrameManual(btnEl, url, orderNo, nama, detail) {
+    const frame = btnEl.closest(".photo-frame");
+    if (!frame) return;
+    visualBlobCache.delete(url);
+    frame.setAttribute("data-lazy-url", url);
+    frame.setAttribute("data-order", orderNo);
+    frame.setAttribute("data-nama", nama);
+    frame.setAttribute("data-detail", detail);
+    frame.innerHTML = `<div class="photo-missing">Memuat ulang preview foto...</div>`;
+    lazyUrlQueue.add(url);
+    processLazyUrlQueue();
+  }
+
+  // Auto Lazy-Loader: 2 foto/batch, timeout 45 detik, retry satuan + direct fallback
   const lazyUrlQueue = new Set();
   let lazyFetchRunning = false;
 
@@ -2553,11 +2616,12 @@
     lazyFetchRunning = true;
     try {
       while (lazyUrlQueue.size > 0) {
-        const batch = Array.from(lazyUrlQueue).slice(0, 4);
+        const batch = Array.from(lazyUrlQueue).slice(0, 2);
         batch.forEach(u => lazyUrlQueue.delete(u));
 
+        const unresolved = new Set(batch);
         try {
-          const items = await postFetchBatchWithAutoResume(gasUrl, batch, 20000, 0);
+          const items = await postFetchBatchWithAutoResume(gasUrl, batch, 45000, 1);
           for (const item of items) {
             if (item.ok && item.base64) {
               const blob = base64ToBlob(item.base64, item.mimeType);
@@ -2568,28 +2632,48 @@
                 objectUrl,
                 features: feat ? feat.features : null
               });
-            } else {
-              visualBlobCache.set(item.url, { ok: false, error: item.error || "Gagal dimuat" });
+              unresolved.delete(item.url);
+              applyResolvedVisualToFrames(item.url);
             }
           }
-        } catch (_) {
-          batch.forEach(u => visualBlobCache.set(u, { ok: false, error: "Timeout memuat preview" }));
-        }
+        } catch (_) {}
 
-        document.querySelectorAll(".photo-frame[data-lazy-url]").forEach(frame => {
-          const u = frame.getAttribute("data-lazy-url");
-          const vis = visualBlobCache.get(u);
-          if (!vis) return;
-          frame.removeAttribute("data-lazy-url");
-          const orderNo = frame.getAttribute("data-order") || "";
-          const nama = frame.getAttribute("data-nama") || "";
-          const detail = frame.getAttribute("data-detail") || "";
-          if (vis.ok && vis.objectUrl) {
-            frame.innerHTML = `<img src="${vis.objectUrl}" alt="Foto ${escapeHtml(orderNo)}" onclick="openLightbox('${escapeAttrJs(vis.objectUrl)}', 'Order ${escapeAttrJs(orderNo)} - ${escapeAttrJs(nama)} | ${escapeAttrJs(detail)}')" />`;
-          } else {
-            frame.innerHTML = `<div class="photo-missing">Foto gagal dimuat (${escapeHtml(vis.error || "Error")})<br/><a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">Buka Link Foto Asli di Tab Baru</a></div>`;
+        for (const u of unresolved) {
+          let loaded = false;
+          try {
+            const singleRes = await postFetchBatchWithAutoResume(gasUrl, [u], 30000, 0);
+            const item = singleRes && singleRes[0];
+            if (item && item.ok && item.base64) {
+              const blob = base64ToBlob(item.base64, item.mimeType);
+              const objectUrl = URL.createObjectURL(blob);
+              const feat = featureCache.get(u);
+              visualBlobCache.set(u, {
+                ok: true,
+                objectUrl,
+                features: feat ? feat.features : null
+              });
+              loaded = true;
+            }
+          } catch (_) {}
+
+          if (!loaded) {
+            const directOk = await tryLoadDirectBrowserImage(u, 12000);
+            if (directOk) {
+              const feat = featureCache.get(u);
+              visualBlobCache.set(u, {
+                ok: true,
+                objectUrl: u,
+                features: feat ? feat.features : null
+              });
+              loaded = true;
+            }
           }
-        });
+
+          if (!loaded) {
+            visualBlobCache.set(u, { ok: false, error: "Server foto lambat / timeout" });
+          }
+          applyResolvedVisualToFrames(u);
+        }
       }
     } finally {
       lazyFetchRunning = false;
@@ -3006,7 +3090,7 @@
         throw new Error("Proses dihentikan oleh pengguna.");
       }
 
-      // 4. Pra-unduh foto bukti temuan (prioritas Foto Identik lebih dulu, sisanya otomatis lazy-load saat scroll)
+      // 4. Pra-unduh foto bukti temuan seimbang (90 Foto Identik + 50 Geotagging)
       await fetchVisualBlobsForAnomalies(gasUrl, anomalyPairs);
 
       // 5. Susun Hasil Per Order & Rekap Per Wilayah
@@ -3137,7 +3221,8 @@
   function buildWilayahSummary() {
     const mapW = new Map();
     auditedResults.forEach(r => {
-      const wKey = r.wilayah || "TANPA_WILAYAH";
+      const wKey = normalizeWilayahAlias(r.wilayah);
+      r.wilayah = wKey;
       if (!mapW.has(wKey)) {
         mapW.set(wKey, {
           wilayah: wKey,
@@ -3155,7 +3240,8 @@
     });
 
     anomalyPairs.forEach(p => {
-      const wKey = p.wilayah || "TANPA_WILAYAH";
+      const wKey = normalizeWilayahAlias(p.wilayah);
+      p.wilayah = wKey;
       if (mapW.has(wKey)) {
         mapW.get(wKey).pairs.push(p);
       }
@@ -3393,9 +3479,9 @@
     const prevWil = wilSel.value || "ALL";
 
     const wilSet = new Set();
-    sourceData.forEach(r => wilSet.add(r.wilayah || "TANPA_WILAYAH"));
+    sourceData.forEach(r => wilSet.add(normalizeWilayahAlias(r.wilayah)));
     if (cloudDailyBookingRows && cloudDailyBookingRows.length > 0) {
-      cloudDailyBookingRows.forEach(c => wilSet.add(c.wilayah || "TANPA_WILAYAH"));
+      cloudDailyBookingRows.forEach(c => wilSet.add(normalizeWilayahAlias(c.wilayah)));
     }
 
     const sortedWil = Array.from(wilSet).sort((a, b) => a.localeCompare(b));
@@ -3418,7 +3504,8 @@
 
     const cabMap = new Map();
     const collectBranch = (wil, kode, nama) => {
-      if (selectedWil !== "ALL" && (wil || "TANPA_WILAYAH") !== selectedWil) return;
+      const normWil = normalizeWilayahAlias(wil);
+      if (selectedWil !== "ALL" && normWil !== selectedWil) return;
       const k = String(kode || "CABANG_UMUM").trim();
       const n = String(nama || k).trim();
       const key = `${k}||${n}`;
@@ -3471,7 +3558,8 @@
     document.getElementById("repActiveScopeLabel").textContent = `Cakupan Aktif: ${wilLabel} • ${cabLabel}`;
 
     const matchFilter = (wil, kode, nama) => {
-      if (selectedWil !== "ALL" && (wil || "TANPA_WILAYAH") !== selectedWil) return false;
+      const normWil = normalizeWilayahAlias(wil);
+      if (selectedWil !== "ALL" && normWil !== selectedWil) return false;
       if (selectedCab !== "ALL") {
         const k = String(kode || "CABANG_UMUM").trim();
         const n = String(nama || k).trim();
@@ -3832,7 +3920,7 @@
       const wilAgg = new Map();
       filteredOrders.forEach(r => {
         if (!(r.hasGeoAnomaly || r.hasPhotoAnomaly)) return;
-        const w = r.wilayah || "TANPA_WILAYAH";
+        const w = normalizeWilayahAlias(r.wilayah);
         wilAgg.set(w, (wilAgg.get(w) || 0) + 1);
       });
 
@@ -3921,8 +4009,8 @@
   // PENGIRIMAN EMAIL OTOMATIS PER WILAYAH (SKIP JIKA 0 TEMUAN)
   // =========================================================================
   function getEmailConfigForWilayah(wilayahName) {
-    const target = normalizeKey(wilayahName);
-    return emailMasterRows.find(r => normalizeKey(r.wilayah) === target) || null;
+    const target = normalizeKey(normalizeWilayahAlias(wilayahName));
+    return emailMasterRows.find(r => normalizeKey(normalizeWilayahAlias(r.wilayah)) === target) || null;
   }
 
   function applyEmailPlaceholders(templateStr, wObj) {
@@ -4100,7 +4188,7 @@
     tbody.innerHTML = "";
 
     wilayahSummaryList.forEach(w => {
-      if (!emailMasterRows.some(r => normalizeKey(r.wilayah) === normalizeKey(w.wilayah))) {
+      if (!emailMasterRows.some(r => normalizeKey(normalizeWilayahAlias(r.wilayah)) === normalizeKey(w.wilayah))) {
         emailMasterRows.push({
           wilayah: w.wilayah,
           to: "",
@@ -4278,12 +4366,15 @@
       return `<div class="photo-missing">Memuat preview foto otomatis...<br/><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Buka Link Foto Asli di Tab Baru</a></div>`;
     }
     const reason = (cachedVis && cachedVis.error) || (feat && feat.error) || "Link tidak tersedia";
+    const retryBtnHtml = url && url.startsWith("http") && !isMapUrl(url)
+      ? `<br/><button type="button" class="btn-xs" style="margin-top:8px;" onclick="retryLazyFrameManual(this, '${escapeAttrJs(url)}', '${escapeAttrJs(orderNo)}', '${escapeAttrJs(nama)}', '${escapeAttrJs(detail)}')">Muat Ulang Preview</button>`
+      : "";
     const directLinkHtml = url && url.startsWith("http")
       ? `<br/><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Buka Link Foto Asli di Tab Baru</a>`
       : mapLink
         ? `<br/><a href="${escapeHtml(mapLink)}" target="_blank" rel="noopener noreferrer">Buka Lokasi di Google Maps</a>`
         : "";
-    return `<div class="photo-missing">Foto tidak tersedia di preview (${escapeHtml(reason)})${directLinkHtml}</div>`;
+    return `<div class="photo-missing">Foto tidak tersedia di preview (${escapeHtml(reason)})${retryBtnHtml}${directLinkHtml}</div>`;
   }
 
   function renderPairCardElement(p, idx) {
@@ -4750,9 +4841,18 @@
       });
 
       rawOrders = [];
-      auditedResults = rData.auditedResults || [];
-      anomalyPairs = rData.anomalyPairs || [];
-      cloudDailyBookingRows = rData.dailyAggregates || [];
+      auditedResults = (rData.auditedResults || []).map(r => ({
+        ...r,
+        wilayah: normalizeWilayahAlias(r.wilayah)
+      }));
+      anomalyPairs = (rData.anomalyPairs || []).map(p => ({
+        ...p,
+        wilayah: normalizeWilayahAlias(p.wilayah)
+      }));
+      cloudDailyBookingRows = (rData.dailyAggregates || []).map(c => ({
+        ...c,
+        wilayah: normalizeWilayahAlias(c.wilayah)
+      }));
       buildWilayahSummary();
 
       const kpi = rData.kpi || {};
