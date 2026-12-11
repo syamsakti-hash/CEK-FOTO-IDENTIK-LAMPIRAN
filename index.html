@@ -472,6 +472,57 @@
       margin-top: 2px;
     }
 
+    .date-filter-panel {
+      background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%);
+      border: 1px solid #BFDBFE;
+      border-left: 5px solid var(--navy-deep);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .date-filter-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .date-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .date-field-group label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--steel-blue);
+      text-transform: uppercase;
+    }
+
+    .date-field-group input[type="date"] {
+      padding: 7px 11px;
+      border: 1px solid #93C5FD;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      color: var(--navy-deep);
+      background: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .date-filter-info {
+      font-size: 0.78rem;
+      color: var(--steel-blue);
+      max-width: 580px;
+      line-height: 1.45;
+    }
+
     .report-tabs {
       display: flex;
       gap: 6px;
@@ -588,6 +639,7 @@
     .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
     .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
     .badge-info { background: #E0F2FE; color: #075985; }
+    .badge-purple { background: #EDE9FE; color: #5B21B6; }
 
     .mini-thumb-row {
       display: flex;
@@ -1058,7 +1110,7 @@
 <header>
   <div class="brand-title">
     <h1>Sistem Audit Foto, Tekstur &amp; Geotagging Per Cabang / Wilayah</h1>
-    <p>Mode Paralel Cepat &bull; Auto-Resume Jaringan &bull; Report Excel &amp; SMTP Email Per Wilayah</p>
+    <p>Mode Paralel Cepat &bull; Filter Tanggal Lintas Pasangan &bull; Report Excel &amp; SMTP Email Per Wilayah</p>
   </div>
   <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
     <button type="button" class="btn btn-warn btn-sm" id="btnOpenEmailMasterModal">Master Email Wilayah</button>
@@ -1180,7 +1232,7 @@
       <div class="kpi-sub" id="kpiTotalLinks">0 cabang / 0 link foto</div>
     </div>
     <div class="kpi-card danger">
-      <div class="kpi-label">Total Order Temuan</div>
+      <div class="kpi-label">Order Temuan (Filter Aktif)</div>
       <div class="kpi-value" id="kpiTotalTemuan">0</div>
       <div class="kpi-sub" id="kpiWilayahTemuan">0 wilayah memiliki temuan</div>
     </div>
@@ -1204,6 +1256,26 @@
         <button type="button" class="btn btn-navy btn-sm" onclick="openReportAnalyticsModal()">Buka Report &amp; Grafik Harian</button>
         <button type="button" class="btn btn-cyan btn-sm" onclick="document.getElementById('btnDownloadZipWilayah').click()">Download Semua Wilayah (.ZIP)</button>
         <button type="button" class="btn btn-warn btn-sm" onclick="document.getElementById('btnSendAllWilayahEmails').click()">Kirim Email Per Wilayah</button>
+      </div>
+    </div>
+
+    <!-- PANEL FILTER TANGGAL REPORT (DENGAN EKSPANSI PASANGAN LINTAS TANGGAL) -->
+    <div class="date-filter-panel">
+      <div class="date-filter-controls">
+        <div class="date-field-group">
+          <label for="reportDateFrom">Dari Tanggal Booking</label>
+          <input type="date" id="reportDateFrom" />
+        </div>
+        <div class="date-field-group">
+          <label for="reportDateTo">Sampai Tanggal Booking</label>
+          <input type="date" id="reportDateTo" />
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnApplyReportDateFilter">Terapkan Filter Tanggal</button>
+        <button type="button" class="btn btn-navy btn-sm" id="btnSelectLatestDateOnly" title="Pilih tanggal booking terakhir saja (beserta pasangan lintas tanggal sebelumnya)">Hari Terakhir Saja</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnResetReportDateFilter">Semua Tanggal</button>
+      </div>
+      <div class="date-filter-info" id="reportDateFilterStatus">
+        <strong>Cakupan Tanggal Report:</strong> Semua Tanggal Booking ditampilkan.
       </div>
     </div>
 
@@ -1232,7 +1304,7 @@
         <div>
           <h3 style="font-size:0.95rem; color:var(--navy-deep); font-weight:700;">Distribusi Report Excel &amp; Email Otomatis Per Wilayah</h3>
           <p style="font-size:0.79rem; color:var(--steel-blue); margin-top:2px;">
-            Setiap file Excel Wilayah hanya berisi <strong>order yang bermasalah/temuan saja</strong> (Sheet 1: <code>Hasil_Audit_Lengkap</code> — kolom aman dikosongkan sehingga hanya temuan merah yang tampil; Sheet 2: <code>PENJELASAN TERKAIT TEMUAN</code>). Wilayah dengan <strong>0 temuan</strong> otomatis dilewati.
+            File Excel &amp; lampiran email otomatis mengikuti <strong>Filter Tanggal Booking</strong> di atas. Jika order pada tanggal terpilih berpasangan (jarak dekat / foto identik) dengan order pada tanggal lain, <strong>order pasangannya ikut disertakan</strong>. Wilayah dengan <strong>0 temuan</strong> otomatis dilewati.
           </p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1247,7 +1319,7 @@
               <th>No</th>
               <th>Wilayah</th>
               <th>Total Order</th>
-              <th>Order Temuan</th>
+              <th>Order Temuan (Report)</th>
               <th>Status Audit</th>
               <th>Penerima Email (To / CC)</th>
               <th>Status Pengiriman Email</th>
@@ -1294,7 +1366,7 @@
     <div id="panelTable" style="display:none;">
       <div class="filter-bar">
         <select id="filterView" class="form-control" style="width:auto;">
-          <option value="ANOMALY" selected>Hanya Order Bermasalah / Temuan (Sesuai Excel)</option>
+          <option value="ANOMALY" selected>Hanya Order Bermasalah / Temuan (Sesuai Filter Tanggal &amp; Excel)</option>
           <option value="ALL">Tampilkan Semua Order (Termasuk Aman)</option>
           <option value="GEO_CLOSE">Hanya Geotagging Dekat (&lt;= Batas Meter)</option>
           <option value="PHOTO_SIM">Hanya Foto Sama / Tekstur Identik</option>
@@ -1586,6 +1658,13 @@
   let wilayahSummaryList = [];
   let emailMasterRows = [];
   let cloudDailyBookingRows = [];
+
+  // State Filter Tanggal Report (YYYY-MM-DD)
+  let activeDateFilterFrom = "";
+  let activeDateFilterTo = "";
+  let filteredReportPairs = [];
+  let filteredReportOrderKeys = new Set(); // Set "KODE_CABANG||NO_ORDER" yg masuk report aktif
+  let primaryDateOrderKeys = new Set();    // Set "KODE_CABANG||NO_ORDER" yg murni di dalam rentang tanggal
 
   let featureCache = new Map();
   let visualBlobCache = new Map();
@@ -1950,9 +2029,12 @@
     }
   });
 
-  // Normalisasi kunci menyamakan tanda hubung (-), underscore (_), dan spasi
   function normalizeKey(str) {
     return String(str || "").trim().toUpperCase().replace(/[-_\s]+/g, " ");
+  }
+
+  function makeOrderCompositeKey(kodeCabang, noOrder) {
+    return `${normalizeKey(kodeCabang)}||${normalizeKey(noOrder)}`;
   }
 
   function findColumnValue(rowObj, candidateHeaders) {
@@ -1979,6 +2061,44 @@
       }
     }
     return String(val).trim();
+  }
+
+  function parseBookingDateInfo(rawStr) {
+    const clean = String(rawStr || "").trim();
+    if (!clean) {
+      return { sortKey: "9999-99-99", isoDate: "", displayLabel: "Tanpa Tanggal", valid: false };
+    }
+
+    const dmy = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+    if (dmy) {
+      const d = String(parseInt(dmy[1], 10)).padStart(2, "0");
+      const m = String(parseInt(dmy[2], 10)).padStart(2, "0");
+      let y = dmy[3];
+      if (y.length === 2) y = "20" + y;
+      const iso = `${y}-${m}-${d}`;
+      return {
+        sortKey: iso,
+        isoDate: iso,
+        displayLabel: `${d}/${m}/${y}`,
+        valid: true
+      };
+    }
+
+    const ymd = clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if (ymd) {
+      const y = ymd[1];
+      const m = String(parseInt(ymd[2], 10)).padStart(2, "0");
+      const d = String(parseInt(ymd[3], 10)).padStart(2, "0");
+      const iso = `${y}-${m}-${d}`;
+      return {
+        sortKey: iso,
+        isoDate: iso,
+        displayLabel: `${d}/${m}/${y}`,
+        valid: true
+      };
+    }
+
+    return { sortKey: "8888-" + clean, isoDate: "", displayLabel: clean, valid: false };
   }
 
   function handleExcelFile(file) {
@@ -2010,6 +2130,7 @@
           const nama = findColumnValue(row, ["NAMA_ANGGOTA", "NAMA ANGGOTA", "NAMA NASABAH", "NAMA"]);
           const tglRaw = row["TANGGAL_BOOKING"] !== undefined ? row["TANGGAL_BOOKING"] : findColumnValue(row, ["TANGGAL_BOOKING", "TANGGAL BOOKING", "TGL BOOKING"]);
           const tglBooking = formatExcelDate(tglRaw);
+          const isoBookingDate = parseBookingDateInfo(tglBooking).isoDate;
 
           uniqueCabang.add(kodeCabang);
           uniqueWilayah.add(wilayah);
@@ -2020,14 +2141,17 @@
           });
 
           const dedupKey = rawNoOrder
-            ? `${normalizeKey(kodeCabang)}||${normalizeKey(rawNoOrder)}`
+            ? makeOrderCompositeKey(kodeCabang, rawNoOrder)
             : `ROW_${idx + 1}`;
 
           if (orderMap.has(dedupKey)) {
             mergedDuplicateCount++;
             const existing = orderMap.get(dedupKey);
             if (!existing.nama && nama) existing.nama = nama;
-            if (!existing.tglBooking && tglBooking) existing.tglBooking = tglBooking;
+            if (!existing.tglBooking && tglBooking) {
+              existing.tglBooking = tglBooking;
+              existing.isoBookingDate = isoBookingDate;
+            }
             ALL_PHOTO_COLS.forEach(col => {
               if (!existing.links[col.key] && links[col.key]) {
                 existing.links[col.key] = links[col.key];
@@ -2042,6 +2166,7 @@
               noOrder,
               nama,
               tglBooking,
+              isoBookingDate,
               links
             });
           }
@@ -3035,12 +3160,14 @@
                   order1: ordA.noOrder,
                   nama1: ordA.nama,
                   tgl1: ordA.tglBooking,
+                  isoDate1: ordA.isoBookingDate,
                   coord1: `${ordA.coord.lat.toFixed(6)}, ${ordA.coord.lon.toFixed(6)}`,
                   mapLink1: isMapUrl(ordA.links.GEOTAGGING) ? ordA.links.GEOTAGGING : `https://www.google.com/maps?q=${ordA.coord.lat},${ordA.coord.lon}`,
                   url1: photoUrlA,
                   order2: ordB.noOrder,
                   nama2: ordB.nama,
                   tgl2: ordB.tglBooking,
+                  isoDate2: ordB.isoBookingDate,
                   coord2: `${ordB.coord.lat.toFixed(6)}, ${ordB.coord.lon.toFixed(6)}`,
                   mapLink2: isMapUrl(ordB.links.GEOTAGGING) ? ordB.links.GEOTAGGING : `https://www.google.com/maps?q=${ordB.coord.lat},${ordB.coord.lon}`,
                   url2: photoUrlB,
@@ -3103,12 +3230,14 @@
                   order1: ordA.noOrder,
                   nama1: ordA.nama,
                   tgl1: ordA.tglBooking,
+                  isoDate1: ordA.isoBookingDate,
                   coord1: ordA.coord ? `${ordA.coord.lat.toFixed(6)}, ${ordA.coord.lon.toFixed(6)}` : "-",
                   mapLink1: ordA.coord ? `https://www.google.com/maps?q=${ordA.coord.lat},${ordA.coord.lon}` : "",
                   url1: urlA,
                   order2: ordB.noOrder,
                   nama2: ordB.nama,
                   tgl2: ordB.tglBooking,
+                  isoDate2: ordB.isoBookingDate,
                   coord2: ordB.coord ? `${ordB.coord.lat.toFixed(6)}, ${ordB.coord.lon.toFixed(6)}` : "-",
                   mapLink2: ordB.coord ? `https://www.google.com/maps?q=${ordB.coord.lat},${ordB.coord.lon}` : "",
                   url2: urlB,
@@ -3175,6 +3304,7 @@
 
         return {
           ...ord,
+          isoBookingDate: ord.isoBookingDate || parseBookingDateInfo(ord.tglBooking).isoDate,
           coordText: ord.coord ? `${ord.coord.lat.toFixed(6)}, ${ord.coord.lon.toFixed(6)}` : "-",
           nearestKmNum: comp.nearestKm !== null ? Number(comp.nearestKm.toFixed(4)) : null,
           nearestKmText: comp.nearestKm !== null
@@ -3195,11 +3325,9 @@
         };
       });
 
-      buildWilayahSummary();
-
-      const totalTemuanOrders = auditedResults.filter(r => r.hasGeoAnomaly || r.hasPhotoAnomaly);
-      const wilayahWithTemuan = wilayahSummaryList.filter(w => w.temuanOrders.length > 0);
-      const identicalOnly = anomalyPairs.filter(p => p.typeCategory === "PHOTO");
+      // Reset filter tanggal ke semua tanggal saat audit baru selesai
+      resetReportDateFilterInputsOnly();
+      applyReportDateFilterAndRefreshUI();
 
       updateProgress("Audit selesai!", 100);
       document.getElementById("kpiSection").style.display = "grid";
@@ -3207,28 +3335,15 @@
 
       document.getElementById("kpiTotalOrder").textContent = auditedResults.length.toLocaleString("id-ID");
       document.getElementById("kpiTotalLinks").textContent = `${branchGroups.size} cabang • ${uniqueUrls.length.toLocaleString("id-ID")} link foto`;
-      document.getElementById("kpiTotalTemuan").textContent = totalTemuanOrders.length.toLocaleString("id-ID");
-      document.getElementById("kpiWilayahTemuan").textContent = `${wilayahWithTemuan.length} dari ${wilayahSummaryList.length} wilayah ada temuan`;
       document.getElementById("kpiDistLabel").textContent = distLimitMeters;
-      document.getElementById("kpiCloseGeo").textContent = auditedResults.filter(r => r.hasGeoAnomaly).length.toLocaleString("id-ID");
       document.getElementById("kpiGeoDetected").textContent = `${auditedResults.filter(r => r.coord !== null).length.toLocaleString("id-ID")} koordinat terbaca`;
-      document.getElementById("kpiSimilarPhoto").textContent = auditedResults.filter(r => r.hasPhotoAnomaly).length.toLocaleString("id-ID");
-
-      document.getElementById("wilayahCountBadge").textContent = wilayahSummaryList.length;
-      document.getElementById("identicalCountBadge").textContent = identicalOnly.length;
-      document.getElementById("galleryCountBadge").textContent = anomalyPairs.length;
-
-      populateWilayahFilterDropdown();
-      renderWilayahTable();
-      renderIdenticalTab();
-      renderVisualGallery();
-      renderPreviewTable();
 
       switchReportTab("WILAYAH");
-      btnDownloadZipWilayah.disabled = wilayahWithTemuan.length === 0;
-      btnSendAllWilayahEmails.disabled = wilayahWithTemuan.length === 0;
       btnSaveCloud.disabled = false;
-      statusText.textContent = `Selesai! Ditemukan ${totalTemuanOrders.length} order temuan di ${wilayahWithTemuan.length} wilayah.`;
+
+      const totalTemuanAll = auditedResults.filter(r => r.hasGeoAnomaly || r.hasPhotoAnomaly).length;
+      const wilTemuanCount = wilayahSummaryList.filter(w => w.temuanOrders.length > 0).length;
+      statusText.textContent = `Selesai! Ditemukan ${totalTemuanAll} order temuan di ${wilTemuanCount} wilayah.`;
     } catch (err) {
       console.error(err);
       if (ocrWorkerRef.worker) {
@@ -3248,10 +3363,203 @@
   });
 
   // =========================================================================
+  // LOGIKA FILTER TANGGAL REPORT + EKSPANSI PASANGAN LINTAS TANGGAL
+  // =========================================================================
+  function isIsoDateInSelectedRange(isoStr, fromIso, toIso) {
+    if (!fromIso && !toIso) return true;
+    if (!isoStr) return false;
+    if (fromIso && isoStr < fromIso) return false;
+    if (toIso && isoStr > toIso) return false;
+    return true;
+  }
+
+  function formatIsoToIndoLabel(isoStr) {
+    if (!isoStr || !isoStr.includes("-")) return isoStr || "-";
+    const parts = isoStr.split("-");
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+
+  function getAvailableSortedBookingDates() {
+    const dateSet = new Set();
+    auditedResults.forEach(r => {
+      const iso = r.isoBookingDate || parseBookingDateInfo(r.tglBooking).isoDate;
+      if (iso) dateSet.add(iso);
+    });
+    return Array.from(dateSet).sort((a, b) => a.localeCompare(b));
+  }
+
+  function resetReportDateFilterInputsOnly() {
+    activeDateFilterFrom = "";
+    activeDateFilterTo = "";
+    const inpFrom = document.getElementById("reportDateFrom");
+    const inpTo = document.getElementById("reportDateTo");
+    if (inpFrom) inpFrom.value = "";
+    if (inpTo) inpTo.value = "";
+
+    const allDates = getAvailableSortedBookingDates();
+    if (allDates.length > 0 && inpFrom && inpTo) {
+      inpFrom.min = allDates[0];
+      inpFrom.max = allDates[allDates.length - 1];
+      inpTo.min = allDates[0];
+      inpTo.max = allDates[allDates.length - 1];
+    }
+  }
+
+  function computeDateFilteredReportScope() {
+    const hasDateFilter = Boolean(activeDateFilterFrom || activeDateFilterTo);
+
+    // Pastikan setiap pasangan & order punya isoDate yang valid
+    const orderIsoLookup = new Map();
+    auditedResults.forEach(r => {
+      const iso = r.isoBookingDate || parseBookingDateInfo(r.tglBooking).isoDate;
+      r.isoBookingDate = iso;
+      orderIsoLookup.set(makeOrderCompositeKey(r.kodeCabang, r.noOrder), iso);
+    });
+
+    if (!hasDateFilter) {
+      filteredReportPairs = [...anomalyPairs];
+      filteredReportOrderKeys = new Set();
+      primaryDateOrderKeys = new Set();
+
+      auditedResults.forEach(r => {
+        if (r.hasGeoAnomaly || r.hasPhotoAnomaly) {
+          const k = makeOrderCompositeKey(r.kodeCabang, r.noOrder);
+          filteredReportOrderKeys.add(k);
+          primaryDateOrderKeys.add(k);
+        }
+      });
+      return;
+    }
+
+    // Jika filter tanggal aktif:
+    // 1. Kumpulkan semua order bermasalah yang tanggal bookingnya berada dalam rentang [from, to]
+    primaryDateOrderKeys = new Set();
+    auditedResults.forEach(r => {
+      if (!(r.hasGeoAnomaly || r.hasPhotoAnomaly)) return;
+      if (isIsoDateInSelectedRange(r.isoBookingDate, activeDateFilterFrom, activeDateFilterTo)) {
+        primaryDateOrderKeys.add(makeOrderCompositeKey(r.kodeCabang, r.noOrder));
+      }
+    });
+
+    // 2. Periksa setiap anomalyPair: jika salah satu (Order 1 ATAU Order 2) masuk rentang tanggal,
+    //    maka pasangan tersebut disertakan DAN order lawannya (meski tanggal lain/sebelumnya) ikut ditarik masuk!
+    filteredReportPairs = [];
+    filteredReportOrderKeys = new Set(primaryDateOrderKeys);
+
+    anomalyPairs.forEach(p => {
+      const iso1 = p.isoDate1 || orderIsoLookup.get(makeOrderCompositeKey(p.kodeCabang, p.order1)) || parseBookingDateInfo(p.tgl1).isoDate;
+      const iso2 = p.isoDate2 || orderIsoLookup.get(makeOrderCompositeKey(p.kodeCabang, p.order2)) || parseBookingDateInfo(p.tgl2).isoDate;
+      p.isoDate1 = iso1;
+      p.isoDate2 = iso2;
+
+      const inRange1 = isIsoDateInSelectedRange(iso1, activeDateFilterFrom, activeDateFilterTo);
+      const inRange2 = isIsoDateInSelectedRange(iso2, activeDateFilterFrom, activeDateFilterTo);
+
+      if (inRange1 || inRange2) {
+        filteredReportPairs.push(p);
+        filteredReportOrderKeys.add(makeOrderCompositeKey(p.kodeCabang, p.order1));
+        filteredReportOrderKeys.add(makeOrderCompositeKey(p.kodeCabang, p.order2));
+      }
+    });
+  }
+
+  function applyReportDateFilterAndRefreshUI() {
+    computeDateFilteredReportScope();
+    buildWilayahSummary();
+
+    const hasDateFilter = Boolean(activeDateFilterFrom || activeDateFilterTo);
+    const totalFilteredTemuan = auditedResults.filter(r =>
+      filteredReportOrderKeys.has(makeOrderCompositeKey(r.kodeCabang, r.noOrder))
+    );
+    const crossDateCount = totalFilteredTemuan.filter(r =>
+      !primaryDateOrderKeys.has(makeOrderCompositeKey(r.kodeCabang, r.noOrder))
+    ).length;
+
+    const infoEl = document.getElementById("reportDateFilterStatus");
+    if (!hasDateFilter) {
+      infoEl.innerHTML = `<strong>Cakupan Tanggal Report:</strong> Semua Tanggal Booking ditampilkan (${totalFilteredTemuan.length} order temuan).`;
+    } else {
+      const fromLbl = activeDateFilterFrom ? formatIsoToIndoLabel(activeDateFilterFrom) : "Awal";
+      const toLbl = activeDateFilterTo ? formatIsoToIndoLabel(activeDateFilterTo) : "Akhir";
+      const rangeLbl = (activeDateFilterFrom && activeDateFilterFrom === activeDateFilterTo)
+        ? `Tanggal ${fromLbl}`
+        : `${fromLbl} s/d ${toLbl}`;
+
+      const crossNote = crossDateCount > 0
+        ? ` + <strong>${crossDateCount} order pembanding lintas tanggal</strong> otomatis disertakan`
+        : "";
+      infoEl.innerHTML = `<strong>Filter Aktif (${rangeLbl}):</strong> <strong>${primaryDateOrderKeys.size}</strong> order temuan utama${crossNote} (Total <strong>${totalFilteredTemuan.length}</strong> order di Excel &amp; Email).`;
+    }
+
+    // Update KPI & Badge Tab sesuai filter tanggal aktif
+    const wilayahWithTemuan = wilayahSummaryList.filter(w => w.temuanOrders.length > 0);
+    const identicalOnly = filteredReportPairs.filter(p => p.typeCategory === "PHOTO");
+
+    document.getElementById("kpiTotalTemuan").textContent = totalFilteredTemuan.length.toLocaleString("id-ID");
+    document.getElementById("kpiWilayahTemuan").textContent = `${wilayahWithTemuan.length} dari ${wilayahSummaryList.length} wilayah ada temuan`;
+    document.getElementById("kpiCloseGeo").textContent = totalFilteredTemuan.filter(r => r.hasGeoAnomaly).length.toLocaleString("id-ID");
+    document.getElementById("kpiSimilarPhoto").textContent = totalFilteredTemuan.filter(r => r.hasPhotoAnomaly).length.toLocaleString("id-ID");
+
+    document.getElementById("wilayahCountBadge").textContent = wilayahSummaryList.length;
+    document.getElementById("identicalCountBadge").textContent = identicalOnly.length;
+    document.getElementById("galleryCountBadge").textContent = filteredReportPairs.length;
+
+    populateWilayahFilterDropdown();
+    renderWilayahTable();
+    renderIdenticalTab();
+    renderVisualGallery();
+    renderPreviewTable();
+
+    btnDownloadZipWilayah.disabled = wilayahWithTemuan.length === 0;
+    btnSendAllWilayahEmails.disabled = wilayahWithTemuan.length === 0;
+  }
+
+  document.getElementById("btnApplyReportDateFilter").addEventListener("click", () => {
+    let fromVal = document.getElementById("reportDateFrom").value;
+    let toVal = document.getElementById("reportDateTo").value;
+
+    if (fromVal && toVal && fromVal > toVal) {
+      const tmp = fromVal;
+      fromVal = toVal;
+      toVal = tmp;
+      document.getElementById("reportDateFrom").value = fromVal;
+      document.getElementById("reportDateTo").value = toVal;
+    }
+
+    activeDateFilterFrom = fromVal;
+    activeDateFilterTo = toVal;
+    applyReportDateFilterAndRefreshUI();
+  });
+
+  document.getElementById("btnSelectLatestDateOnly").addEventListener("click", () => {
+    const allDates = getAvailableSortedBookingDates();
+    if (allDates.length === 0) {
+      alert("Tidak ditemukan tanggal booking yang valid pada data.");
+      return;
+    }
+    const latestIso = allDates[allDates.length - 1];
+    document.getElementById("reportDateFrom").value = latestIso;
+    document.getElementById("reportDateTo").value = latestIso;
+    activeDateFilterFrom = latestIso;
+    activeDateFilterTo = latestIso;
+    applyReportDateFilterAndRefreshUI();
+  });
+
+  document.getElementById("btnResetReportDateFilter").addEventListener("click", () => {
+    resetReportDateFilterInputsOnly();
+    applyReportDateFilterAndRefreshUI();
+  });
+
+  // =========================================================================
   // PENGELOMPOKAN PER WILAYAH & PEMBUATAN WORKBOOK EXCEL (AMAN = BLANK)
   // =========================================================================
   function buildWilayahSummary() {
+    const prevStatusMap = new Map();
+    wilayahSummaryList.forEach(w => prevStatusMap.set(w.wilayah, w.emailStatus));
+
+    const hasDateFilter = Boolean(activeDateFilterFrom || activeDateFilterTo);
     const mapW = new Map();
+
     auditedResults.forEach(r => {
       const wKey = normalizeWilayahAlias(r.wilayah);
       r.wilayah = wKey;
@@ -3261,17 +3569,22 @@
           allOrders: [],
           temuanOrders: [],
           pairs: [],
-          emailStatus: "Belum Dikirim"
+          emailStatus: prevStatusMap.get(wKey) || "Belum Dikirim"
         });
       }
       const entry = mapW.get(wKey);
-      entry.allOrders.push(r);
-      if (r.hasGeoAnomaly || r.hasPhotoAnomaly) {
+
+      if (!hasDateFilter || isIsoDateInSelectedRange(r.isoBookingDate, activeDateFilterFrom, activeDateFilterTo)) {
+        entry.allOrders.push(r);
+      }
+
+      const compKey = makeOrderCompositeKey(r.kodeCabang, r.noOrder);
+      if (filteredReportOrderKeys.has(compKey)) {
         entry.temuanOrders.push(r);
       }
     });
 
-    anomalyPairs.forEach(p => {
+    filteredReportPairs.forEach(p => {
       const wKey = normalizeWilayahAlias(p.wilayah);
       p.wilayah = wKey;
       if (mapW.has(wKey)) {
@@ -3285,11 +3598,21 @@
   function createWorkbookForWilayah(wObj) {
     const wb = XLSX.utils.book_new();
     const hasAnyExtraSim = wObj.temuanOrders.some(r => Boolean(r.extraSimText));
+    const hasDateFilter = Boolean(activeDateFilterFrom || activeDateFilterTo);
 
-    const sheet1Rows = wObj.temuanOrders.map(r => {
+    // Urutkan agar order pada tanggal utama tampil lebih dulu, diikuti pembanding lintas tanggal
+    const sortedTemuan = [...wObj.temuanOrders].sort((a, b) => {
+      const isPrimA = primaryDateOrderKeys.has(makeOrderCompositeKey(a.kodeCabang, a.noOrder)) ? 0 : 1;
+      const isPrimB = primaryDateOrderKeys.has(makeOrderCompositeKey(b.kodeCabang, b.noOrder)) ? 0 : 1;
+      if (isPrimA !== isPrimB) return isPrimA - isPrimB;
+      return (b.isoBookingDate || "").localeCompare(a.isoBookingDate || "");
+    });
+
+    const sheet1Rows = sortedTemuan.map(r => {
       const excelGeoStatus = r.hasGeoAnomaly ? r.geoStatus : "";
       const excelUnitStatus = r.unitStatus && r.unitStatus.startsWith("TERINDIKASI") ? r.unitStatus : "";
       const excelMfStatus = r.mfStatus && r.mfStatus.startsWith("TERINDIKASI") ? r.mfStatus : "";
+      const isCrossDatePartner = hasDateFilter && !primaryDateOrderKeys.has(makeOrderCompositeKey(r.kodeCabang, r.noOrder));
 
       const rowObj = {
         "Wilayah": r.wilayah,
@@ -3308,6 +3631,13 @@
         "HASIL_CEK_FOTO_UNIT": excelUnitStatus,
         "HASIL_CEK_FOTO_MF": excelMfStatus
       };
+
+      if (hasDateFilter) {
+        rowObj["KETERANGAN_PERIODE_AUDIT"] = isCrossDatePartner
+          ? "Pembanding Lintas Tanggal (Pasangan Temuan)"
+          : "Order Periode Filter";
+      }
+
       if (hasAnyExtraSim) {
         rowObj["HASIL_CEK_FOTO_PENDUKUNG"] = r.extraSimText || "";
       }
@@ -3328,6 +3658,13 @@
           alignment: { wrapText: true, vertical: "top" }
         };
       }
+      if (text.startsWith("Pembanding Lintas Tanggal")) {
+        return {
+          fill: { fgColor: { rgb: "FEF3C7" } },
+          font: { color: { rgb: "92400E" }, bold: true, sz: 10 },
+          alignment: { wrapText: true, vertical: "top" }
+        };
+      }
       return {
         font: { sz: 10 },
         alignment: { wrapText: true, vertical: "top" }
@@ -3337,15 +3674,15 @@
     ws1["!cols"] = [
       { wch: 18 }, { wch: 14 }, { wch: 22 }, { wch: 20 }, { wch: 24 }, { wch: 15 },
       { wch: 26 }, { wch: 32 }, { wch: 32 }, { wch: 22 }, { wch: 18 }, { wch: 36 },
-      { wch: 48 }, { wch: 46 }, { wch: 46 }, { wch: 40 }
+      { wch: 48 }, { wch: 46 }, { wch: 46 }, { wch: 36 }, { wch: 40 }
     ];
     XLSX.utils.book_append_sheet(wb, ws1, "Hasil_Audit_Lengkap");
 
     const sheet2Rows = wObj.pairs.length > 0
       ? wObj.pairs.map((p, idx) => {
           const penjelasan = p.typeCategory === "GEO"
-            ? `Titik geotagging order ${p.order1} (${p.nama1}) dan ${p.order2} (${p.nama2}) di cabang ${p.namaCabang} berjarak sangat dekat (${p.detail}). Perlu konfirmasi lapangan apakah kedua anggota tinggal serumah/bersebelahan atau terdapat pengambilan titik lokasi secara kolektif.`
-            : `Foto pada kolom ${p.colLabel} antara order ${p.order1} (${p.nama1}) dan ${p.order2} (${p.nama2}) di cabang ${p.namaCabang} terdeteksi memiliki kesamaan visual/latar (${p.detail}). Perlu verifikasi keaslian dokumentasi kunjungan lapangan.`;
+            ? `Titik geotagging order ${p.order1} (${p.nama1} | tgl ${p.tgl1}) dan ${p.order2} (${p.nama2} | tgl ${p.tgl2}) di cabang ${p.namaCabang} berjarak sangat dekat (${p.detail}). Perlu konfirmasi lapangan apakah kedua anggota tinggal serumah/bersebelahan atau terdapat pengambilan titik lokasi secara kolektif.`
+            : `Foto pada kolom ${p.colLabel} antara order ${p.order1} (${p.nama1} | tgl ${p.tgl1}) dan ${p.order2} (${p.nama2} | tgl ${p.tgl2}) di cabang ${p.namaCabang} terdeteksi memiliki kesamaan visual/latar (${p.detail}). Perlu verifikasi keaslian dokumentasi kunjungan lapangan.`;
 
           return {
             "No": idx + 1,
@@ -3405,27 +3742,37 @@
     return String(str || "WILAYAH").replace(/[^a-zA-Z0-9_-]/g, "_").replace(/_+/g, "_");
   }
 
+  function getActiveDateFileSuffix() {
+    if (!activeDateFilterFrom && !activeDateFilterTo) {
+      return new Date().toISOString().slice(0, 10);
+    }
+    if (activeDateFilterFrom && activeDateFilterFrom === activeDateFilterTo) {
+      return `TGL_${activeDateFilterFrom}`;
+    }
+    return `TGL_${activeDateFilterFrom || "AWAL"}_SD_${activeDateFilterTo || "AKHIR"}`;
+  }
+
   function downloadSingleWilayahExcel(wilayahName) {
     const wObj = wilayahSummaryList.find(w => w.wilayah === wilayahName);
     if (!wObj) return;
     if (wObj.temuanOrders.length === 0) {
-      alert(`Wilayah ${wilayahName} tidak memiliki order temuan (0 temuan).`);
+      alert(`Wilayah ${wilayahName} tidak memiliki order temuan pada cakupan tanggal ini (0 temuan).`);
       return;
     }
     const wb = createWorkbookForWilayah(wObj);
-    const stamp = new Date().toISOString().slice(0, 10);
+    const stamp = getActiveDateFileSuffix();
     XLSX.writeFile(wb, `HASIL_REPORT_${sanitizeFileNamePart(wObj.wilayah)}_${stamp}.xlsx`);
   }
 
   btnDownloadZipWilayah.addEventListener("click", async () => {
     const targets = wilayahSummaryList.filter(w => w.temuanOrders.length > 0);
     if (targets.length === 0) {
-      alert("Tidak ada wilayah yang memiliki order temuan.");
+      alert("Tidak ada wilayah yang memiliki order temuan pada filter tanggal saat ini.");
       return;
     }
 
     const zip = new JSZip();
-    const stamp = new Date().toISOString().slice(0, 10);
+    const stamp = getActiveDateFileSuffix();
 
     targets.forEach(wObj => {
       const wb = createWorkbookForWilayah(wObj);
@@ -3445,40 +3792,6 @@
   // REPORT & GRAFIK TREN HARIAN PER WILAYAH / NAMA CABANG
   // =========================================================================
   document.getElementById("btnOpenReportAnalyticsModal").addEventListener("click", openReportAnalyticsModal);
-
-  function parseBookingDateInfo(rawStr) {
-    const clean = String(rawStr || "").trim();
-    if (!clean) {
-      return { sortKey: "9999-99-99", displayLabel: "Tanpa Tanggal", valid: false };
-    }
-
-    const dmy = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
-    if (dmy) {
-      const d = String(parseInt(dmy[1], 10)).padStart(2, "0");
-      const m = String(parseInt(dmy[2], 10)).padStart(2, "0");
-      let y = dmy[3];
-      if (y.length === 2) y = "20" + y;
-      return {
-        sortKey: `${y}-${m}-${d}`,
-        displayLabel: `${d}/${m}/${y}`,
-        valid: true
-      };
-    }
-
-    const ymd = clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-    if (ymd) {
-      const y = ymd[1];
-      const m = String(parseInt(ymd[2], 10)).padStart(2, "0");
-      const d = String(parseInt(ymd[3], 10)).padStart(2, "0");
-      return {
-        sortKey: `${y}-${m}-${d}`,
-        displayLabel: `${d}/${m}/${y}`,
-        valid: true
-      };
-    }
-
-    return { sortKey: "8888-" + clean, displayLabel: clean, valid: false };
-  }
 
   function getActiveAuditSourceForReport() {
     if (auditedResults && auditedResults.length > 0) return auditedResults;
@@ -4046,7 +4359,16 @@
   }
 
   function applyEmailPlaceholders(templateStr, wObj) {
-    const stamp = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+    const hasDateFilter = Boolean(activeDateFilterFrom || activeDateFilterTo);
+    let stamp = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+    if (hasDateFilter) {
+      const fLbl = activeDateFilterFrom ? formatIsoToIndoLabel(activeDateFilterFrom) : "Awal";
+      const tLbl = activeDateFilterTo ? formatIsoToIndoLabel(activeDateFilterTo) : "Akhir";
+      stamp = (activeDateFilterFrom && activeDateFilterFrom === activeDateFilterTo)
+        ? `Tgl Booking ${fLbl}`
+        : `Tgl Booking ${fLbl} s/d ${tLbl}`;
+    }
+
     const cabangList = Array.from(new Set(wObj.temuanOrders.map(o => `${o.kodeCabang} - ${o.namaCabang}`))).join(", ");
     return String(templateStr || "")
       .replace(/\{\{WILAYAH\}\}/gi, wObj.wilayah)
@@ -4093,7 +4415,7 @@
 
     const wb = createWorkbookForWilayah(wObj);
     const xlsxBase64 = XLSX.write(wb, { bookType: "xlsx", type: "base64" });
-    const stamp = new Date().toISOString().slice(0, 10);
+    const stamp = getActiveDateFileSuffix();
     const fileName = `HASIL_REPORT_${sanitizeFileNamePart(wObj.wilayah)}_${stamp}.xlsx`;
 
     const subject = applyEmailPlaceholders(
@@ -4369,6 +4691,7 @@
   function renderWilayahTable() {
     const tbody = document.getElementById("wilayahTbody");
     tbody.innerHTML = "";
+    const hasDateFilter = Boolean(activeDateFilterFrom || activeDateFilterTo);
 
     wilayahSummaryList.forEach((w, idx) => {
       const hasTemuan = w.temuanOrders.length > 0;
@@ -4377,8 +4700,15 @@
         ? `<strong>To:</strong> ${escapeHtml(cfg.to)}${cfg.cc ? `<br/><small>CC: ${escapeHtml(cfg.cc)}</small>` : ""}`
         : `<span style="color:#DC2626; font-size:0.76rem;">Belum diatur di Master Email</span>`;
 
+      const crossCount = hasDateFilter
+        ? w.temuanOrders.filter(o => !primaryDateOrderKeys.has(makeOrderCompositeKey(o.kodeCabang, o.noOrder))).length
+        : 0;
+      const crossLabel = crossCount > 0
+        ? `<br/><small style="color:#92400E;">(${crossCount} pembanding lintas tgl)</small>`
+        : "";
+
       const statusBadge = hasTemuan
-        ? `<span class="badge badge-danger">ADA TEMUAN (${w.temuanOrders.length} Order)</span>`
+        ? `<span class="badge badge-danger">ADA TEMUAN (${w.temuanOrders.length} Order)</span>${crossLabel}`
         : `<span class="badge badge-ok">NIHIL / AMAN (0 Temuan)</span>`;
 
       const actionBtns = hasTemuan
@@ -4458,6 +4788,14 @@
     const mapBtn1 = p.mapLink1 ? ` &bull; <a class="link-ext" href="${escapeHtml(p.mapLink1)}" target="_blank" rel="noopener noreferrer">Buka Maps</a>` : "";
     const mapBtn2 = p.mapLink2 ? ` &bull; <a class="link-ext" href="${escapeHtml(p.mapLink2)}" target="_blank" rel="noopener noreferrer">Buka Maps</a>` : "";
 
+    const hasDateFilter = Boolean(activeDateFilterFrom || activeDateFilterTo);
+    const outTag1 = hasDateFilter && !isIsoDateInSelectedRange(p.isoDate1, activeDateFilterFrom, activeDateFilterTo)
+      ? ` <span class="badge badge-purple">Pembanding Lintas Tgl</span>`
+      : "";
+    const outTag2 = hasDateFilter && !isIsoDateInSelectedRange(p.isoDate2, activeDateFilterFrom, activeDateFilterTo)
+      ? ` <span class="badge badge-purple">Pembanding Lintas Tgl</span>`
+      : "";
+
     const headerClass = p.typeCategory === "GEO" ? "geo" : "photo";
     const card = document.createElement("div");
     card.className = "pair-card";
@@ -4469,8 +4807,8 @@
       <div class="pair-body">
         <div class="photo-box">
           <div class="photo-box-meta">
-            <strong>Order 1: ${escapeHtml(p.order1)} &mdash; ${escapeHtml(p.nama1)}</strong><br/>
-            Kolom: <strong>${escapeHtml(p.colLabel)}</strong> &bull; Tgl Booking: ${escapeHtml(p.tgl1)}<br/>
+            <strong>Order 1: ${escapeHtml(p.order1)} &mdash; ${escapeHtml(p.nama1)}</strong>${outTag1}<br/>
+            Kolom: <strong>${escapeHtml(p.colLabel)}</strong> &bull; Tgl Booking: <strong>${escapeHtml(p.tgl1)}</strong><br/>
             Koordinat: ${escapeHtml(p.coord1)}${mapBtn1}
           </div>
           <div class="photo-frame" ${lazyAttr1}>${img1Html}</div>
@@ -4482,8 +4820,8 @@
 
         <div class="photo-box">
           <div class="photo-box-meta">
-            <strong>Order 2: ${escapeHtml(p.order2)} &mdash; ${escapeHtml(p.nama2)}</strong><br/>
-            Kolom: <strong>${escapeHtml(p.colLabel)}</strong> &bull; Tgl Booking: ${escapeHtml(p.tgl2)}<br/>
+            <strong>Order 2: ${escapeHtml(p.order2)} &mdash; ${escapeHtml(p.nama2)}</strong>${outTag2}<br/>
+            Kolom: <strong>${escapeHtml(p.colLabel)}</strong> &bull; Tgl Booking: <strong>${escapeHtml(p.tgl2)}</strong><br/>
             Koordinat: ${escapeHtml(p.coord2)}${mapBtn2}
           </div>
           <div class="photo-frame" ${lazyAttr2}>${img2Html}</div>
@@ -4502,7 +4840,7 @@
     const container = document.getElementById("identicalContainer");
     container.innerHTML = "";
 
-    const identicalPairs = anomalyPairs.filter(p => {
+    const identicalPairs = filteredReportPairs.filter(p => {
       if (p.typeCategory !== "PHOTO") return false;
       if (keyword) {
         const hay = `${p.wilayah} ${p.kodeCabang} ${p.namaCabang} ${p.order1} ${p.nama1} ${p.order2} ${p.nama2} ${p.detail}`.toLowerCase();
@@ -4513,7 +4851,7 @@
 
     if (identicalPairs.length === 0) {
       container.innerHTML = `<div style="padding:32px; text-align:center; color:var(--text-muted); background:#F8FAFC; border-radius:10px; border:1px dashed var(--border-soft);">
-        Tidak ditemukan pasangan foto identik / tekstur mirip antar No_order berbeda pada cabang &amp; radius Geotagging yang ditentukan.
+        Tidak ditemukan pasangan foto identik / tekstur mirip pada cakupan filter tanggal &amp; cabang ini.
       </div>`;
       return;
     }
@@ -4530,7 +4868,7 @@
     const container = document.getElementById("galleryContainer");
     container.innerHTML = "";
 
-    const filteredPairs = anomalyPairs.filter(p => {
+    const filteredPairs = filteredReportPairs.filter(p => {
       if (typeFilter !== "ALL" && p.typeCategory !== typeFilter) return false;
       if (keyword) {
         const hay = `${p.wilayah} ${p.kodeCabang} ${p.namaCabang} ${p.order1} ${p.nama1} ${p.order2} ${p.nama2} ${p.jenis} ${p.detail}`.toLowerCase();
@@ -4541,7 +4879,7 @@
 
     if (filteredPairs.length === 0) {
       container.innerHTML = `<div style="padding:28px; text-align:center; color:var(--text-muted); background:#F8FAFC; border-radius:10px; border:1px dashed var(--border-soft);">
-        Tidak ada pasangan anomali yang cocok dengan filter saat ini.
+        Tidak ada pasangan anomali yang cocok dengan filter tanggal &amp; kata kunci saat ini.
       </div>`;
       return;
     }
@@ -4561,6 +4899,7 @@
 
   function populateWilayahFilterDropdown() {
     const sel = document.getElementById("filterWilayahSelect");
+    const prev = sel.value || "ALL";
     sel.innerHTML = `<option value="ALL">Semua Wilayah (${wilayahSummaryList.length})</option>`;
     wilayahSummaryList.forEach(w => {
       const opt = document.createElement("option");
@@ -4568,6 +4907,9 @@
       opt.textContent = `${w.wilayah} (${w.temuanOrders.length} temuan)`;
       sel.appendChild(opt);
     });
+    if (wilayahSummaryList.some(w => w.wilayah === prev)) {
+      sel.value = prev;
+    }
   }
 
   function buildMiniThumbsHtml(ownUrl, ownLabel, peerThumbs, noOrder, preferIdentical) {
@@ -4597,10 +4939,18 @@
     const tbody = document.getElementById("resultTbody");
     tbody.innerHTML = "";
 
+    const hasDateFilter = Boolean(activeDateFilterFrom || activeDateFilterTo);
+
     const filtered = auditedResults.filter(r => {
-      if (filter === "ANOMALY" && !r.hasGeoAnomaly && !r.hasPhotoAnomaly) return false;
-      if (filter === "GEO_CLOSE" && !r.hasGeoAnomaly) return false;
-      if (filter === "PHOTO_SIM" && !r.hasPhotoAnomaly) return false;
+      const compKey = makeOrderCompositeKey(r.kodeCabang, r.noOrder);
+      const inFilteredReport = filteredReportOrderKeys.has(compKey);
+      const inDateRangeDirectly = isIsoDateInSelectedRange(r.isoBookingDate, activeDateFilterFrom, activeDateFilterTo);
+
+      if (filter === "ANOMALY" && !inFilteredReport) return false;
+      if (filter === "GEO_CLOSE" && (!r.hasGeoAnomaly || !inFilteredReport)) return false;
+      if (filter === "PHOTO_SIM" && (!r.hasPhotoAnomaly || !inFilteredReport)) return false;
+      if (filter === "ALL" && hasDateFilter && !inDateRangeDirectly && !inFilteredReport) return false;
+
       if (wilFilter !== "ALL" && r.wilayah !== wilFilter) return false;
 
       if (keyword) {
@@ -4612,6 +4962,10 @@
 
     filtered.slice(0, 300).forEach((r) => {
       const tr = document.createElement("tr");
+      const isCrossDatePartner = hasDateFilter && !primaryDateOrderKeys.has(makeOrderCompositeKey(r.kodeCabang, r.noOrder));
+      const crossBadge = isCrossDatePartner
+        ? `<br/><span class="badge badge-purple" style="margin-top:3px;">Pembanding Lintas Tgl</span>`
+        : "";
 
       let geoCellHtml = "";
       if (r.hasGeoAnomaly) {
@@ -4639,7 +4993,7 @@
         <td>${r.rowIndex}</td>
         <td><strong>${escapeHtml(r.wilayah)}</strong></td>
         <td><strong>${escapeHtml(r.kodeCabang)}</strong><br><small style="color:#64748B;">${escapeHtml(r.namaCabang)}</small></td>
-        <td><strong>${escapeHtml(r.noOrder)}</strong></td>
+        <td><strong>${escapeHtml(r.noOrder)}</strong>${crossBadge}</td>
         <td>${escapeHtml(r.nama)}</td>
         <td>${escapeHtml(r.tglBooking)}</td>
         <td>${escapeHtml(r.coordText)}<br><small style="color:#64748B;">${escapeHtml(r.coordSource)}</small></td>
@@ -4750,6 +5104,7 @@
         noOrder: r.noOrder,
         nama: r.nama,
         tglBooking: r.tglBooking,
+        isoBookingDate: r.isoBookingDate,
         links: r.links,
         coord: r.coord,
         coordSource: r.coordSource,
@@ -4789,12 +5144,12 @@
             kpi: {
               totalOrder: document.getElementById("kpiTotalOrder").textContent,
               totalLinksText: document.getElementById("kpiTotalLinks").textContent,
-              totalTemuan: document.getElementById("kpiTotalTemuan").textContent,
+              totalTemuan: String(temuanOnly.length),
               wilayahTemuanText: document.getElementById("kpiWilayahTemuan").textContent,
               distLimit: document.getElementById("distThreshold").value || "50",
-              closeGeoCount: document.getElementById("kpiCloseGeo").textContent,
+              closeGeoCount: String(temuanOnly.filter(x => x.hasGeoAnomaly).length),
               geoDetectedText: document.getElementById("kpiGeoDetected").textContent,
-              similarPhotoCount: document.getElementById("kpiSimilarPhoto").textContent
+              similarPhotoCount: String(temuanOnly.filter(x => x.hasPhotoAnomaly).length)
             },
             anomalyPairs,
             auditedResults: temuanOnly,
@@ -4896,17 +5251,22 @@
       rawOrders = [];
       auditedResults = (rData.auditedResults || []).map(r => ({
         ...r,
-        wilayah: normalizeWilayahAlias(r.wilayah)
+        wilayah: normalizeWilayahAlias(r.wilayah),
+        isoBookingDate: r.isoBookingDate || parseBookingDateInfo(r.tglBooking).isoDate
       }));
       anomalyPairs = (rData.anomalyPairs || []).map(p => ({
         ...p,
-        wilayah: normalizeWilayahAlias(p.wilayah)
+        wilayah: normalizeWilayahAlias(p.wilayah),
+        isoDate1: p.isoDate1 || parseBookingDateInfo(p.tgl1).isoDate,
+        isoDate2: p.isoDate2 || parseBookingDateInfo(p.tgl2).isoDate
       }));
       cloudDailyBookingRows = (rData.dailyAggregates || []).map(c => ({
         ...c,
         wilayah: normalizeWilayahAlias(c.wilayah)
       }));
-      buildWilayahSummary();
+
+      resetReportDateFilterInputsOnly();
+      applyReportDateFilterAndRefreshUI();
 
       const kpi = rData.kpi || {};
       document.getElementById("kpiSection").style.display = "grid";
@@ -4915,22 +5275,8 @@
 
       document.getElementById("kpiTotalOrder").textContent = kpi.totalOrder || auditedResults.length;
       document.getElementById("kpiTotalLinks").textContent = kpi.totalLinksText || "Data dari Cloud";
-      document.getElementById("kpiTotalTemuan").textContent = kpi.totalTemuan || auditedResults.length;
-      document.getElementById("kpiWilayahTemuan").textContent = kpi.wilayahTemuanText || "-";
       document.getElementById("kpiDistLabel").textContent = kpi.distLimit || "50";
-      document.getElementById("kpiCloseGeo").textContent = kpi.closeGeoCount || "0";
       document.getElementById("kpiGeoDetected").textContent = kpi.geoDetectedText || "-";
-      document.getElementById("kpiSimilarPhoto").textContent = kpi.similarPhotoCount || "0";
-
-      document.getElementById("wilayahCountBadge").textContent = wilayahSummaryList.length;
-      document.getElementById("identicalCountBadge").textContent = anomalyPairs.filter(p => p.typeCategory === "PHOTO").length;
-      document.getElementById("galleryCountBadge").textContent = anomalyPairs.length;
-
-      populateWilayahFilterDropdown();
-      renderWilayahTable();
-      renderIdenticalTab();
-      renderVisualGallery();
-      renderPreviewTable();
 
       if (defaultTab === "GALLERY") switchReportTab("GALLERY");
       else if (defaultTab === "TABLE") switchReportTab("TABLE");
