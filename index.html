@@ -102,34 +102,9 @@
       letter-spacing: 0.3px;
     }
 
-    .floating-watermark {
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
-      z-index: 900;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(4px);
-      border: 1px solid var(--border-soft);
-      padding: 6px 10px;
-      border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(16, 42, 67, 0.12);
-      pointer-events: none;
-      opacity: 0.88;
-    }
-
-    .floating-watermark img {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      object-fit: cover;
-    }
-
     main {
       width: 100%;
-      max-width: 1480px;
+      max-width: 1520px;
       margin: 22px auto;
       padding: 0 20px;
       flex: 1;
@@ -224,7 +199,7 @@
 
     .config-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 16px;
     }
 
@@ -1053,6 +1028,29 @@
       border-radius: 5px;
       object-fit: cover;
     }
+
+    .floating-watermark {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-soft);
+      padding: 5px 8px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(16, 42, 67, 0.12);
+      pointer-events: none;
+    }
+
+    .floating-watermark img {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      object-fit: cover;
+    }
   </style>
 </head>
 <body>
@@ -1060,7 +1058,7 @@
 <header>
   <div class="brand-title">
     <h1>Sistem Audit Foto, Tekstur &amp; Geotagging Per Cabang / Wilayah</h1>
-    <p>Mode Paralel Cepat &bull; Auto-Resume Jaringan &bull; Report Excel &amp; Auto-Email Per Wilayah</p>
+    <p>Mode Paralel Cepat &bull; Auto-Resume Jaringan &bull; Report Excel &amp; SMTP Email Per Wilayah</p>
   </div>
   <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
     <button type="button" class="btn btn-warn btn-sm" id="btnOpenEmailMasterModal">Master Email Wilayah</button>
@@ -1095,21 +1093,30 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <a id="btnOpenConnectedSheet" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="display:none;">Buka Google Sheets Database</a>
         <button type="button" class="btn btn-outline btn-sm" id="btnClearLocalCache" title="Hapus cache fitur foto lokal di browser">Reset Cache Foto (<span id="localCacheCountBadge">0</span>)</button>
-        <button type="button" class="btn btn-outline btn-sm" id="btnTestGas">Tes Koneksi Apps Script</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnTestGas">Tes Koneksi Server &amp; SMTP</button>
       </div>
     </div>
 
     <div class="config-grid">
       <div class="form-group">
-        <label for="gasUrl">URL Web App Google Apps Script (Proxy, Sheets &amp; Email)</label>
+        <label for="gasUrl">URL Web App Google Apps Script (Proxy &amp; Sheets)</label>
         <input type="url" id="gasUrl" class="form-control" placeholder="https://script.google.com/macros/s/...../exec" />
-        <div class="hint-text">Menghubungkan proxy foto paralel, database Google Sheets, dan pengiriman email wilayah.</div>
+        <div class="hint-text">Menghubungkan proxy foto paralel, Master Email Sheets, &amp; Cloud Report.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="emailDeliveryMode">Jalur Kirim Email Wilayah</label>
+        <select id="emailDeliveryMode" class="form-control">
+          <option value="SMTP_BRIDGE" selected>SMTP App Password Lokal (127.0.0.1:8765 — 500/hari)</option>
+          <option value="GAS">Google Apps Script (100/hari)</option>
+        </select>
+        <div class="hint-text">Pastikan <code>jalankan_smtp.bat</code> terbuka jika memilih SMTP App Password.</div>
       </div>
 
       <div class="form-group">
         <label for="distThreshold">Batas Jarak Dekat Geotagging (Meter)</label>
         <input type="number" id="distThreshold" class="form-control" value="50" min="1" max="5000" />
-        <div class="hint-text">Default: 50 meter. Berlaku untuk cek jarak Geotagging &amp; syarat kemiripan foto dalam 1 cabang.</div>
+        <div class="hint-text">Default: 50 meter. Berlaku untuk cek jarak Geotagging &amp; syarat kemiripan foto.</div>
       </div>
 
       <div class="form-group">
@@ -1121,11 +1128,11 @@
       <div class="form-group">
         <label for="concurrencyInput">Kecepatan Paralel (Worker Batch)</label>
         <select id="concurrencyInput" class="form-control">
-          <option value="3">3 Worker (Stabil — Koneksi Standar / Wi-Fi Kantor)</option>
+          <option value="3">3 Worker (Stabil — Koneksi Standar)</option>
           <option value="4" selected>4 Worker (Cepat — Rekomendasi fetchAll)</option>
           <option value="6">6 Worker (Turbo — Koneksi Fiber Cepat)</option>
         </select>
-        <div class="hint-text">Cache IndexedDB aktif 35 hari (aman untuk rekap 1 bulan penuh tgl 1–30).</div>
+        <div class="hint-text">Cache IndexedDB aktif 35 hari (aman untuk rekap 1 bulan penuh).</div>
       </div>
     </div>
 
@@ -1225,7 +1232,7 @@
         <div>
           <h3 style="font-size:0.95rem; color:var(--navy-deep); font-weight:700;">Distribusi Report Excel &amp; Email Otomatis Per Wilayah</h3>
           <p style="font-size:0.79rem; color:var(--steel-blue); margin-top:2px;">
-            Setiap file Excel Wilayah hanya berisi <strong>order yang bermasalah/temuan saja</strong> (Sheet 1: <code>Hasil_Audit_Lengkap</code> — kolom aman dikosongkan sehingga hanya temuan merah yang tampil; Sheet 2: <code>PENJELASAN TERKAIT TEMUAN</code>). Wilayah dengan <strong>0 temuan</strong> otomatis tidak dikirimi email.
+            Setiap file Excel Wilayah hanya berisi <strong>order yang bermasalah/temuan saja</strong> (Sheet 1: <code>Hasil_Audit_Lengkap</code> — kolom aman dikosongkan sehingga hanya temuan merah yang tampil; Sheet 2: <code>PENJELASAN TERKAIT TEMUAN</code>). Wilayah dengan <strong>0 temuan</strong> otomatis dilewati.
           </p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1391,7 +1398,6 @@
       </div>
     </div>
 
-    <!-- Filter Wilayah & Nama Cabang -->
     <div class="report-filter-bar">
       <div class="report-filter-item">
         <label for="repFilterWilayah">Filter Wilayah</label>
@@ -1414,7 +1420,6 @@
     </div>
 
     <div class="dialog-scroll" id="reportAnalyticsBody">
-      <!-- Ringkasan Angka & Rata-Rata -->
       <div class="report-kpi-row">
         <div class="report-kpi-box">
           <div class="rk-label">Total Booking Diperiksa</div>
@@ -1438,7 +1443,6 @@
         </div>
       </div>
 
-      <!-- 3 Grafik Interaktif -->
       <div class="charts-grid-3">
         <div class="chart-card-full">
           <div class="chart-title">1. Grafik Garis Tren Penurunan / Kenaikan Temuan Bermasalah Tiap Hari</div>
@@ -1465,7 +1469,6 @@
         </div>
       </div>
 
-      <!-- Tabel Angka & Persentase Harian -->
       <div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
           <h4 style="font-size:0.92rem; color:var(--navy-deep);">Rincian Angka Harian, Persentase Naik/Turun Antar Hari &amp; Rasio Temuan</h4>
@@ -1512,7 +1515,7 @@
   <div class="footer-brand">
     <img src="logo-asp.jpg" alt="Logo ASP" onerror="this.style.display='none'" />
     <img src="logo-brand.jpg" alt="Logo Brand" onerror="this.style.display='none'" />
-    <span>ASP Project &bull; Sistem Pengecekan Geotagging, Kemiripan Tekstur Foto &amp; Auto-Email Wilayah &bull; <strong>powered by Asy-Syam Sakti</strong></span>
+    <span>ASP Project &bull; Sistem Pengecekan Geotagging, Kemiripan Tekstur Foto &amp; SMTP Email Wilayah &bull; <strong>powered by Asy-Syam Sakti</strong></span>
   </div>
 </footer>
 
@@ -1548,10 +1551,13 @@
   // KONFIGURASI DEFAULT & PENGGABUNGAN ALIAS WILAYAH (JATENG -> JABAR JATENG)
   // =========================================================================
   const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyWySEiVuyhihfZzvPvprt35LoBgOeCc97csLSiMjiOIzi9QMzmwNs30lHyhUhHZ6I8/exec";
+  const LOCAL_SMTP_BRIDGE_URL = "http://127.0.0.1:8765";
 
   const WILAYAH_ALIAS_MAP = {
     "JATENG": "JABAR JATENG",
-    "JAWA TENGAH": "JABAR JATENG"
+    "JAWA TENGAH": "JABAR JATENG",
+    "JABAR-JATENG": "JABAR JATENG",
+    "JABAR JATENG": "JABAR JATENG"
   };
 
   function normalizeWilayahAlias(rawWil) {
@@ -1595,6 +1601,7 @@
   let lastRenderedDailyReportRows = [];
 
   const gasUrlInput = document.getElementById("gasUrl");
+  const emailDeliveryModeSelect = document.getElementById("emailDeliveryMode");
   const excelInput = document.getElementById("excelFile");
   const dropzone = document.getElementById("dropzone");
   const btnStartAudit = document.getElementById("btnStartAudit");
@@ -1608,6 +1615,14 @@
   gasUrlInput.value = localStorage.getItem("sehati_gas_proxy_url") || DEFAULT_GAS_URL;
   gasUrlInput.addEventListener("change", () => {
     localStorage.setItem("sehati_gas_proxy_url", gasUrlInput.value.trim());
+  });
+
+  const savedDeliveryMode = localStorage.getItem("sehati_email_delivery_mode");
+  if (savedDeliveryMode === "GAS" || savedDeliveryMode === "SMTP_BRIDGE") {
+    emailDeliveryModeSelect.value = savedDeliveryMode;
+  }
+  emailDeliveryModeSelect.addEventListener("change", () => {
+    localStorage.setItem("sehati_email_delivery_mode", emailDeliveryModeSelect.value);
   });
 
   function withTimeout(promise, ms, label = "TIMEOUT") {
@@ -1866,7 +1881,7 @@
   }
 
   // =========================================================================
-  // TES KONEKSI & UPLOAD FILE EXCEL DATA ORDER (DEDUPLIKASI NO_ORDER GANDA)
+  // TES KONEKSI APPS SCRIPT & SMTP BRIDGE LOKAL
   // =========================================================================
   btnTestGas.addEventListener("click", async () => {
     const url = gasUrlInput.value.trim();
@@ -1875,7 +1890,9 @@
       return;
     }
     localStorage.setItem("sehati_gas_proxy_url", url);
-    statusText.textContent = "Menguji koneksi ke Apps Script & Google Sheets...";
+    statusText.textContent = "Menguji koneksi Apps Script & SMTP Lokal...";
+
+    let gasMsg = "";
     try {
       const res = await fetch(url, {
         method: "POST",
@@ -1884,13 +1901,33 @@
       });
       const json = await res.json();
       if (json.success) {
-        statusText.textContent = json.message || "Koneksi Apps Script & Sheets terhubung.";
+        gasMsg = "Apps Script & Sheets OK";
         if (json.spreadsheetUrl) updateSpreadsheetLinks(json.spreadsheetUrl);
       } else {
-        statusText.textContent = "Gagal: " + (json.error || "Respons tidak valid.");
+        gasMsg = "Apps Script Gagal: " + (json.error || "Error");
       }
     } catch (err) {
-      statusText.textContent = "Error koneksi Apps Script: " + err.message;
+      gasMsg = "Apps Script Error: " + err.message;
+    }
+
+    if (emailDeliveryModeSelect.value === "SMTP_BRIDGE") {
+      try {
+        const resSmtp = await fetch(LOCAL_SMTP_BRIDGE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "ping" })
+        });
+        const jsonSmtp = await resSmtp.json();
+        if (jsonSmtp.success) {
+          statusText.textContent = `${gasMsg} | ${jsonSmtp.message}`;
+        } else {
+          statusText.textContent = `${gasMsg} | SMTP Error: ${jsonSmtp.error}`;
+        }
+      } catch (_) {
+        statusText.textContent = `${gasMsg} | SMTP Lokal (127.0.0.1:8765) belum aktif — jalankan jalankan_smtp.bat!`;
+      }
+    } else {
+      statusText.textContent = gasMsg;
     }
   });
 
@@ -1913,8 +1950,9 @@
     }
   });
 
+  // Normalisasi kunci menyamakan tanda hubung (-), underscore (_), dan spasi
   function normalizeKey(str) {
-    return String(str || "").trim().toUpperCase().replace(/[_\s]+/g, " ");
+    return String(str || "").trim().toUpperCase().replace(/[-_\s]+/g, " ");
   }
 
   function findColumnValue(rowObj, candidateHeaders) {
@@ -2500,7 +2538,6 @@
     return failedUrls;
   }
 
-  // Pra-unduh seimbang (90 Foto Identik + 50 Geotagging teratas)
   async function fetchVisualBlobsForAnomalies(gasUrl, pairsList) {
     const photoUrls = [];
     const geoUrls = [];
@@ -2544,9 +2581,7 @@
             });
           }
         }
-      } catch (_) {
-        // Biarkan kosong agar otomatis di-retry oleh Lazy-Loader saat kartu dibuka
-      }
+      } catch (_) {}
     }
   }
 
@@ -2604,7 +2639,6 @@
     processLazyUrlQueue();
   }
 
-  // Auto Lazy-Loader: 2 foto/batch, timeout 45 detik, retry satuan + direct fallback
   const lazyUrlQueue = new Set();
   let lazyFetchRunning = false;
 
@@ -3090,10 +3124,8 @@
         throw new Error("Proses dihentikan oleh pengguna.");
       }
 
-      // 4. Pra-unduh foto bukti temuan seimbang (90 Foto Identik + 50 Geotagging)
       await fetchVisualBlobsForAnomalies(gasUrl, anomalyPairs);
 
-      // 5. Susun Hasil Per Order & Rekap Per Wilayah
       updateProgress("Menyusun laporan akhir per wilayah...", 98);
       auditedResults = rawOrders.map((ord, idx) => {
         const comp = orderComparisons[idx];
@@ -4006,7 +4038,7 @@
   }
 
   // =========================================================================
-  // PENGIRIMAN EMAIL OTOMATIS PER WILAYAH (SKIP JIKA 0 TEMUAN)
+  // PENGIRIMAN EMAIL OTOMATIS PER WILAYAH (SMTP BRIDGE / APPS SCRIPT)
   // =========================================================================
   function getEmailConfigForWilayah(wilayahName) {
     const target = normalizeKey(normalizeWilayahAlias(wilayahName));
@@ -4025,9 +4057,13 @@
   }
 
   async function sendEmailForWilayahObj(wObj) {
-    const gasUrl = gasUrlInput.value.trim();
-    if (!gasUrl) {
-      alert("URL Google Apps Script belum diisi.");
+    const deliveryMode = emailDeliveryModeSelect.value;
+    const targetEndpoint = deliveryMode === "SMTP_BRIDGE"
+      ? LOCAL_SMTP_BRIDGE_URL
+      : gasUrlInput.value.trim();
+
+    if (!targetEndpoint) {
+      alert("URL endpoint pengiriman email belum diisi.");
       return false;
     }
 
@@ -4050,7 +4086,9 @@
       return true;
     }
 
-    wObj.emailStatus = "Mengirim email...";
+    wObj.emailStatus = deliveryMode === "SMTP_BRIDGE"
+      ? "Mengirim via SMTP..."
+      : "Mengirim via Apps Script...";
     renderWilayahTable();
 
     const wb = createWorkbookForWilayah(wObj);
@@ -4068,7 +4106,7 @@
     );
 
     try {
-      const res = await fetch(gasUrl, {
+      const res = await fetch(targetEndpoint, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
@@ -4088,7 +4126,7 @@
       if (json.success) {
         wObj.emailStatus = json.skipped
           ? "Dilewati (0 Temuan)"
-          : `Terkirim ke ${cfg.to}`;
+          : `Terkirim (${deliveryMode === "SMTP_BRIDGE" ? "SMTP" : "GAS"}) ke ${cfg.to}`;
         renderWilayahTable();
         return true;
       } else {
@@ -4097,7 +4135,9 @@
         return false;
       }
     } catch (err) {
-      wObj.emailStatus = `Error jaringan: ${err.message}`;
+      wObj.emailStatus = deliveryMode === "SMTP_BRIDGE"
+        ? "Error: SMTP Lokal (127.0.0.1:8765) belum dijalankan"
+        : `Error jaringan: ${err.message}`;
       renderWilayahTable();
       return false;
     }
@@ -4114,17 +4154,27 @@
       await fetchEmailMasterFromServer(true);
     }
 
-    const activeTargets = wilayahSummaryList.filter(w => w.temuanOrders.length > 0);
-    const skippedCount = wilayahSummaryList.length - activeTargets.length;
+    const activeTargets = wilayahSummaryList.filter(
+      w => w.temuanOrders.length > 0 && !String(w.emailStatus || "").startsWith("Terkirim")
+    );
+    const alreadySentCount = wilayahSummaryList.filter(
+      w => String(w.emailStatus || "").startsWith("Terkirim")
+    ).length;
+    const zeroTemuanCount = wilayahSummaryList.filter(w => w.temuanOrders.length === 0).length;
 
     if (activeTargets.length === 0) {
-      alert("Tidak ada wilayah dengan temuan. Semua pengiriman email otomatis dibatalkan.");
+      alert("Tidak ada wilayah tersisa untuk dikirim (semua wilayah ber-temuan sudah terkirim).");
       return;
     }
 
+    const modeLabel = emailDeliveryModeSelect.value === "SMTP_BRIDGE"
+      ? "SMTP App Password Lokal (127.0.0.1:8765)"
+      : "Google Apps Script";
+
     const ok = confirm(
-      `Sistem akan mengirim email laporan Excel ke ${activeTargets.length} Wilayah yang memiliki temuan.\n` +
-      `(${skippedCount} Wilayah dengan 0 temuan otomatis dilewati).\n\nLanjutkan kirim email sekarang?`
+      `Jalur Pengiriman: ${modeLabel}\n` +
+      `Akan mengirim email ke ${activeTargets.length} Wilayah yang memiliki temuan.\n` +
+      `(${zeroTemuanCount} Wilayah 0 temuan & ${alreadySentCount} Wilayah sudah terkirim otomatis dilewati).\n\nLanjutkan kirim email sekarang?`
     );
     if (!ok) return;
 
@@ -4137,13 +4187,16 @@
         renderWilayahTable();
         continue;
       }
+      if (String(wObj.emailStatus || "").startsWith("Terkirim")) {
+        continue;
+      }
       statusText.textContent = `Mengirim email Wilayah ${wObj.wilayah} (${i + 1}/${wilayahSummaryList.length})...`;
       const res = await sendEmailForWilayahObj(wObj);
       if (res) sentOk++;
       await sleepMs(400);
     }
     btnSendAllWilayahEmails.disabled = false;
-    statusText.textContent = `Proses pengiriman email selesai (${sentOk} wilayah berhasil diproses).`;
+    statusText.textContent = `Proses pengiriman email selesai (${sentOk} wilayah berhasil terkirim).`;
   });
 
   // =========================================================================
@@ -4258,13 +4311,13 @@
         const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
         emailMasterRows = rows.map(r => ({
-          wilayah: findColumnValue(r, ["WILAYAH", "REGION"]),
+          wilayah: normalizeWilayahAlias(findColumnValue(r, ["WILAYAH", "REGION"])),
           to: findColumnValue(r, ["TO", "EMAIL TO", "PENERIMA"]),
           cc: findColumnValue(r, ["CC", "EMAIL CC"]),
           subject: findColumnValue(r, ["SUBJECT", "JUDUL"]),
           body: findColumnValue(r, ["BODY_EMAIL", "BODY EMAIL", "BODY", "ISI"]),
           aktif: findColumnValue(r, ["AKTIF", "STATUS"]) || "YA"
-        })).filter(x => x.wilayah);
+        })).filter(x => x.wilayah && x.wilayah !== "TANPA_WILAYAH");
         renderEmailMasterEditor();
         document.getElementById("emailMasterStatusText").textContent =
           `Berhasil membaca ${emailMasterRows.length} baris dari Excel. Klik "Simpan ke Google Sheets" untuk menyimpan.`;
